@@ -8,7 +8,7 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 
 ![Homeward overview](docs/screenshots/overview.png)
 
-> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026, but so far it has only been exercised against the bundled fake Amazon API. Validate it on a small test before trusting it with a whole library.
+> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, and a partial download have been live-validated against `amazon.com` (365 files, all size + MD5 verified, with pause/resume/stop and real Range resume); see [the live validation notes](docs/research/amazon-live.md). Full video download through the app, live session-expiry/reconnect, and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive.
 
 ## What it does
 
@@ -140,7 +140,7 @@ Homeward is designed for a **single user on a private machine**. It is not ready
 - **Session expiry.** Browser sessions can expire during a long archive. Homeward stops safely with a **Reconnect** prompt; reconnecting with fresh cookies from the same account lets the run resume.
 - **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, Homeward cannot claim hash verification for that file.
 - **Date-based layout only.** Folder hierarchy, albums, and descriptions are not recreated in the archive.
-- **Not yet validated against a live account.** The client and every UI state are covered by automated tests against the fake Amazon API, but real-account behavior is the next milestone. Start with a small library or a subset before treating a full run as authoritative.
+- **Live validation is partial.** Connection, full-library inventory, and a 365-file partial download have passed on `amazon.com`, with all 365 files matching Amazon's size and MD5. A full video download through the app, a live 401/reconnect cycle, and non-US marketplaces are still unverified. See [the live validation notes](docs/research/amazon-live.md).
 
 ## Development
 
