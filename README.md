@@ -180,6 +180,14 @@ The test suite includes an end-to-end flow over the HTTP API: connect, scan with
 
 ## Later phases
 
+The authoritative priority order and issue-level backlog live in the pinned [Roadmap issue #31](https://github.com/sbolen/homeward/issues/31). Milestones are sequential:
+
+1. **v0.2 · Amazon stable** — live validation, correctness, and the stability gate
+2. **v0.3 · Docker & Unraid** — multi-arch image, authentication, Unraid template, and deployment guides
+3. **v0.4 · Multi-source foundation** — provider interface, source-scoped persistence and UI, OAuth framework
+4. **v0.5 · Flickr** — OAuth 1.0a connection, catalog enumeration, originals, metadata, and contract tests
+5. **Later · More providers** — Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, SmugMug/pCloud evaluation
+
 Planned after this initial local build:
 
 - **Docker image and Unraid template** — multi-stage build, one container, `/config` and `/photos` volumes, PUID/PGID friendly, healthcheck, amd64/arm64.
