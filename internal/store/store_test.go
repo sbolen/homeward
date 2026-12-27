@@ -1,0 +1,213 @@
+package store
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func openTestStore(t *testing.T) *Store {
+	t.Helper()
+	s, err := Open(filepath.Join(t.TempDir(), "state.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	t.Cleanup(func() { s.Close() })
+	return s
+}
+
+func sampleCatalog() []CatalogItem {
+	return []CatalogItem{
+		{ID: "a", Name: "a.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 100, MD5: "aaa", ContentDate: "2024-05-01T00:00:00.000Z", CreatedDate: "2024-05-02T00:00:00.000Z", LocalPath: "2024/05/a.jpg"},
+		{ID: "b", Name: "b.mp4", ContentType: "video/mp4", MediaKind: "video", Size: 200, MD5: "bbb", ContentDate: "2023-01-01T00:00:00.000Z", CreatedDate: "2023-01-02T00:00:00.000Z", LocalPath: "2023/01/b.mp4"},
+		{ID: "c", Name: "c.png", ContentType: "image/png", MediaKind: "photo", Size: 300, MD5: "ccc", ContentDate: "", CreatedDate: "2025-02-03T00:00:00.000Z", LocalPath: "2025/02/c.png"},
+	}
+}
+
+func TestReplaceCatalogSummaryAndPreservation(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t)
+
+	empty, err := s.Summary(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if empty.Scanned || empty.Total != 0 || empty.ByYear == nil {
+		t.Fatalf("unexpected empty summary: %+v", empty)
+	}
+
+	meta := CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}
+	if err := s.ReplaceCatalog(ctx, sampleCatalog(), meta); err != nil {
+		t.Fatalf("ReplaceCatalog: %v", err)
+	}
+	if err := s.MarkDone(ctx, "a", "2024/05/a.jpg", 100); err != nil {
+		t.Fatal(err)
+	}
+
+	sum, err := s.Summary(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !sum.Scanned || sum.Total != 3 || sum.Photos != 2 || sum.Videos != 1 || sum.TotalBytes != 600 {
+		t.Fatalf("unexpected summary: %+v", sum)
+	}
+	if sum.DoneItems != 1 || sum.DoneBytes != 100 || sum.PendingItems != 2 || sum.FailedItems != 0 {
+		t.Fatalf("unexpected download counts: %+v", sum)
+	}
+	if len(sum.ByYear) != 3 || sum.ByYear[0].Year != "2025" || sum.ByYear[1].Year != "2024" || sum.ByYear[2].Year != "2023" {
+		t.Fatalf("unexpected byYear order: %+v", sum.ByYear)
+	}
+
+	// Re-scan: a is unchanged and stays done; c changed size and returns to
+	// pending; b disappeared; d is new.
+	second := []CatalogItem{
+		{ID: "a", Name: "a.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 100, MD5: "aaa", ContentDate: "2024-05-01T00:00:00.000Z", CreatedDate: "2024-05-02T00:00:00.000Z", LocalPath: "2024/05/a.jpg"},
+		{ID: "c", Name: "c.png", ContentType: "image/png", MediaKind: "photo", Size: 350, MD5: "ccc2", ContentDate: "", CreatedDate: "2025-02-03T00:00:00.000Z", LocalPath: "2025/02/c.png"},
+		{ID: "d", Name: "d.heic", ContentType: "image/heic", MediaKind: "photo", Size: 50, MD5: "ddd", ContentDate: "2022-12-31T00:00:00.000Z", CreatedDate: "2023-01-01T00:00:00.000Z", LocalPath: "2022/12/d.heic"},
+	}
+	if err := s.ReplaceCatalog(ctx, second, CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatalf("second ReplaceCatalog: %v", err)
+	}
+	items, total, err := s.ListItems(ctx, ItemFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 3 {
+		t.Fatalf("total after rescan = %d, want 3", total)
+	}
+	byID := map[string]Item{}
+	for _, it := range items {
+		byID[it.ID] = it
+	}
+	if byID["a"].Status != StatusDone || byID["a"].LocalPath != "2024/05/a.jpg" || byID["a"].DownloadedSize != 100 {
+		t.Fatalf("saved item was not preserved: %+v", byID["a"])
+	}
+	if _, ok := byID["b"]; ok {
+		t.Fatal("removed item should not be in the active catalog")
+	}
+	if byID["c"].Status != StatusPending || byID["c"].DownloadedSize != 0 {
+		t.Fatalf("changed item should return to pending: %+v", byID["c"])
+	}
+	if byID["d"].Status != StatusPending || !byID["d"].InCatalog {
+		t.Fatalf("new item unexpected: %+v", byID["d"])
+	}
+}
+
+func TestListItemsFiltersAndPaging(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t)
+	if err := s.ReplaceCatalog(ctx, sampleCatalog(), CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatal(err)
+	}
+	_ = s.MarkDone(ctx, "c", "2025/02/c.png", 300)
+	_ = s.MarkFailed(ctx, "b", "boom")
+
+	photos, total, err := s.ListItems(ctx, ItemFilter{Kind: "photo"})
+	if err != nil || total != 2 || len(photos) != 2 {
+		t.Fatalf("photo filter: total=%d items=%d err=%v", total, len(photos), err)
+	}
+	failed, total, err := s.ListItems(ctx, ItemFilter{Status: "failed"})
+	if err != nil || total != 1 || failed[0].ID != "b" {
+		t.Fatalf("failed filter: %+v total=%d err=%v", failed, total, err)
+	}
+	search, total, err := s.ListItems(ctx, ItemFilter{Query: "a.jp"})
+	if err != nil || total != 1 || search[0].ID != "a" {
+		t.Fatalf("search filter: %+v total=%d err=%v", search, total, err)
+	}
+	search, total, err = s.ListItems(ctx, ItemFilter{Query: "100%"})
+	if err != nil || total != 0 {
+		t.Fatalf("wildcard should be escaped: total=%d err=%v", total, err)
+	}
+	page, total, err := s.ListItems(ctx, ItemFilter{Limit: 2, Offset: 2})
+	if err != nil || total != 3 || len(page) != 1 {
+		t.Fatalf("paging: total=%d items=%d err=%v", total, len(page), err)
+	}
+}
+
+func TestRunLifecycleQueueAndEvents(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t)
+	if err := s.ReplaceCatalog(ctx, sampleCatalog(), CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatal(err)
+	}
+	_ = s.MarkDone(ctx, "a", "2024/05/a.jpg", 100)
+
+	runID, err := s.StartRun(ctx, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Newest effective date first: c (2025-02-03 upload fallback), then b.
+	first, err := s.ClaimNextPending(ctx)
+	if err != nil || first == nil || first.ID != "c" {
+		t.Fatalf("first claim = %+v, err=%v", first, err)
+	}
+	if first.Status != StatusDownloading || first.Attempts != 1 {
+		t.Fatalf("claimed item state: %+v", first)
+	}
+	if err := s.ReleaseItem(ctx, first.ID); err != nil {
+		t.Fatal(err)
+	}
+	first, _ = s.ClaimNextPending(ctx)
+	if first == nil || first.ID != "c" || first.Attempts != 2 {
+		t.Fatalf("re-claim = %+v", first)
+	}
+	if err := s.MarkFailed(ctx, first.ID, "nope"); err != nil {
+		t.Fatal(err)
+	}
+	second, _ := s.ClaimNextPending(ctx)
+	if second == nil || second.ID != "b" {
+		t.Fatalf("second claim = %+v", second)
+	}
+	if err := s.MarkDone(ctx, second.ID, second.LocalPath, second.Size); err != nil {
+		t.Fatal(err)
+	}
+	third, _ := s.ClaimNextPending(ctx)
+	if third != nil {
+		t.Fatalf("expected queue empty, got %+v", third)
+	}
+	if err := s.FinishRun(ctx, runID, "partial", 2, 1, 300, ""); err != nil {
+		t.Fatal(err)
+	}
+	runs, err := s.RecentRuns(ctx, 5)
+	if err != nil || len(runs) != 1 || runs[0].Status != "partial" || runs[0].FailedItems != 1 || runs[0].DoneItems != 2 {
+		t.Fatalf("runs: %+v err=%v", runs, err)
+	}
+
+	// A new run resets failed items and keeps done items out of the queue.
+	if _, err := s.StartRun(ctx, 3); err != nil {
+		t.Fatal(err)
+	}
+	again, _ := s.ClaimNextPending(ctx)
+	if again == nil || again.ID != "c" || again.Attempts != 3 {
+		t.Fatalf("retry claim = %+v", again)
+	}
+
+	_ = s.AddEvent(ctx, "info", "hello")
+	_ = s.AddEvent(ctx, "success", "world")
+	events, err := s.RecentEvents(ctx, 10)
+	if err != nil || len(events) != 2 || events[0].Message != "world" || events[0].Level != "success" {
+		t.Fatalf("events: %+v err=%v", events, err)
+	}
+
+	// Simulate a crash mid-download and verify recovery.
+	if err := s.ResetInterrupted(ctx); err != nil {
+		t.Fatal(err)
+	}
+	pending, _, _ := s.ListItems(ctx, ItemFilter{Status: "pending"})
+	if len(pending) < 1 {
+		t.Fatal("downloading item was not returned to pending")
+	}
+	runs, _ = s.RecentRuns(ctx, 5)
+	if runs[0].Status != "interrupted" {
+		t.Fatalf("running run was not marked interrupted: %+v", runs[0])
+	}
+
+	if err := s.ClearLibrary(ctx); err != nil {
+		t.Fatal(err)
+	}
+	sum, _ := s.Summary(ctx)
+	if sum.Scanned || sum.Total != 0 {
+		t.Fatalf("library was not cleared: %+v", sum)
+	}
+}

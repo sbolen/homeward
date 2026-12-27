@@ -1,0 +1,19 @@
+# Build output
+/bin/
+/demo/
+/.demo/
+
+# Local runtime state: SQLite database, saved Amazon session, downloaded photos
+/data/
+/photos/
+
+# Frontend dependencies and generated build
+/web/node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+
+# Editor / OS noise
+.DS_Store
+*.log
+*.test
+.coverage

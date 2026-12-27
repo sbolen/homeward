@@ -1,0 +1,193 @@
+# Homeward
+
+**A safe way home for your Amazon Photos library.**
+
+Homeward is a small, self-hosted web app that counts an entire Amazon Photos library, then brings every original photo and video to folders you control — verified, resumable, and read-only.
+
+It runs as one Go binary with the web interface embedded, keeps its state in a local SQLite database, and talks only to Amazon. No account, cloud service, or telemetry sits in the middle.
+
+![Homeward overview](docs/screenshots/overview.png)
+
+> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026, but so far it has only been exercised against the bundled fake Amazon API. Validate it on a small test before trusting it with a whole library.
+
+## What it does
+
+- **Connects with a browser session, not a password.** Paste the `Cookie` request header from a signed-in Amazon Photos tab once. Only the three cookies the web client needs are kept, in a `0600` file on the server, and they are never returned to the browser.
+- **Counts the whole library first.** Homeward walks upload dates in adaptive windows, splits busy windows automatically, deduplicates by node id, and compares its total with Amazon's own count before downloading anything.
+- **Downloads untouched originals.** Every photo and video is fetched to a hidden `.part` file, checked against Amazon's size and MD5 (when reported), and only then renamed into `YYYY/MM/original-name.ext`.
+- **Survives interruptions.** Pause, stop, lose Wi-Fi, or restart the server. Finished files are skipped, partial files resume with HTTP Range requests, and failed files can be retried without touching what is already safe.
+- **Never destructive.** Homeward only lists and downloads. It has no upload, delete, move, or rename calls. Existing local files are never overwritten; a numbered sibling is used instead.
+- **Looks after itself.** SQLite tracks the catalog, per-file state, run history, and a live activity feed. The overview shows free space, library shape by year, and anything needing attention before you start.
+- **One portable binary.** The React interface is embedded with `go:embed`, so production needs no Node.js or database server. That keeps the eventual Docker/Unraid image a single small container.
+
+### A look inside
+
+| Connect once | Live download progress |
+| --- | --- |
+| ![Connect dialog](docs/screenshots/connect.png) | ![Downloading](docs/screenshots/downloading.png) |
+
+| The counted library | Every file, searchable |
+| --- | --- |
+| ![Ready to download](docs/screenshots/ready.png) | ![Library table](docs/screenshots/library.png) |
+
+## Quick start
+
+**Requirements to build:** Go 1.26+ and Node.js 22.12+ (Node is only needed for the frontend build; `make` installs its dependencies with `npm ci`).
+
+```bash
+make build
+./bin/homeward
+```
+
+Open <http://127.0.0.1:8787>.
+
+1. Click **Connect Amazon Photos**.
+2. Choose the marketplace where the library lives (for example `amazon.com`, `amazon.co.uk`, `amazon.de`).
+3. Sign in to the account that owns the library in your normal browser, copy the `Cookie` request header from a Photos page request, and paste it into Homeward.
+4. Click **Count the library**, review the count and size, then **Start download**.
+
+`make fake` builds `bin/fakeamazon`, the synthetic Amazon API used for development and demos.
+
+### Try it without an Amazon account
+
+```bash
+make demo
+```
+
+This starts the fake Amazon API on port `8788` and Homeward on <http://127.0.0.1:8787> with a synthetic 164-file library. Paste these demo cookies on the connect screen:
+
+```text
+session-id=demo; ubid-main=demo; at-main=demo
+```
+
+Demo state lands in `.demo/` and is gitignored.
+
+### Options
+
+| Flag | Environment variable | Default | Purpose |
+| --- | --- | --- | --- |
+| `--addr` | `HOMEWARD_ADDR` | `127.0.0.1:8787` | Address for the web interface |
+| `--data` | `HOMEWARD_DATA_DIR` | `./data` | SQLite database and saved Amazon session |
+| `--photos` | `HOMEWARD_PHOTOS_DIR` | `./photos` | Destination for the archive |
+| `--request-delay` | `HOMEWARD_REQUEST_DELAY` | `120ms` | Pause between Amazon catalog requests |
+| `--amazon-api-base` | `HOMEWARD_AMAZON_API_BASE` | *(production hosts)* | Development override for the Amazon API base |
+| `--download-base` | `HOMEWARD_DOWNLOAD_BASE` | *(production hosts)* | Development override for the download host |
+
+`--request-delay` accepts a Go duration (`120ms`, `1s`) or a number of milliseconds.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Browser session cookies] --> B[Amazon Photos web endpoints]
+  B --> C[(SQLite catalog)]
+  C --> D[Bounded worker pool]
+  D --> E[.homeward/parts/*.part]
+  E -->|size + MD5 verified| F[photos/YYYY/MM/original-name]
+  D --> C
+  F --> G[Embedded React UI]
+  C --> G
+```
+
+1. **Connect.** The pasted header (or a JSON cookie export) is reduced to `session-id`, `ubid-*`, and `at-*` for the chosen marketplace. Homeward resolves the Photos web app id, the account owner id, and the regional download host, then verifies access with a one-item search. Nothing is saved unless that check passes.
+2. **Count.** `/drive/v1/search` is queried with `type:(PHOTOS OR VIDEOS)`, sorted by upload date. A library covering many years starts as wide date windows; any window reporting more than 4,000 items is split in half recursively, down to one-minute windows, and very dense windows paginate. Everything is deduplicated by node id and the final total is checked against Amazon's own count.
+3. **Plan.** Paths are assigned deterministically as `YYYY/MM/<sanitized original name>`. Capture date wins over upload date, and undated files go to `unknown/`. Same-day duplicate names both receive a short node-id suffix instead of overwriting each other.
+4. **Download.** A small worker pool (3 by default, configurable 1–8) requests signed original downloads. Files stream into `<photos>/.homeward/parts/`. Interrupted files resume with `Range: bytes=N-`; servers that ignore Range restart cleanly. Retryable network, throttling, and server errors back off with jitter. Amazon 401s pause the run as `auth_required` instead of hammering the API.
+5. **Verify and file.** A file is renamed to its real name only after its byte count matches and, when Amazon provides one, its MD5 matches. MD5 mismatches discard the part and retry fresh. If a different file already occupies the destination, a numbered sibling such as `IMG (2).JPG` is chosen and the catalog is updated.
+6. **Record.** Every finished file, failure, milestone, and run is recorded. A rescan keeps completed items marked done as long as their remote size/checksum is unchanged; items that disappeared from Amazon stay on disk and in the database but leave the active catalog.
+
+### Archive layout
+
+```text
+photos/
+  2024/
+    05/
+      IMG_1234.HEIC
+      PXL_20240518_143022.jpg
+  2023/
+    11/
+      VID_20231102_101500.mp4
+  unknown/
+    scan-0042.jpg
+  .homeward/                  # hidden workspace
+    parts/
+      <node-id>.part
+data/
+  homeward.db                 # catalog, runs, events, settings
+  session.json                # saved session cookies, mode 0600
+```
+
+- Original bytes are never recompressed, transcoded, or stripped of metadata.
+- HEIC, RAW, Live Photo components, and videos are downloaded exactly as Amazon stores them.
+- **Album membership is not exported in this version.** Files are organized by date; albums, favorites, and descriptions stay in Amazon Photos.
+
+## Security and privacy
+
+Homeward is designed for a **single user on a private machine**. It is not ready to expose to the public internet yet.
+
+- The server binds `127.0.0.1:8787` by default and logs a warning if bound to another interface.
+- Amazon session cookies are stored only in `<data>/session.json` with owner-only permissions. They are never included in API responses, events, or logs.
+- Cookies are sent only to the connected Amazon domain. Redirects to download CDNs strip `Cookie`, `x-amzn-sessionid`, `x-amz-clouddrive-appid`, and `x-requested-with`.
+- State-changing API calls reject cross-origin `Origin` headers and `Sec-Fetch-Site: cross-site`.
+- The embedded app is served with a strict Content Security Policy, `X-Frame-Options: DENY`, and `nosniff`.
+- There is no telemetry and no third-party network access. Fonts and icons are bundled locally.
+- A pasted cookie header is a bearer credential for the whole Amazon account. Only archive an account you own or are explicitly authorized to access, use a private browser window when copying cookies, and click **Disconnect** (or log out of Amazon) when finished.
+
+## Scope and known limitations
+
+- **Unofficial API.** Amazon has no public Photos API. Homeward uses the same private endpoints as the web app; Amazon can change, throttle, or block them without notice. The API layer is isolated in `internal/amazon` so it can be repaired in one place.
+- **Owned active library only.** Family Vault items and albums that are merely shared with another account are not listed. Trash is excluded. Photos and videos are included; other Drive documents are not.
+- **Session expiry.** Browser sessions can expire during a long archive. Homeward stops safely with a **Reconnect** prompt; reconnecting with fresh cookies from the same account lets the run resume.
+- **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, Homeward cannot claim hash verification for that file.
+- **Date-based layout only.** Folder hierarchy, albums, and descriptions are not recreated in the archive.
+- **Not yet validated against a live account.** The client and every UI state are covered by automated tests against the fake Amazon API, but real-account behavior is the next milestone. Start with a small library or a subset before treating a full run as authoritative.
+
+## Development
+
+```text
+cmd/
+  homeward/           production server binary
+  fakeamazon/         synthetic Amazon API for demos and development
+internal/
+  amazon/             cookie handling and the read-only Amazon Photos client
+  app/                orchestration, jobs, state, HTTP API, embedded UI serving
+  archive/            filename sanitizing, date layout, path safety, MD5
+  fakeamazon/         fake Amazon API and synthetic library generator
+  store/              SQLite catalog, runs, events, settings
+web/
+  src/                React + TypeScript interface
+  embed.go            go:embed wrapper for web/dist
+docs/screenshots/     README images (generated against the demo library)
+```
+
+### Useful commands
+
+```bash
+make build        # build frontend, embed it, produce bin/homeward
+make test         # go test ./... plus frontend typecheck
+make test-go      # Go unit + integration tests
+make test-web     # TypeScript typecheck
+make demo         # fake Amazon API + Homeward in demo mode
+make dev          # run the Go server with an existing frontend build
+make dev-ui       # Vite dev server on :5173, proxying /api to :8787
+make fmt          # gofmt
+make clean        # remove build output and demo state
+```
+
+For hot-reloading UI work, run `make demo` in one terminal (or `go run ./cmd/fakeamazon` plus the server with the two base-URL overrides) and `make dev-ui` in another. Vite proxies `/api` to `127.0.0.1:8787`.
+
+The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, pause/resume, stop/restart, checksum verification, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
+
+## Later phases
+
+Planned after this initial local build:
+
+- **Docker image and Unraid template** — multi-stage build, one container, `/config` and `/photos` volumes, PUID/PGID friendly, healthcheck, amd64/arm64.
+- **Access control for container deployments** — a login or proxy-auth mode, trusted-proxy handling, and TLS guidance before binding beyond localhost.
+- **Manifest export** — JSON/CSV of node ids, paths, sizes, MD5s, and capture dates; optional sidecar metadata and album membership.
+- **Release automation** — cross-platform binaries, checksums, signed images, and live-account smoke tests.
+- **Linux and Windows polish** — free-space reporting on Windows is currently unavailable.
+
+## License
+
+No license has been chosen yet. Pick one (MIT is a common fit for a small self-hosted tool like this) and add a `LICENSE` file before publishing the repository.
