@@ -190,4 +190,4 @@ Planned after this initial local build:
 
 ## License
 
-No license has been chosen yet. Pick one (MIT is a common fit for a small self-hosted tool like this) and add a `LICENSE` file before publishing the repository.
+[MIT](LICENSE) © 2026 Stephen Bolen.
