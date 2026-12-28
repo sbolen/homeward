@@ -743,6 +743,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "2617e4a6f7cbbd422c5ed1fedef94ff68a8acfc7962aaa81bff510e45bab62f5"
+    "digest": "84b6c2635698fe87c6103f5b1b9eb46cc1526b58c72d32a173eafb9b578dd5cf"
   }
 }
