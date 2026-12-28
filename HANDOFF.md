@@ -20,7 +20,7 @@ This document is the operating manual for continuing the build from another codi
 - **#13 (Unraid template)** and **#33 (auth typography)** are closed; milestone 2 is closed. Real Unraid-host validation passed for fresh install, ownership, restart, image-update persistence, health, and Safari/Firefox auth typography.
 - `docs/stability.md` has the signed-off v0.3 gate and evidence; roadmap #31 is updated.
 - **v0.4 (Multi-source foundation, #15–#19)** may begin but has **not started**. Do not start v0.5 or later before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
-- Community Applications submission is the remaining distribution step for the Unraid template; the template is validated and ready.
+- Community Applications submission is the remaining distribution step for the Unraid template; `ca_profile.xml` is committed and the submission steps/support-thread draft are in `docs/deploy/community-applications.md`. The forum support thread has not been created and the repository has not been submitted yet.
 
 Local workspace notes:
 
@@ -279,7 +279,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 - Local validation: `--user 0:0 -e PUID=99 -e PGID=100` with published images and named volumes → PID 1 UID/GID 99:100, `/config` db/session/photos owned 99:100, `session.json` 0600; full synthetic flow (6 scan/download) success; recreate with same volumes preserved auth hash, Amazon connection, catalog, done count, concurrency setting, photos.
 - **Real Unraid host validation (2026-12-28):** user installed the template, completed first-run password setup, connected Amazon account, counted 43,660 items and downloaded a sample, verified files under `/mnt/user/photos/homeward/YYYY/MM/` and config files owned `99:100` with `session.json` mode `0600`, restarted and resumed, confirmed settings/connection persistence, updated to stable `0.3.0` with catalog/session/settings/archive intact, About/`/api/health` showing `0.3.0`, healthcheck `healthy`, `docker diff` empty. Auth typography rechecked on Safari and Firefox on macOS.
 - **macOS Docker Desktop gotcha:** bind-mount ownership showed 0:0 via `stat` depending on exec user in Docker Desktop virtualization; named volumes correctly showed 99:100. Don't treat that as an entrypoint bug; verify real Linux/Unraid behavior on the host.
-- **Community Applications submission:** template is ready (stable `latest` tag, validated XML, icon, changelog). Submission at `ca.unraid.net/submit` is the remaining distribution step; `<Support>` currently points to GitHub issues and may need an Unraid forum support thread if CA reviewers require one.
+- **Community Applications submission:** template is ready (stable `latest` tag, validated XML, icon, changelog, `ca_profile.xml` at root). `docs/deploy/community-applications.md` has the submission checklist, listing details, and support-thread draft. Create the forum thread, update `<Support>`/`<Forum>`, then submit `https://github.com/sbolen/homeward` at `ca.unraid.net/submit/new`.
 
 ---
 
@@ -419,7 +419,8 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 | CI | `.github/workflows/{publish-image,live-smoke}.yml` |
 | Unraid | `unraid/homeward.xml`, `unraid/icon.png`, `docs/deploy/unraid.md` |
 | Website | `site/index.html`, `site/docs/index.html`, `site/features/index.html`, `site/faq/index.html`, `site/README.md` |
-| Docs | `README.md`, `CONTRIBUTING.md`, `docs/deploy/{docker,authentication,reverse-proxy,unraid}.md`, `docs/manifest.md`, `docs/stability.md`, `docs/research/amazon-live.md` |
+| Docs | `README.md`, `CONTRIBUTING.md`, `docs/deploy/{docker,authentication,reverse-proxy,unraid,community-applications}.md`, `docs/manifest.md`, `docs/stability.md`, `docs/research/amazon-live.md` |
+| CA metadata | `ca_profile.xml` |
 | Build | `Makefile`, `go.mod`, `go.sum`, `web/package.json`, `web/package-lock.json`, `web/vite.config.ts`, `web/embed.go` |
 
 ---
@@ -444,7 +445,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
    - #14 reverse proxy/TLS docs + `HOMEWARD_PUBLIC_URL`; tested Caddy/nginx against published alpha.3.
    - #13 Unraid template/icon/PUID/PGID entrypoint/docs prepared; published alpha.4; local named-volume tests passed; real Unraid validation deferred by user while focusing on another photo download.
    - Real Unraid host validation completed: fresh install, WebUI/auth, 43,660-item count and small download sample, share/config ownership `99:100`, `session.json` 0600, restart persistence, settings persistence, healthcheck healthy, `docker diff` empty.
-   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Community Applications submission is still pending.
+   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Added `ca_profile.xml` and `docs/deploy/community-applications.md` for the pending Community Applications submission.
 
 ---
 
@@ -452,7 +453,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 1. Check `git status`, current branch, and recent commits. v0.3 is signed off and `v0.3.0` is the latest stable release.
 2. If the user is ready for the next milestone: v0.4 (`#15`–`#19`, multi-source foundation) may begin now; it has not started. Do not start v0.5+ before v0.4 sign-off.
-3. If the user wants to finish distributing the Unraid template: help prepare the Community Applications submission (`ca.unraid.net/submit`), including a support thread if required. Do not claim CA listing until accepted.
+3. If the user wants to finish distributing the Unraid template: follow `docs/deploy/community-applications.md` — create the forum support thread, update `<Support>` and `<Forum>`, then submit the repository at `ca.unraid.net/submit/new`. Do not claim CA listing until accepted.
 4. If the user deploys website changes: follow `site/README.md` (`cf deploy .` from `site/` after dry run); do not add third-party scripts beyond the allowed Cloudflare Web Analytics beacon.
 5. If helping with a real Amazon download: start `./bin/homeward` (rebuild with `make build` if needed) on `127.0.0.1:8787`, let user paste cookies in the UI, and do not print/copy/request credentials. Respect the deleted `photos/` and retained `data/`; ask before deleting or replacing user data.
 6. Never mark issues/checklists complete without evidence; keep existing tests/race/vet/build passing; keep docs and GitHub issue/milestone state synchronized with repository changes.

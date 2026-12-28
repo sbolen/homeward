@@ -116,12 +116,15 @@ Verified on a real Unraid host on 2026-12-28 with `v0.3.0`. Keep this checklist 
 
 ## Publishing to Community Applications
 
-Community Applications requires a stable, publicly pullable image and a valid repository XML template. Before submitting:
+Community Applications scans the public GitHub repository, parses the template XML and `ca_profile.xml`, checks for duplicate listings, and publishes approved Docker apps on the next catalog build. The full checklist, listing details, and ready-to-post support thread draft are in [`community-applications.md`](community-applications.md).
 
-1. Confirm stable `v0.3.0` is published and `ghcr.io/sbolen/homeward:latest` exists; `unraid/homeward.xml` now tracks `latest`.
-2. Keep `<Date>`, `<Changelog>`, and changed fields current, and confirm the icon/screenshot raw GitHub URLs are public.
-3. Validate the XML and test fresh install, update, restart, and persistence on a real Unraid server.
-4. Submit the template through the current Unraid Community Applications submission process (`ca.unraid.net/submit`) and create a support thread if required; update `<Support>` if CA reviewers require a forum topic instead of GitHub issues.
+Before submitting:
+
+1. Confirm stable `v0.3.0` is published and `ghcr.io/sbolen/homeward:latest` exists; `unraid/homeward.xml` tracks `latest`.
+2. Create the Unraid forum support thread from the draft in [`community-applications.md`](community-applications.md), then put its URL in `unraid/homeward.xml` `<Support>` and `ca_profile.xml` `<Forum>`.
+3. Confirm `ca_profile.xml` and `LICENSE` are at the repository root, `<Date>`/`<Changelog>` are current, and the icon/screenshot raw URLs return 200.
+4. Validate `unraid/homeward.xml` and `ca_profile.xml`, then submit `https://github.com/sbolen/homeward` at [ca.unraid.net/submit/new](https://ca.unraid.net/submit/new), run **Validate** and **Scan**, review the listing, and submit for review.
+5. Do not announce that Homeward is listed in Community Applications until the portal shows it approved/published.
 
 The template follows the Community Applications repository XML format with one `<Container version="2">` per app, all config entries using the required attributes, GitHub-hosted icon/screenshot URLs, and a changelog.
 

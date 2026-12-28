@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunityApplications>
+  <Profile>Hi, I'm Stephen Bolen (sbolen). I build small, self-hosted tools that keep data local and predictable. Homeward is a self-hosted web app that counts an Amazon Photos library, downloads the original files to folders you control, verifies them before naming, and stays read-only toward Amazon. I'm sharing it with the Unraid community and will support it through the Homeward support thread and GitHub issues.</Profile>
+  <Icon>https://raw.githubusercontent.com/sbolen/homeward/main/unraid/icon.png</Icon>
+  <WebPage>https://homeward.photos</WebPage>
+  <!-- Add the support thread URL here after creating it on forums.unraid.net:
+  <Forum>https://forums.unraid.net/topic/...</Forum>
+  -->
+</CommunityApplications>
