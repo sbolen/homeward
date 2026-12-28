@@ -27,7 +27,7 @@ It owns the whole archive path in one portable Go binary with an embedded React 
 - The user connects with the `Cookie` request header copied from a signed-in Amazon Photos tab; only the three cookies the web client needs are kept.
 - Users may evaluate the project through the website's install guide, documentation, FAQ, and running feature list before committing to an install.
 - A demo mode with a synthetic 164-file library and fake Amazon API lets people try the interface without an Amazon account.
-- Milestones are sequential and governed by stability gates: v0.2 Amazon stable (complete), v0.3 Docker & Unraid (in progress), v0.4 Multi-source foundation (planned), v0.5 Flickr (planned), then later providers.
+- Milestones are sequential and governed by stability gates: v0.2 Amazon stable (complete), v0.3 Docker & Unraid (complete), v0.4 Multi-source foundation (planned, not started), v0.5 Flickr (planned), then later providers.
 
 ## Capabilities and Constraints
 
@@ -45,8 +45,8 @@ Shipped and validated on `amazon.com` as of December 2026:
 - SQLite catalog, run history, live activity feed, library table with album filtering, free-space precheck.
 - Single Go binary with embedded React/TypeScript UI; no Node.js runtime in production; no telemetry or third-party network calls; fonts and icons bundled locally.
 - Docker image (`linux/amd64`, `linux/arm64`), `/api/health` healthcheck, Compose example, password and trusted-proxy authentication, CSRF/CSP protections, reverse-proxy/TLS guides.
-- Unraid template with PUID/PGID ownership handling is committed and locally validated; real-Unraid-host validation is pending.
-- Current published image tag is `ghcr.io/sbolen/homeward:0.3.0-alpha.5`; no stable `v0.3.0` or `latest` tag exists yet.
+- Unraid template with PUID/PGID ownership handling is committed and validated on a real Unraid host (fresh install, ownership, restart, and image-update persistence).
+- Current published image is stable `ghcr.io/sbolen/homeward:0.3.0`; `latest` resolves to `0.3.0` and is multi-architecture (`linux/amd64`, `linux/arm64`).
 
 Known limits:
 

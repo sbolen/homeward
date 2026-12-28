@@ -72,7 +72,7 @@
                 <a class="btn btn--outline btn--lg" href="#how-it-works">See how it works</a>
               </div>
               <p class="hero__meta">
-                <span><span class="dot" aria-hidden="true"></span>Early alpha · v0.3.0-alpha.5</span>
+                <span><span class="dot" aria-hidden="true"></span>Stable release · v0.3.0</span>
                 <span class="sep" aria-hidden="true"></span>
                 <span>Self-hosted</span>
                 <span class="sep" aria-hidden="true"></span>
@@ -500,17 +500,17 @@ data/
             <a class="ledger-list__row" href="/features/#shipped">
               <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
               <span class="ledger-list__name">Docker image, password &amp; proxy auth<small>Multi-architecture image, PBKDF2 password mode, and trusted reverse-proxy headers.</small></span>
-              <span class="ledger-list__where">v0.3.0-alpha.2</span>
+              <span class="ledger-list__where">v0.3 · stable</span>
             </a>
             <a class="ledger-list__row" href="/features/#shipped">
               <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
-              <span class="ledger-list__name">Unraid template &amp; PUID/PGID entrypoint<small>Template, icon, and ownership mapping. Real Unraid-host validation is still pending.</small></span>
-              <span class="ledger-list__where">v0.3.0-alpha.4</span>
+              <span class="ledger-list__name">Unraid template &amp; PUID/PGID entrypoint<small>Template, icon, ownership mapping, and real Unraid-host validation.</small></span>
+              <span class="ledger-list__where">v0.3 · stable</span>
             </a>
-            <a class="ledger-list__row" href="/features/#in-progress">
-              <span class="pill pill--progress"><span class="pill__dot" aria-hidden="true"></span>In progress</span>
-              <span class="ledger-list__name">v0.3 Docker &amp; Unraid sign-off<small>Real Unraid validation, then stable v0.3.0 and the first latest tag.</small></span>
-              <span class="ledger-list__where">Issue #13 · open</span>
+            <a class="ledger-list__row" href="/features/#shipped">
+              <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
+              <span class="ledger-list__name">Stable v0.3.0 &amp; <code>latest</code> image<small>Real Unraid install, restart, and image-update persistence; multi-architecture stable release on GHCR.</small></span>
+              <span class="ledger-list__where">v0.3 · stable</span>
             </a>
             <a class="ledger-list__row" href="/features/#planned">
               <span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span>
@@ -519,7 +519,7 @@ data/
             </a>
           </div>
           <div class="ledger-list__foot">
-            <span>Matches the project README and roadmap issue #31. Last updated December 27, 2026.</span>
+            <span>Matches the project README and roadmap issue #31. Last updated December 28, 2026.</span>
             <a class="text-link" href="https://github.com/sbolen/homeward/issues/31">Open the roadmap
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </a>
@@ -617,12 +617,12 @@ make build
                 </span>
                 <button class="copy-btn" type="button">Copy</button>
               </div>
-<pre tabindex="0"><code>docker pull ghcr.io/sbolen/homeward:0.3.0-alpha.5
+<pre tabindex="0"><code>docker pull ghcr.io/sbolen/homeward:latest
 docker run -d --name homeward \
   -p 127.0.0.1:8787:8787 \
   -v homeward-config:/config \
   -v homeward-photos:/photos \
-  ghcr.io/sbolen/homeward:0.3.0-alpha.5</code></pre>
+  ghcr.io/sbolen/homeward:latest</code></pre>
               <a class="install-snippet__link" href="/docs/#docker">
                 <span>linux/amd64 &amp; linux/arm64 · password auth on</span>
                 <span>Read steps <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>

@@ -91,18 +91,18 @@ For Unraid behind Caddy, Nginx Proxy Manager, or Traefik with HTTPS, see [`rever
 
 ## What to verify on a real Unraid host
 
-Use this checklist for a fresh install and again after an image update:
+Verified on a real Unraid host on 2026-12-28 with `v0.3.0`. Keep this checklist for future upgrades:
 
-- [ ] Fresh install from the template starts the container and `http://UNRAID-IP:8787` opens the Homeward setup/login page.
-- [ ] First-run password setup or **Auth Password** login works; `/api/health` reports the expected version.
-- [ ] The setup and login pages render the intended type weights with no doubled CSS `font-weight` declarations (Safari and Firefox on macOS; issue #33).
-- [ ] Connecting a test Amazon account and counting/downloading a small set succeeds.
-- [ ] Archive files land under `/mnt/user/photos/homeward/YYYY/MM/` and are owned by `99:100` (`nobody:users`).
-- [ ] `/mnt/user/appdata/homeward/homeward.db` and `session.json` (mode `0600`) exist and are owned by `99:100`.
-- [ ] Settings (for example parallel downloads) and the Amazon connection survive a container restart.
-- [ ] After an image update, the catalog, saved Amazon session, settings, and archive files are intact; browser sign-in works again and **About** shows the new tag's version.
-- [ ] `docker inspect` reports the Homeward container as `healthy`.
-- [ ] No files or unexpected writes appear outside `/config` and `/photos` (`docker diff <container>` should be empty).
+- [x] Fresh install from the template starts the container and `http://UNRAID-IP:8787` opens the Homeward setup/login page.
+- [x] First-run password setup or **Auth Password** login works; `/api/health` reports the expected version.
+- [x] The setup and login pages render the intended type weights with no doubled CSS `font-weight` declarations (Safari and Firefox on macOS; issue #33).
+- [x] Connecting a test Amazon account and counting/downloading a small set succeeds.
+- [x] Archive files land under `/mnt/user/photos/homeward/YYYY/MM/` and are owned by `99:100` (`nobody:users`).
+- [x] `/mnt/user/appdata/homeward/homeward.db` and `session.json` (mode `0600`) exist and are owned by `99:100`.
+- [x] Settings (for example parallel downloads) and the Amazon connection survive a container restart.
+- [x] After an image update, the catalog, saved Amazon session, settings, and archive files are intact; browser sign-in works again and **About** shows the new tag's version.
+- [x] `docker inspect` reports the Homeward container as `healthy`.
+- [x] No files or unexpected writes appear outside `/config` and `/photos` (`docker diff <container>` should be empty).
 
 ## Troubleshooting
 
@@ -127,4 +127,4 @@ The template follows the Community Applications repository XML format with one `
 
 ### Local template validation status
 
-The template XML and icon are committed in this repository. Local validation covers XML syntax, template fields, container startup as `99:100` with the entrypoint ownership switch, and local restart/persistence behavior. Real Unraid host validation passed for fresh install, ownership, restart, and settings/catalog persistence; the image-update persistence recheck is pending on the stable `v0.3.0` image before closing issue #13.
+The template XML and icon are committed in this repository. Local validation covers XML syntax, template fields, container startup as `99:100` with the entrypoint ownership switch, and local restart/persistence behavior. Real Unraid host validation passed for fresh install, ownership, restart, image-update persistence, and auth typography on stable `v0.3.0`; issue #13 is closed.

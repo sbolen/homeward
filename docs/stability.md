@@ -1,6 +1,6 @@
 # Stability gates
 
-Homeward moves in a deliberate order: **Amazon Photos first, then Docker/Unraid, then the multi-source foundation, then Flickr, then additional providers and destinations.** A milestone does not start until the previous gate is satisfied and signed off, and it is not complete until every required item below has linked evidence.
+Homeward moves in a deliberate order: **Amazon Photos first, then Docker/Unraid, then the multi-source foundation, then Flickr, then additional providers and destinations.** A milestone does not start until the previous gate is satisfied and signed off, and it is not complete until every required item below has linked evidence. Gates signed off: **v0.2 (Amazon)** and **v0.3 (Docker & Unraid)**, both on 2026-12-28 (UTC).
 
 This document defines the gates. Defining a gate does not satisfy it. Evidence belongs in linked issues, [`docs/research/amazon-live.md`](research/amazon-live.md), or automated tests in the repository.
 
@@ -65,7 +65,7 @@ The Amazon path is stable when all of the following are true for an authorized r
 
 - **Gate owner:** repository owner (`@sbolen`).
 - **How to sign off:** check every box above with a linked evidence reference, add the sign-off date and approver to this file, and close the gate tracking checklist on the roadmap issue.
-- **Effect:** no work on `v0.4 · Multi-source foundation`, `v0.5 · Flickr`, or later provider milestones begins before sign-off. `v0.3 · Docker & Unraid` also starts after sign-off.
+- **Effect:** no work on `v0.4 · Multi-source foundation`, `v0.5 · Flickr`, or later provider milestones began before sign-off. `v0.3 · Docker & Unraid` started after sign-off.
 
 ### Sign-off
 
@@ -103,17 +103,45 @@ This snapshot is informational; the checkboxes above are authoritative.
 - Verification claims must be backed by stored evidence per file; size-only is allowed but must be labeled.
 - A failed or interrupted download never gets a final filename until verification passes.
 
+## Docker & Unraid gate (v0.3)
+
+The Docker/Unraid path is stable when all of the following are true.
+
+### 1. Packaging and publishing
+
+- [x] A multi-architecture container image (`linux/amd64`, `linux/arm64`) is published to GHCR with `0.3.0`, `0.3`, `latest`, and commit tags. — [`Dockerfile`](../Dockerfile), [publish workflow](../.github/workflows/publish-image.yml), [Docker guide](deploy/docker.md), `v0.3.0` publish run `52322264644`.
+- [x] The container runs non-root, writes only to `/config` and `/photos`, and reports `healthy`. — [Docker entrypoint](../docker-entrypoint.sh), [Docker guide](deploy/docker.md), local validation, and real Unraid host checks in issue #13 (`docker inspect` healthy, `docker diff` empty).
+- [x] The stable `latest` tag exists and the Unraid template tracks it. — [`unraid/homeward.xml`](../unraid/homeward.xml), `ghcr.io/sbolen/homeward:latest` = `0.3.0` (run `52322264644`).
+
+### 2. Authentication and interface
+
+- [x] Authentication is required before exposing the UI beyond loopback; password and trusted-proxy modes are documented and tested. — [`docs/deploy/authentication.md`](deploy/authentication.md), [`internal/app/auth_test.go`](../internal/app/auth_test.go), [`internal/app/auth_integration_test.go`](../internal/app/auth_integration_test.go).
+- [x] Auth and first-run setup pages render the intended type weights with no duplicated CSS `font-weight` declarations, including Safari and Firefox on macOS. — Issue #33, commit `34dcae1` (bundled `/auth-fonts/*`, single weight declarations); rechecked on the real Unraid host with stable `0.3.0`.
+- [x] Reverse proxy and TLS examples are tested against a published image. — [`docs/deploy/reverse-proxy.md`](deploy/reverse-proxy.md), issue #14 (Caddy 2 and equivalent nginx/NPM config against published image; actual NPM UI container not run, noted transparently in #14).
+
+### 3. Unraid and persistence
+
+- [x] Template installs the GHCR image and opens the WebUI on a real Unraid host. — Issue #13 real-host validation: template installed `ghcr.io/sbolen/homeward`, WebUI opened, first-run password setup completed, and Amazon Photos connected.
+- [x] Archive and config paths land in the mapped shares with correct ownership and modes. — Issue #13: files under `/mnt/user/photos/homeward/YYYY/MM/` owned `99:100`; `/mnt/user/appdata/homeward/` (`homeward.db`, `-shm`, `-wal`, `session.json`) owned `99:100`; `session.json` mode `0600`.
+- [x] Catalog, saved Amazon session, settings, and archive files survive both a restart and an image update. — Issue #13: restart and update to stable `0.3.0` preserved the connection, catalog, done count, settings, and files; login worked again; `/api/health` and About reported `0.3.0`; healthcheck `healthy`; `docker diff` empty.
+- [x] Install, update, rollback, and troubleshooting notes are documented. — [`docs/deploy/unraid.md`](deploy/unraid.md), [`README.md`](../README.md).
+
+### 4. Quality and documentation
+
+- [x] `go test ./...`, `go test -race ./...`, `go vet ./...`, the frontend typecheck, and `make build` all pass. — Verified 2026-12-28 before the `v0.3.0` tag.
+- [x] No open P0/P1 v0.3 issues; #13 and #33 are closed and milestone 2 is complete. — [Roadmap #31](https://github.com/sbolen/homeward/issues/31).
+
+### Sign-off
+
+- **Signed off:** 2026-12-28 (UTC)
+- **Approved by:** `@sbolen` (gate owner)
+- **Release evidence:** annotated tag `v0.3.0` at `34dcae1`; publish run `52322264644` produced multi-arch `0.3.0`, `0.3`, `sha-34dcae1`, and `latest` images on GHCR.
+- **Host evidence:** real Unraid host (`Tower`) with the committed template: fresh install, ownership, restart, and image-update persistence checks recorded in issue #13; auth-screen typography rechecked on Safari and Firefox in macOS.
+- **Effect:** `v0.4 · Multi-source foundation` may begin; no later milestone was started during v0.3.
+
 ## Later gates (summary)
 
 Detailed criteria will be added here before each later milestone starts.
-
-### Docker & Unraid (v0.3)
-
-- Multi-architecture image published to GHCR, runs non-root, writes only to `/config` and `/photos`, reports healthy.
-- Authentication is required before exposing the UI beyond loopback.
-- Auth and first-run setup pages render the intended type weights with no duplicated CSS `font-weight` declarations (Safari and Firefox on macOS; issue #33).
-- Unraid install, update, restart, and persistence verified on a real Unraid host.
-- Reverse proxy and TLS examples tested against the published image.
 
 ### Multi-source foundation (v0.4)
 

@@ -61,7 +61,7 @@
             <span aria-current="page">FAQ</span>
           </nav>
           <h1>Common <em>questions</em></h1>
-          <p class="page-hero__lede">How Homeward handles your Amazon session, cookies, files, and local disk, plus the current limits of an early-alpha project.</p>
+          <p class="page-hero__lede">How Homeward handles your Amazon session, cookies, files, and local disk, plus the current limits of the project.</p>
         </div>
       </section>
 
@@ -255,13 +255,13 @@
             <details class="qa">
               <summary><span class="qa__q">How do I install it with Docker?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Pull the latest published pre-release, <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>, map <code>/config</code> and <code>/photos</code>, and publish <code>127.0.0.1:8787:8787</code>. The image is multi-architecture, runs as <code>1000:1000</code>, enables password authentication by default, and includes a healthcheck. No stable <code>latest</code> tag exists yet. Full commands and a Compose example are in <a href="/docs/#docker">Docker &amp; Compose</a>.</p>
+                <p>Pull the current stable release, <code>ghcr.io/sbolen/homeward:0.3.0</code> (or <code>latest</code>, which currently resolves to it), map <code>/config</code> and <code>/photos</code>, and publish <code>127.0.0.1:8787:8787</code>. The image is multi-architecture, runs as <code>1000:1000</code>, enables password authentication by default, and includes a healthcheck. Full commands and a Compose example are in <a href="/docs/#docker">Docker &amp; Compose</a>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Is the Unraid template ready?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>The template, icon, PUID/PGID entrypoint, and guide are committed, and local named-volume validation passed. The template currently pins <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>. Real Unraid-host validation is still pending before issue #13 closes. Use the steps in <a href="/docs/#unraid">Unraid</a> and the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/unraid.md">full Unraid guide</a>.</p>
+                <p>The template, icon, PUID/PGID entrypoint, and guide are committed and validated on a real Unraid host, including fresh install, ownership, restart, and image-update persistence. The template tracks <code>ghcr.io/sbolen/homeward:latest</code> (currently <code>0.3.0</code>). It is not yet listed in Community Applications; install it directly from the repository using the steps in <a href="/docs/#unraid">Unraid</a> and the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/unraid.md">full Unraid guide</a>.</p>
               </div>
             </details>
             <details class="qa">
@@ -279,7 +279,7 @@
             <details class="qa">
               <summary><span class="qa__q">Does Homeward support Google Photos, iCloud, Flickr, or other providers?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Not yet. Amazon Photos is the only provider in the current release. The roadmap is sequential: v0.4 adds a multi-source foundation (provider interface, source-scoped storage and UI, OAuth framework); v0.5 adds Flickr (OAuth 1.0a, enumeration, originals, metadata, contract tests); later work evaluates Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, and SmugMug/pCloud. See the <a href="/features/">feature list</a>.</p>
+                <p>Not yet. Amazon Photos is the only provider in the current release. The roadmap is sequential: v0.3 is complete; v0.4 adds a multi-source foundation (provider interface, source-scoped storage and UI, OAuth framework); v0.5 adds Flickr (OAuth 1.0a, enumeration, originals, metadata, contract tests); later work evaluates Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, and SmugMug/pCloud. See the <a href="/features/">feature list</a>.</p>
               </div>
             </details>
             <details class="qa">
