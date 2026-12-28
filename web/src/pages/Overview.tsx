@@ -424,9 +424,15 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             </Pill>
             <h2 className="section-title">{paused ? "Partial files are saved." : "Downloading original files."}</h2>
             <p className="section-copy">
-              {paused
-                ? "Open connections are closed. Resume when you are ready; partial files continue from their last byte."
-                : `${pluralize(remainingItems, "file")} remaining. Each file is checked before naming: byte count always, MD5 when Amazon reports it.`}
+              {paused ? (
+                "Open connections are closed. Resume when you are ready; partial files continue from their last byte."
+              ) : (
+                <>
+                  {pluralize(remainingItems, "file")} remaining.
+                  <br />
+                  Each media file is checked before filing away; size always, MD5 when Amazon reports it.
+                </>
+              )}
             </p>
           </div>
           <ProgressRing value={pct} tone={paused ? "warn" : "accent"} size={116} stroke={10}>
