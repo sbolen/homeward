@@ -134,5 +134,5 @@ If the scanner objects to unrelated XML files in this repository (for example `s
 
 - Template, icon, PUID/PGID entrypoint, and docs are committed and validated on a real Unraid host with stable `v0.3.0`.
 - `ca_profile.xml` is committed at the repository root.
-- Forum support thread: **not created yet**; add its URL to `<Support>` and `<Forum>` before submitting.
-- Community Applications submission: **not submitted yet**.
+- Forum support thread: URL not added to `<Support>` / `<Forum>` yet; add it when available so reviewers and users have a forum support link.
+- Community Applications submission: **submitted and received by the portal on 2026-12-28**, pending review.

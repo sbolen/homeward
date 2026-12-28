@@ -20,7 +20,7 @@ This document is the operating manual for continuing the build from another codi
 - **#13 (Unraid template)** and **#33 (auth typography)** are closed; milestone 2 is closed. Real Unraid-host validation passed for fresh install, ownership, restart, image-update persistence, health, and Safari/Firefox auth typography.
 - `docs/stability.md` has the signed-off v0.3 gate and evidence; roadmap #31 is updated.
 - **v0.4 (Multi-source foundation, #15–#19)** may begin but has **not started**. Do not start v0.5 or later before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
-- Community Applications submission is the remaining distribution step for the Unraid template; `ca_profile.xml` is committed and the submission steps/support-thread draft are in `docs/deploy/community-applications.md`. The forum support thread has not been created and the repository has not been submitted yet.
+- Community Applications submission for the Unraid template was **submitted and received by the portal on 2026-12-28**, pending review. `ca_profile.xml` is committed and the submission steps/support-thread draft are in `docs/deploy/community-applications.md`. The forum support thread URL has not been added to `<Support>` / `<Forum>` yet; add it when available.
 
 Local workspace notes:
 
@@ -279,7 +279,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 - Local validation: `--user 0:0 -e PUID=99 -e PGID=100` with published images and named volumes → PID 1 UID/GID 99:100, `/config` db/session/photos owned 99:100, `session.json` 0600; full synthetic flow (6 scan/download) success; recreate with same volumes preserved auth hash, Amazon connection, catalog, done count, concurrency setting, photos.
 - **Real Unraid host validation (2026-12-28):** user installed the template, completed first-run password setup, connected Amazon account, counted 43,660 items and downloaded a sample, verified files under `/mnt/user/photos/homeward/YYYY/MM/` and config files owned `99:100` with `session.json` mode `0600`, restarted and resumed, confirmed settings/connection persistence, updated to stable `0.3.0` with catalog/session/settings/archive intact, About/`/api/health` showing `0.3.0`, healthcheck `healthy`, `docker diff` empty. Auth typography rechecked on Safari and Firefox on macOS.
 - **macOS Docker Desktop gotcha:** bind-mount ownership showed 0:0 via `stat` depending on exec user in Docker Desktop virtualization; named volumes correctly showed 99:100. Don't treat that as an entrypoint bug; verify real Linux/Unraid behavior on the host.
-- **Community Applications submission:** template is ready (stable `latest` tag, validated XML, icon, changelog, `ca_profile.xml` at root). `docs/deploy/community-applications.md` has the submission checklist, listing details, and support-thread draft. Create the forum thread, update `<Support>`/`<Forum>`, then submit `https://github.com/sbolen/homeward` at `ca.unraid.net/submit/new`.
+- **Community Applications submission:** submitted and received by the portal on 2026-12-28; pending review. Template has stable `latest` tag, validated XML, icon, changelog, and `ca_profile.xml` at root. `docs/deploy/community-applications.md` has the submission checklist, listing details, and support-thread draft. Add the forum thread URL to `<Support>`/`<Forum>` when available; do not announce a CA listing until accepted/published.
 
 ---
 
@@ -384,7 +384,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 ## 11. Known limitations / open items / gotchas
 
-1. **#13 and #33 are closed; v0.3 gate signed off** — stable `v0.3.0`/`latest` published, template tracks `latest`, real Unraid host validation and auth typography recheck passed. Only Community Applications submission remains as a distribution step.
+1. **#13 and #33 are closed; v0.3 gate signed off** — stable `v0.3.0`/`latest` published, template tracks `latest`, real Unraid host validation and auth typography recheck passed. Community Applications submission received by the portal on 2026-12-28; awaiting review.
 2. **v0.3 complete; v0.4 not started** — do not start v0.5+ before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
 3. **Unraid template pin / CA support field** — template intentionally tracks `latest` (currently `0.3.0`); `<Support>` still points to GitHub issues and may need an Unraid forum thread for Community Applications review.
 4. **Local old catalog references missing photos** — photos intentionally deleted; `data/homeward.db` remains. Connecting a different Amazon account clears prior catalog automatically. Do not delete `data/` without explicit user request. If user wants a clean start for their new library, ask/confirm first.
@@ -445,7 +445,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
    - #14 reverse proxy/TLS docs + `HOMEWARD_PUBLIC_URL`; tested Caddy/nginx against published alpha.3.
    - #13 Unraid template/icon/PUID/PGID entrypoint/docs prepared; published alpha.4; local named-volume tests passed; real Unraid validation deferred by user while focusing on another photo download.
    - Real Unraid host validation completed: fresh install, WebUI/auth, 43,660-item count and small download sample, share/config ownership `99:100`, `session.json` 0600, restart persistence, settings persistence, healthcheck healthy, `docker diff` empty.
-   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Added `ca_profile.xml` and `docs/deploy/community-applications.md` for the pending Community Applications submission.
+   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Added `ca_profile.xml` and `docs/deploy/community-applications.md`; Community Applications submission received by the portal on 2026-12-28 (pending review).
 
 ---
 
