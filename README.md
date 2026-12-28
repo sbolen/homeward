@@ -8,7 +8,7 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 
 ![Homeward overview](docs/screenshots/overview.png)
 
-> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, and a partial download have been live-validated against `amazon.com` (365 files, all size + MD5 verified, with pause/resume/stop and real Range resume); see [the live validation notes](docs/research/amazon-live.md). Full video download through the app, live session-expiry/reconnect, and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive.
+> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, and a partial download have been live-validated against `amazon.com` (365 files, all size + MD5 verified, with pause/resume/stop and real Range resume); see [the live validation notes](docs/research/amazon-live.md). Full video download through the app, live session-expiry/reconnect, and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive. The release bar for Amazon is documented in [`docs/stability.md`](docs/stability.md).
 
 ## What it does
 
@@ -180,7 +180,7 @@ The test suite includes an end-to-end flow over the HTTP API: connect, scan with
 
 ## Later phases
 
-The authoritative priority order and issue-level backlog live in the pinned [Roadmap issue #31](https://github.com/sbolen/homeward/issues/31). Milestones are sequential:
+The authoritative priority order and issue-level backlog live in the pinned [Roadmap issue #31](https://github.com/sbolen/homeward/issues/31). Milestones are sequential and governed by the stability gates in [`docs/stability.md`](docs/stability.md):
 
 1. **v0.2 · Amazon stable** — live validation, correctness, and the stability gate
 2. **v0.3 · Docker & Unraid** — multi-arch image, authentication, Unraid template, and deployment guides
