@@ -1,0 +1,13 @@
+.git
+.github
+.dockerignore
+docker-compose.yml
+data
+photos
+.demo
+bin
+docs
+web/node_modules
+web/dist
+*.log
+.DS_Store

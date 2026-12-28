@@ -88,6 +88,50 @@ Demo state lands in `.demo/` and is gitignored.
 
 `--request-delay` accepts a Go duration (`120ms`, `1s`) or a number of milliseconds.
 
+## Docker
+
+A multi-architecture image (`linux/amd64` and `linux/arm64`) is published to GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/sbolen/homeward:latest
+```
+
+Or use the included [`docker-compose.yml`](docker-compose.yml):
+
+```bash
+docker compose up -d
+```
+
+Open <http://127.0.0.1:8787>. The Compose example binds to loopback only and uses named volumes.
+
+| Image tag | Meaning |
+| --- | --- |
+| `latest` | Most recent stable release |
+| `X.Y.Z` | Exact release, for example `0.3.0` — recommended for always-on installs |
+| `X.Y` | Latest patch in a minor line |
+| `sha-<short>` | Commit-specific build |
+
+The container runs as **UID/GID `1000:1000`**, listens on `0.0.0.0:8787`, includes a `/api/health` healthcheck, and writes only to its two volumes:
+
+| Volume | Purpose |
+| --- | --- |
+| `/config` | SQLite catalog, settings, and saved Amazon session |
+| `/photos` | Downloaded originals and hidden workspace state |
+
+| Environment variable | Image default | Purpose |
+| --- | --- | --- |
+| `HOMEWARD_ADDR` | `0.0.0.0:8787` | Listen address inside the container |
+| `HOMEWARD_DATA_DIR` | `/config` | State directory |
+| `HOMEWARD_PHOTOS_DIR` | `/photos` | Archive directory |
+| `HOMEWARD_REQUEST_DELAY` | `120ms` | Delay between Amazon catalog requests |
+| `TZ` | `UTC` | Timezone for logs and timestamps |
+
+To upgrade, back up `/config/homeward.db`, set the desired version tag, then run `docker compose pull && docker compose up -d`. The catalog, session, settings, and photos live in `/config` and `/photos`, so they survive image updates. Database migrations run automatically at startup.
+
+**Before exposing Homeward beyond loopback:** built-in authentication is not available yet, so keep the host port on `127.0.0.1` or put it behind an authenticated reverse proxy. Do not publish port `8787` directly to the internet.
+
+See [`docs/deploy/docker.md`](docs/deploy/docker.md) for bind-mount permissions, backups, local builds, multi-architecture builds, and troubleshooting.
+
 ## How it works
 
 ```mermaid

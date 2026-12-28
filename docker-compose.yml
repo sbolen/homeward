@@ -1,0 +1,20 @@
+services:
+  homeward:
+    image: ${HOMEWARD_IMAGE:-ghcr.io/sbolen/homeward:latest}
+    container_name: homeward
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      HOMEWARD_ADDR: "0.0.0.0:8787"
+      HOMEWARD_DATA_DIR: "/config"
+      HOMEWARD_PHOTOS_DIR: "/photos"
+      HOMEWARD_REQUEST_DELAY: "120ms"
+      TZ: "UTC"
+    volumes:
+      - homeward-config:/config
+      - homeward-photos:/photos
+
+volumes:
+  homeward-config:
+  homeward-photos:
