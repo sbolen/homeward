@@ -20,7 +20,9 @@ func (a *App) isPublicAuthRequest(r *http.Request) bool {
 	switch r.URL.Path {
 	case "/api/health", "/api/auth/state", "/api/auth/login", "/api/auth/setup", "/api/auth/logout":
 		return true
-	case "/auth.css", "/auth.js", "/favicon.svg":
+	case "/auth.css", "/auth.js", "/favicon.svg",
+		"/auth-fonts/manrope-latin-wght-normal.woff2",
+		"/auth-fonts/instrument-serif-latin-400-normal.woff2":
 		return r.Method == http.MethodGet || r.Method == http.MethodHead
 	default:
 		return false

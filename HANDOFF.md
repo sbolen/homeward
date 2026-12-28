@@ -39,7 +39,7 @@ v0.3 is **not signed off**:
 
 - **#11, #12, #14 are closed.**
 - **#13 (Unraid template) is open** only because real-Unraid-host validation is pending. The user has an Unraid server but explicitly chose to wait on doing that validation while focusing on the photo download.
-- **#33 (auth screen typography) is open** and is part of the v0.3 gate acceptance criteria. Do not fix it until the user asks: the auth/setup screen typefaces render overly heavy on Safari and Firefox on macOS due to doubled CSS `font-weight` declarations. User explicitly deferred the fix on 2026-12-28.
+- **#33 (auth screen typography) is fixed on `main`** (bundled auth fonts served at `/auth-fonts/*`, single weight declarations per element) and part of the v0.3 gate acceptance criteria. Recheck on Safari and Firefox on the next container image; close only after host verification.
 - No stable `v0.3.0` tag has been created. The container template currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.5`.
 - Do **not** start v0.4, v0.5, or any later milestone. Milestones are sequential and gated by `docs/stability.md`.
 
@@ -144,7 +144,7 @@ internal/
   store/              SQLite schema, migrations, catalog/runs/events/settings
 web/
   src/                React + TypeScript UI
-  public/             favicon.svg, auth.css, auth.js
+  public/             favicon.svg, auth.css, auth.js, auth-fonts/
   embed.go            go:embed wrapper for web/dist
 docs/                 user/deployment/research docs and README screenshots
 unraid/               Unraid template XML and icon PNG
@@ -171,7 +171,7 @@ unraid/               Unraid template XML and icon PNG
 Main routes are registered in `internal/app/server.go`:
 
 - Public always: `GET /api/health`.
-- Public auth routes: `GET /api/auth/state`, `POST /api/auth/login`, `POST /api/auth/setup`, `POST /api/auth/logout`; static auth-page assets `/auth.css`, `/auth.js`, `/favicon.svg`.
+- Public auth routes: `GET /api/auth/state`, `POST /api/auth/login`, `POST /api/auth/setup`, `POST /api/auth/logout`; static auth-page assets `/auth.css`, `/auth.js`, `/favicon.svg`, and `/auth-fonts/*`.
 - Protected when auth is enabled: everything else, including `/api/state`, `/api/items`, `/api/manifest`, all mutations, SPA routes, `/assets/*`.
 - Everything is wrapped by `securityHeaders` (CSP, `X-Frame-Options: DENY`, `nosniff`, referrer policy) and `originGuard` (rejects cross-site mutation `Origin`/`Sec-Fetch-Site`), then auth middleware.
 - CSP is strict self-only: `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`.
@@ -286,7 +286,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 - Design system in `web/src/styles.css` (shared tokens with `site/assets/site.css` and `web/public/auth.css`): Cool Ledger palette — neutral gray paper (Open Color gray 0–9), deep navy sidebar/structure (Open Color blue + AA-extended navy shades), signal-orange action, lime verification accents, red errors; rounded cards, serif display titles, Manrope body, bundled fonts (`@fontsource-variable/manrope`, `@fontsource/instrument-serif`), no external network calls. WCAG 2.2 AA: 4.5:1 text contrast, 3:1 controls/focus, 12px minimum type with 16px body base, 24px minimum targets, focusable scroll regions, named progress bars.
 - Pages: Overview, Library, Activity, Settings; sidebar + mobile header; connect modal; toasts; activity feed; charts.
 - Icon refresh (commit `ff45439`; recolored to Cool Ledger): sacred geometry mark — regular hexagon with four linked isometric rhombi, orange/blue/lime face tints, navy linework, orange hearth dot on a gray tile. Files: `web/src/components/Logo.tsx`, `web/public/favicon.svg`, regenerated `docs/screenshots/*.png`. Matching 512px icon in `unraid/icon.png`.
-- Auth pages use `web/public/auth.css` + `auth.js` with system fallback fonts (no bundled font load on unauthenticated page, to keep auth assets minimal); styled setup/login/proxy-required card.
+- Auth pages use `web/public/auth.css` + `auth.js` with bundled Manrope Variable and Instrument Serif fonts under `web/public/auth-fonts/` (served publicly at `/auth-fonts/*`); styled setup/login/proxy-required card.
 - `docs/screenshots/` are generated against the fake demo library; update them if UI changes materially. Screenshots use synthetic demo data only.
 
 ---
@@ -383,7 +383,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 ## 11. Known limitations / open items / gotchas
 
 1. **#13 Unraid real-host validation pending** — user deferred; template is pinned to `0.3.0-alpha.5`, not stable/latest. Real Unraid install/update/restart/persistence must pass before closing #13 or signing v0.3 gate. Local PUID/PGID tests use named volumes; macOS Docker Desktop bind-mount ownership stat behavior is unreliable, verify on Linux/Unraid.
-   - **#33 auth typography deferred** — part of the v0.3 gate AC; fix doubled CSS `font-weight` declarations on the initial password/setup screen (overly bold on Safari and Firefox macOS). Do not fix until requested.
+   - **#33 auth typography fixed on `main`** — bundled Manrope Variable and Instrument Serif fonts are now public auth assets; verify on Safari and Firefox on the next container image before closing #33.
 2. **v0.3 gate not signed off** — after #13, tag stable `v0.3.0` (creates `latest`), update template, update `docs/stability.md` v0.3 evidence/sign-off and roadmap #31, close milestone 2. Do not start v0.4+ before sign-off.
 3. **No stable `latest` GHCR tag yet**; only alpha tags. `ghcr.io/sbolen/homeward:latest` in Compose/README will fail until first stable tag. Docs mention pinning exact versions; template pins alpha.4.
 4. **Local old catalog references missing photos** — photos intentionally deleted; `data/homeward.db` remains. Connecting a different Amazon account clears prior catalog automatically. Do not delete `data/` without explicit user request. If user wants a clean start for their new library, ask/confirm first.

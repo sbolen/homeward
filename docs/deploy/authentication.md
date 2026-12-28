@@ -67,7 +67,7 @@ In password mode, all application pages, static assets, API routes, and manifest
 - `GET /api/health` — container healthcheck, returns only status and version
 - `GET /api/auth/state` — whether setup or sign-in is needed
 - `POST /api/auth/login`, `POST /api/auth/setup`, `POST /api/auth/logout`
-- `/auth.css`, `/auth.js`, `/favicon.svg` — the standalone sign-in/setup page assets
+- `/auth.css`, `/auth.js`, `/favicon.svg`, `/auth-fonts/*` — the standalone sign-in/setup page assets and bundled fonts
 
 Unauthenticated API requests receive `401` JSON and unauthenticated asset requests receive `401`. Unauthenticated browser navigation receives the sign-in or setup page instead of the application shell.
 

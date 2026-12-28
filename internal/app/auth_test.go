@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -175,5 +176,30 @@ func TestLoginLimiterResetsAfterWindow(t *testing.T) {
 	now = now.Add(authLoginWindow + time.Second)
 	if _, blocked := m.loginBlocked("127.0.0.1"); blocked {
 		t.Fatal("limiter remained blocked after window")
+	}
+}
+
+func TestPublicAuthAssetsAndFonts(t *testing.T) {
+	a := &App{}
+	paths := []string{
+		"/auth.css",
+		"/auth.js",
+		"/favicon.svg",
+		"/auth-fonts/manrope-latin-wght-normal.woff2",
+		"/auth-fonts/instrument-serif-latin-400-normal.woff2",
+	}
+	for _, path := range paths {
+		if !a.isPublicAuthRequest(httptest.NewRequest(http.MethodGet, path, nil)) {
+			t.Errorf("GET %s should be public", path)
+		}
+		if !a.isPublicAuthRequest(httptest.NewRequest(http.MethodHead, path, nil)) {
+			t.Errorf("HEAD %s should be public", path)
+		}
+		if a.isPublicAuthRequest(httptest.NewRequest(http.MethodPost, path, nil)) {
+			t.Errorf("POST %s should not be public", path)
+		}
+	}
+	if a.isPublicAuthRequest(httptest.NewRequest(http.MethodGet, "/assets/index.js", nil)) {
+		t.Error("application assets should require authentication")
 	}
 }
