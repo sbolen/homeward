@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Homeward</Name>
+  <Repository>ghcr.io/sbolen/homeward:0.3.0-alpha.4</Repository>
+  <Registry>https://github.com/sbolen/homeward/pkgs/container/homeward</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/sbolen/homeward/issues</Support>
+  <Project>https://github.com/sbolen/homeward</Project>
+  <Overview>Homeward is a small, self-hosted web app that counts an entire Amazon Photos library and brings every original photo and video home to folders you control. It verifies size and MD5 when Amazon reports one, resumes interrupted downloads, preserves album and folder metadata, runs read-only toward Amazon, and keeps its catalog in local SQLite. Access is protected by a browser password by default; set or reset it with the Auth Password variable or on first visit. Keep /config private: it contains the saved Amazon session.</Overview>
+  <Category>MediaApp:Photos Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8787]</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/sbolen/homeward/main/unraid/homeward.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/sbolen/homeward/main/unraid/icon.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/sbolen/homeward/main/docs/screenshots/overview.png</Screenshot>
+  <ExtraParams>--user 0:0</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <Date>2026-12-28</Date>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <License>MIT</License>
+  <Changelog>Initial template for Homeward 0.3.0-alpha.4: multi-architecture GHCR image, password authentication, PUID/PGID ownership handling, /config and /photos mappings, and built-in healthcheck.</Changelog>
+  <Config Name="WebUI Port" Target="8787" Default="8787" Mode="tcp" Description="Host port for the Homeward web interface." Type="Port" Display="always" Required="true" Mask="false"/>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/homeward" Mode="rw" Description="SQLite catalog, settings, and saved Amazon session. Contains session cookies; back it up privately." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Photos" Target="/photos" Default="/mnt/user/photos/homeward" Mode="rw" Description="Archive destination for downloaded originals under YYYY/MM/." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="Numeric UID for the Homeward process and archive files. Unraid default 99 (nobody). The entrypoint starts as root only to normalize ownership, then drops to PUID:PGID." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Numeric GID for the Homeward process and archive files. Unraid default 100 (users)." Type="Variable" Display="advanced" Required="true" Mask="false"/>
+  <Config Name="UMASK" Target="UMASK" Default="022" Mode="" Description="File creation mask for new files and folders." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Auth Mode" Target="HOMEWARD_AUTH_MODE" Default="password" Mode="" Description="Web authentication mode: password (default) or proxy. Keep password unless an authenticated reverse proxy sets the identity header." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Auth Password" Target="HOMEWARD_AUTH_PASSWORD" Default="" Mode="" Description="Optional initial or rotating password (at least 10 characters). Leave empty to create it on the first web visit." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Public URL" Target="HOMEWARD_PUBLIC_URL" Default="" Mode="" Description="External HTTPS base URL (for example https://homeward.example.com) used for future OAuth callbacks." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Session TTL" Target="HOMEWARD_SESSION_TTL" Default="168h" Mode="" Description="Browser session lifetime in password mode." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Request Delay" Target="HOMEWARD_REQUEST_DELAY" Default="120ms" Mode="" Description="Pause between Amazon catalog requests." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Timezone for logs and timestamps." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+</Container>

@@ -116,7 +116,7 @@ Open <http://127.0.0.1:8787>. On the first visit, create the password for the we
 | `X.Y` | Latest patch in a minor line |
 | `sha-<short>` | Commit-specific build |
 
-The container runs as **UID/GID `1000:1000`**, listens on `0.0.0.0:8787`, includes a `/api/health` healthcheck, and writes only to its two volumes:
+The container runs as **UID/GID `1000:1000`** by default, listens on `0.0.0.0:8787`, includes a `/api/health` healthcheck, and writes only to its two volumes. For Unraid-style ownership, start with `--user 0:0` and set `PUID`/`PGID`; the entrypoint fixes ownership then drops privileges before running Homeward as that user.
 
 | Volume | Purpose |
 | --- | --- |
@@ -136,12 +136,13 @@ The container runs as **UID/GID `1000:1000`**, listens on `0.0.0.0:8787`, includ
 | `HOMEWARD_PUBLIC_URL` | *(unset)* | External HTTPS base URL for future OAuth callbacks |
 | `HOMEWARD_REQUEST_DELAY` | `120ms` | Delay between Amazon catalog requests |
 | `TZ` | `UTC` | Timezone for logs and timestamps |
+| `PUID` / `PGID` / `UMASK` | `1000` / `1000` / `022` with root init | Ownership mapping when started with `--user 0:0` |
 
 To upgrade, back up `/config/homeward.db`, set the desired version tag, then run `docker compose pull && docker compose up -d`. The catalog, Amazon session, settings, and photos live in `/config` and `/photos`, so they survive image updates. Browser sessions are held in memory, so you will sign in again after replacing the container. Database migrations run automatically at startup.
 
 **Exposing beyond loopback:** the container enables password authentication by default and asks you to create a password on first visit. Use HTTPS and keep the host port bound to `127.0.0.1` until authentication and TLS are configured; never publish port `8787` directly to the internet without them. For SSO or an existing auth gateway, use `HOMEWARD_AUTH_MODE=proxy` with explicit `HOMEWARD_TRUSTED_PROXIES` and see [`docs/deploy/authentication.md`](docs/deploy/authentication.md).
 
-See [`docs/deploy/docker.md`](docs/deploy/docker.md) for bind-mount permissions, backups, local builds, multi-architecture builds, and troubleshooting. For putting Homeward behind HTTPS, see the tested [Caddy, Nginx Proxy Manager, and Traefik examples](docs/deploy/reverse-proxy.md).
+See [`docs/deploy/docker.md`](docs/deploy/docker.md) for bind-mount permissions, backups, local builds, multi-architecture builds, and troubleshooting. Unraid users can start with the [Unraid guide](docs/deploy/unraid.md) and [`unraid/homeward.xml`](unraid/homeward.xml). For putting Homeward behind HTTPS, see the tested [Caddy, Nginx Proxy Manager, and Traefik examples](docs/deploy/reverse-proxy.md).
 
 ## How it works
 

@@ -52,13 +52,25 @@ docker compose down
 | `/config` | SQLite catalog, settings, and saved Amazon session (`session.json`, mode `0600`) |
 | `/photos` | Downloaded originals under `YYYY/MM/` and the hidden `.homeward/` workspace |
 
-Both volumes are required for upgrades and restarts. The container runs as **UID/GID `1000:1000`** and is designed to write only inside `/config` and `/photos`.
+Both volumes are required for upgrades and restarts. The container runs as **UID/GID `1000:1000`** by default and is designed to write only inside `/config` and `/photos`.
+
+For host ownership mapping (for example Unraid's `99:100`), start the container with `--user 0:0` and set `PUID` and `PGID`. The small entrypoint starts as root only to set ownership, then drops privileges with `su-exec` and runs Homeward as `PUID:PGID`. PUID/PGID `0` is rejected. See [`unraid.md`](unraid.md) for the Unraid template behavior.
 
 Named volumes work without host permission setup. For bind mounts on Linux, create the directories and give them to UID/GID `1000:1000` first:
 
 ```bash
 mkdir -p ./homeward/config ./homeward/photos
 sudo chown -R 1000:1000 ./homeward/config ./homeward/photos
+```
+
+Or map a different owner with PUID/PGID:
+
+```bash
+docker run -d --user 0:0 -e PUID=99 -e PGID=100 \
+  -p 127.0.0.1:8787:8787 \
+  -v /mnt/user/appdata/homeward:/config \
+  -v /mnt/user/photos/homeward:/photos \
+  ghcr.io/sbolen/homeward:0.3.0
 ```
 
 Example bind-mount Compose file:
@@ -91,6 +103,9 @@ Do not run the archive as root just to avoid permissions; fix the ownership of t
 | `HOMEWARD_TRUSTED_PROXIES` | *(unset)* | Required for `proxy` mode; comma-separated proxy IPs/CIDRs |
 | `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Identity header trusted only from configured proxies |
 | `HOMEWARD_PUBLIC_URL` | *(unset)* | External HTTPS base URL used for future OAuth callbacks |
+| `PUID` | `1000` with root init | Numeric UID when started with `--user 0:0`; the app drops to this UID. Ignored when already non-root. |
+| `PGID` | `1000` with root init | Numeric GID when started with `--user 0:0` |
+| `UMASK` | `022` | File creation mask for new files and folders |
 | `HOMEWARD_REQUEST_DELAY` | `120ms` | Pause between Amazon catalog requests; accepts a duration (`250ms`, `1s`) or milliseconds |
 | `TZ` | `UTC` | Timezone for container logs and timestamps |
 
@@ -159,6 +174,6 @@ The workflow builds `linux/amd64` and `linux/arm64`, injects the version without
 - **`unhealthy` status:** run `docker compose logs homeward` and check `/api/health` from inside the container with `docker exec homeward wget -qO- http://127.0.0.1:8787/api/health`.
 - **Sign-in or forgotten password:** see [`authentication.md`](authentication.md) for password reset/recovery and trusted-proxy mode.
 - **Reverse proxy or HTTPS:** see [`reverse-proxy.md`](reverse-proxy.md) for tested Caddy, Nginx Proxy Manager, and Traefik examples.
-- **Permission denied on bind mounts:** confirm the host directories are owned by `1000:1000`, or switch to named volumes.
+- **Permission denied on bind mounts:** confirm the host directories are owned by `1000:1000`, or switch to named volumes. For another owner such as Unraid's `99:100`, start with `--user 0:0` and set `PUID=99`/`PGID=100`; if an existing archive has old ownership, run `chown -R 99:100` on that path once.
 - **Port already in use:** change the host side of the port mapping (for example `127.0.0.1:8788:8787`) and open the new URL.
 - **Wrong architecture:** use an official multi-architecture tag; the published image supports `linux/amd64` and `linux/arm64`.
