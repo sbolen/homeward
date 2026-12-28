@@ -95,6 +95,7 @@ Use this checklist for a fresh install and again after an image update:
 
 - [ ] Fresh install from the template starts the container and `http://UNRAID-IP:8787` opens the Homeward setup/login page.
 - [ ] First-run password setup or **Auth Password** login works; `/api/health` reports the expected version.
+- [ ] The setup and login pages render the intended type weights with no doubled CSS `font-weight` declarations (Safari and Firefox on macOS; issue #33).
 - [ ] Connecting a test Amazon account and counting/downloading a small set succeeds.
 - [ ] Archive files land under `/mnt/user/photos/homeward/YYYY/MM/` and are owned by `99:100` (`nobody:users`).
 - [ ] `/mnt/user/appdata/homeward/homeward.db` and `session.json` (mode `0600`) exist and are owned by `99:100`.

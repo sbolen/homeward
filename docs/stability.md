@@ -111,6 +111,7 @@ Detailed criteria will be added here before each later milestone starts.
 
 - Multi-architecture image published to GHCR, runs non-root, writes only to `/config` and `/photos`, reports healthy.
 - Authentication is required before exposing the UI beyond loopback.
+- Auth and first-run setup pages render the intended type weights with no duplicated CSS `font-weight` declarations (Safari and Firefox on macOS; issue #33).
 - Unraid install, update, restart, and persistence verified on a real Unraid host.
 - Reverse proxy and TLS examples tested against the published image.
 

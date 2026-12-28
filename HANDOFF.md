@@ -39,6 +39,7 @@ v0.3 is **not signed off**:
 
 - **#11, #12, #14 are closed.**
 - **#13 (Unraid template) is open** only because real-Unraid-host validation is pending. The user has an Unraid server but explicitly chose to wait on doing that validation while focusing on the photo download.
+- **#33 (auth screen typography) is open** and is part of the v0.3 gate acceptance criteria. Do not fix it until the user asks: the auth/setup screen typefaces render overly heavy on Safari and Firefox on macOS due to doubled CSS `font-weight` declarations. User explicitly deferred the fix on 2026-12-28.
 - No stable `v0.3.0` tag has been created. The container template currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.5`.
 - Do **not** start v0.4, v0.5, or any later milestone. Milestones are sequential and gated by `docs/stability.md`.
 
@@ -382,6 +383,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 ## 11. Known limitations / open items / gotchas
 
 1. **#13 Unraid real-host validation pending** — user deferred; template is pinned to `0.3.0-alpha.5`, not stable/latest. Real Unraid install/update/restart/persistence must pass before closing #13 or signing v0.3 gate. Local PUID/PGID tests use named volumes; macOS Docker Desktop bind-mount ownership stat behavior is unreliable, verify on Linux/Unraid.
+   - **#33 auth typography deferred** — part of the v0.3 gate AC; fix doubled CSS `font-weight` declarations on the initial password/setup screen (overly bold on Safari and Firefox macOS). Do not fix until requested.
 2. **v0.3 gate not signed off** — after #13, tag stable `v0.3.0` (creates `latest`), update template, update `docs/stability.md` v0.3 evidence/sign-off and roadmap #31, close milestone 2. Do not start v0.4+ before sign-off.
 3. **No stable `latest` GHCR tag yet**; only alpha tags. `ghcr.io/sbolen/homeward:latest` in Compose/README will fail until first stable tag. Docs mention pinning exact versions; template pins alpha.4.
 4. **Local old catalog references missing photos** — photos intentionally deleted; `data/homeward.db` remains. Connecting a different Amazon account clears prior catalog automatically. Do not delete `data/` without explicit user request. If user wants a clean start for their new library, ask/confirm first.
