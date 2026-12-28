@@ -6,6 +6,8 @@ It runs as one Go binary with the web interface embedded and keeps its catalog i
 
 Project website: <https://homeward.photos>. The landing page, install guide, documentation, FAQ, and feature list live in [`site/`](site/).
 
+[![Support me on Ko-fi](https://img.shields.io/badge/Support%20me%20on%20Ko--fi-c2410c?style=for-the-badge&logo=kofi&logoColor=ffffff)](https://ko-fi.com/O8H12DAZOK)
+
 ![Homeward Overview page showing library totals, free space, and archive controls for the synthetic demo library](docs/screenshots/overview.png)
 
 > **Current release (v0.3.0) and unofficial.** Homeward is not affiliated with Amazon. It uses the private web endpoints the browser client uses as of December 2026. Amazon can change, throttle, or block those endpoints without notice. On `amazon.com`, live tests have covered browser-session connection, full-library inventory, pause, resume, stop, Range resume, a `401` reconnect, post-reconnect video recovery, metadata capture, and a continuous scale run. The test archive holds 6,216 originals (17.71 GB, including 117 videos), all recorded as `size+md5`, and full archive verification found all 6,216 healthy. The scale run added 5,110 files (15.16 GB) with zero failures. Metadata capture found 986 folders, 22 albums, and 17 favorites; the test library had no descriptions set. A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before relying on it for a whole library. The Amazon stability gate is signed off in [`docs/stability.md`](docs/stability.md); recorded figures and caveats are in [the live validation notes](docs/research/amazon-live.md).

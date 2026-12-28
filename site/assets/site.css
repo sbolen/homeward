@@ -2088,6 +2088,10 @@ details.qa[open] summary .qa__icon {
   color: var(--on-dark-faint);
 }
 
+.footer-support {
+  margin-top: 18px;
+}
+
 .footer-brand .brand {
   color: var(--on-dark);
 }

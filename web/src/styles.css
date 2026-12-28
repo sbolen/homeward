@@ -3588,6 +3588,10 @@ code {
   margin-top: 5px;
 }
 
+.about-support {
+  margin-top: 16px;
+}
+
 .version-tag {
   display: inline-block;
   margin-left: 6px;

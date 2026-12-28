@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   CircleAlert,
+  Coffee,
   Download,
   FolderOpen,
   HardDrive,
@@ -509,6 +510,10 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             <span className="eyebrow">About</span>
             <h2 className="card-title">Homeward <span className="version-tag">v{state.version}</span></h2>
             <p className="settings-desc">Self-hosted app that copies an Amazon Photos library to folders you control. Unofficial and not affiliated with Amazon. Runs as one binary or one container on a machine you own.</p>
+            <a className="btn btn-primary about-support" href="https://ko-fi.com/O8H12DAZOK" target="_blank" rel="noopener noreferrer">
+              <Coffee size={15} aria-hidden="true" />
+              Support me on Ko-fi
+            </a>
           </div>
           <div className="about-points">
             <div className="about-point">
