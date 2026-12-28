@@ -120,6 +120,7 @@ All five tags are public multi-architecture (`linux/amd64`, `linux/arm64`) image
   - `v0.3.0-alpha.2`: run `52210612988`
   - `v0.3.0-alpha.3`: run `52211221146`
   - `v0.3.0-alpha.4`: run `52212084730`
+  - `v0.3.0-alpha.5`: run `52220506592`
 - `gh` CLI is authenticated as `sbolen`; token scopes: `delete_repo`, `gist`, `read:org`, `repo`, `workflow`. It lacks `read:packages`, but public GHCR pull was verified anonymously via registry token. Do not assume package admin API access from `gh`.
 - Live smoke workflow `.github/workflows/live-smoke.yml` exists; `AMAZON_SMOKE_COOKIE` secret is **not configured** on the repo. The skip path was verified on Actions run `52203303039`. Repository variables `AMAZON_SMOKE_SITE` and `AMAZON_SMOKE_MIN_ITEMS` are optional.
 
