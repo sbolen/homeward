@@ -20,6 +20,7 @@ site/
   docs/index.html       install guide + documentation (source, Docker, Unraid, operations, manifest, config, auth, proxy, troubleshooting)
   features/index.html   running feature list with All / Shipped / In progress / Planned filters
   faq/index.html        full FAQ with category navigation and live search
+  privacy/index.html    privacy notice for the website and the self-hosted app
   404.html              not-found page
   assets/site.css       shared design system and responsive layout
   assets/site.js        progressive enhancements (nav, copy, TOC, filters, FAQ search)
