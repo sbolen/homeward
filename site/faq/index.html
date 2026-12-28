@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Homeward">
   <meta property="og:title" content="FAQ — Homeward">
-  <meta property="og:description" content="Answers about Amazon, verification, recovery, cookies, Docker, Unraid, and what stays on your disk.">
+  <meta property="og:description" content="Answers about Amazon access, verification, recovery, cookies, Docker, Unraid, and local storage.">
   <meta property="og:url" content="https://homeward.photos/faq/">
   <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -60,8 +60,8 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
             <span aria-current="page">FAQ</span>
           </nav>
-          <h1>Questions, answered <em>plainly</em></h1>
-          <p class="page-hero__lede">What Homeward does with your Amazon account, your cookies, your files, and your disk — plus the honest limits of an unofficial, early-alpha project.</p>
+          <h1>Common <em>questions</em></h1>
+          <p class="page-hero__lede">How Homeward handles your Amazon session, cookies, files, and local disk, plus the current limits of an early-alpha project.</p>
         </div>
       </section>
 
@@ -81,51 +81,51 @@
             <a href="#self-hosting">Self-hosting</a>
           </nav>
           <div class="faq-side__group">
-            <h2>Still stuck?</h2>
+            <h2>Need more help?</h2>
             <a href="/docs/">Read the documentation</a>
             <a href="https://github.com/sbolen/homeward/issues">Open an issue on GitHub</a>
           </div>
         </aside>
 
         <div class="faq-main">
-          <p class="faq-main__count" aria-live="polite">31 answers, grouped by what people ask first.</p>
+          <p class="faq-main__count" aria-live="polite">31 answers, grouped by topic.</p>
 
           <section class="faq-group" id="getting-started" aria-labelledby="getting-started-title">
             <h2 id="getting-started-title">Getting started</h2>
             <details class="qa">
               <summary><span class="qa__q">What is Homeward?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Homeward is a small, self-hosted web app that counts an entire Amazon Photos library, then brings every original photo and video to folders you control — verified, resumable, and read-only. It runs as one Go binary with the web interface embedded and keeps state in a local SQLite database. It talks only to Amazon: no account, cloud service, or telemetry sits in the middle.</p>
+                <p>Homeward is a self-hosted web app that copies an Amazon Photos library to local folders. It counts the whole library first, downloads every original photo and video, verifies each file before assigning its final name, and never modifies or deletes anything in Amazon Photos. It runs as one Go binary with the web interface embedded and stores its catalog in local SQLite. Its only network connection is to Amazon; there is no Homeward account, cloud service, or telemetry.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Is Homeward affiliated with Amazon?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>No. Homeward is unofficial and not affiliated with Amazon. Amazon has no public Photos API, so Homeward uses the same private web endpoints as current open-source clients. Amazon can change, throttle, or block those endpoints without notice; the client is isolated in <code>internal/amazon</code> so it can be repaired in one place.</p>
+                <p>No. Homeward is unofficial and not affiliated with Amazon. Amazon has no public Photos API, so Homeward uses the same private web endpoints as current open-source clients. Amazon can change, throttle, or block those endpoints without notice; the client code lives in <code>internal/amazon</code> so changes can be made in one place.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Is there a hosted version or a Homeward account?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>No. Homeward is self-hosted, single-user, and MIT licensed. There is no Homeward cloud, no sign-up, no fees, and no third-party network calls or telemetry. You run it on your own computer, NAS, or home server.</p>
+                <p>No. Homeward is self-hosted, single-user, and MIT licensed. There is no hosted service, sign-up, third-party network call, or telemetry. You run it on your own computer, NAS, or home server.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Can I try it without an Amazon account?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Yes. Run <code>make demo</code> to start a synthetic fake Amazon API on port <code>8788</code> and Homeward on <a href="http://127.0.0.1:8787">http://127.0.0.1:8787</a> with a 164-file demo library. Paste <code>session-id=demo; ubid-main=demo; at-main=demo</code> on the connect screen. Demo state lives in the gitignored <code>.demo/</code> folder. See <a href="/docs/#demo">Try the demo</a>.</p>
+                <p>Yes. Run <code>make demo</code> to start a synthetic Amazon API on port <code>8788</code> and Homeward on <a href="http://127.0.0.1:8787">http://127.0.0.1:8787</a> with a 164-file demo library. Paste <code>session-id=demo; ubid-main=demo; at-main=demo</code> on the connect screen. Demo state stays in the gitignored <code>.demo/</code> folder. See <a href="/docs/#demo">Try the demo</a>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What do I need to run it?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>To build from source: Go 1.26+ and Node.js 22.12+ (Node is only needed for the frontend build; production is one binary). Or use the multi-architecture Docker image (<code>linux/amd64</code>, <code>linux/arm64</code>) or the Unraid template. The container asks you to create a password on first visit. You also need enough free disk space for the library — Homeward refuses to start if free space is less than the remaining download bytes plus a 64 MiB safety margin.</p>
+                <p>To build from source, you need Go 1.26+ and Node.js 22.12+. Node is used only for the frontend build; production runs as one binary. You can also use the multi-architecture Docker image (<code>linux/amd64</code>, <code>linux/arm64</code>) or the Unraid template. The container asks you to create a password on first visit. You need enough free disk space for the library: Homeward refuses to start if free space is less than the remaining download bytes plus a 64 MiB safety margin.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Which Amazon marketplaces are supported?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>The connect screen lets you choose marketplaces such as <code>amazon.com</code>, <code>amazon.co.uk</code>, and <code>amazon.de</code>. Only <code>amazon.com</code> has live validation so far; non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive.</p>
+                <p>The connect screen lets you choose marketplaces such as <code>amazon.com</code>, <code>amazon.co.uk</code>, and <code>amazon.de</code>. Only <code>amazon.com</code> has been live-validated; other marketplaces remain untested. Test on a small set before relying on it for a whole library.</p>
               </div>
             </details>
           </section>
@@ -135,37 +135,37 @@
             <details class="qa">
               <summary><span class="qa__q">Does Homeward ever change or delete anything in Amazon Photos?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Never. Homeward only lists and downloads. It has no upload, delete, move, rename, or trash calls. Amazon is treated as strictly read-only.</p>
+                <p>No. Homeward only calls Amazon's list and download endpoints. It has no upload, delete, move, rename, or trash calls, so Amazon Photos is read-only from Homeward's side.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What does Homeward do with my Amazon cookies?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>The pasted <code>Cookie</code> header is reduced to the three cookies the web client needs: <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code>. They are stored only in <code>&lt;data&gt;/session.json</code> with owner-only permissions (<code>0600</code>) and are never returned to the browser, logged, or included in events, manifests, or API responses. Cookies are sent only to the connected Amazon domain; redirects to download CDNs strip them. <strong>Disconnect</strong> removes the session file. Treat a cookie header as a bearer credential for the whole Amazon account: use a private browser window and only archive an account you own or are authorized to access.</p>
+                <p>The pasted <code>Cookie</code> header is reduced to the three cookies the web client needs: <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code>. They are stored only in <code>&lt;data&gt;/session.json</code> with owner-only permissions (<code>0600</code>) and are never returned to the browser, logged, or included in events, manifests, or API responses. Cookies are sent only to the connected Amazon domain; redirects to download CDNs strip them. <strong>Disconnect</strong> deletes the session file. Treat a cookie header like a password for the whole Amazon account: copy it in a private browser window and only archive an account you own or are authorized to access.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Will Homeward overwrite files already on my disk?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>No. Existing local files are never overwritten. If a different file already occupies the destination path, Homeward chooses a numbered sibling such as <code>IMG (2).JPG</code> and updates the catalog. Archive repair follows the same rule: damaged files remain on disk and replacements use sibling names.</p>
+                <p>No. Existing local files are never overwritten. If a different file already has the destination path, Homeward chooses a numbered sibling such as <code>IMG (2).JPG</code> and records it in the catalog. Archive repair follows the same rule: damaged files stay on disk and replacements use numbered sibling names.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Are my photos modified or recompressed?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>No. Original bytes are never recompressed, transcoded, or stripped of metadata. HEIC, RAW, Live Photo components, and videos are downloaded exactly as Amazon stores them, and only renamed into place after verification.</p>
+                <p>No. Files are never recompressed, transcoded, or stripped of metadata. HEIC, RAW, Live Photo components, and videos are saved as Amazon stores them, and renamed only after verification.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Does Homeward send telemetry or call third parties?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>No. There is no telemetry and no third-party network access. Fonts and icons are bundled locally, and the app is served with a strict Content Security Policy. The website you are reading is static and also loads no third-party resources.</p>
+                <p>No. Homeward has no telemetry and makes no third-party network calls. Fonts and icons are bundled locally, and the app is served with a strict Content Security Policy. This website is static and loads no third-party resources either.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">How is the web interface protected?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>By default the binary binds <code>127.0.0.1</code> and runs without browser authentication only on loopback. Binding to any other address requires <code>HOMEWARD_AUTH_MODE=password</code> or <code>proxy</code>, or startup fails. Password mode hashes the password with PBKDF2-HMAC-SHA256 and a random salt, uses <code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code>-on-HTTPS session cookies, and throttles repeated failures. Proxy mode trusts an identity header only from explicitly listed proxy IPs/CIDRs. Use HTTPS whenever Homeward is reachable beyond localhost — see <a href="/docs/#security">Authentication &amp; security</a>.</p>
+                <p>By default the binary binds <code>127.0.0.1</code> and runs without browser authentication only on loopback. Binding to any other address requires <code>HOMEWARD_AUTH_MODE=password</code> or <code>proxy</code>, or startup fails. Password mode hashes the password with PBKDF2-HMAC-SHA256 and a random salt, sets <code>HttpOnly</code>, <code>SameSite=Lax</code> session cookies that are <code>Secure</code> on HTTPS, and throttles repeated failures. Proxy mode trusts an identity header only from listed proxy IPs or CIDRs. Use HTTPS whenever Homeward is reachable beyond localhost. See <a href="/docs/#security">Authentication &amp; security</a>.</p>
               </div>
             </details>
           </section>
@@ -175,37 +175,37 @@
             <details class="qa">
               <summary><span class="qa__q">How does verification work if Amazon does not send an MD5?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Every file downloads to a hidden <code>.part</code> file and must match its expected byte count before it is renamed into place. When Amazon's node metadata includes an MD5, that digest is verified too; a mismatch discards the part and retries fresh. Each saved item records <code>size+md5</code> when a digest was checked, otherwise <code>size-only</code>. A missing digest never blocks a download, and the UI shows checksum coverage instead of assuming every file had a digest.</p>
+                <p>Every file downloads to a hidden <code>.part</code> file and must match its expected byte count before it is renamed. When Amazon's metadata includes an MD5, that digest is checked too; a mismatch discards the part and retries from the start. Each saved item records <code>size+md5</code> when a digest was checked, otherwise <code>size-only</code>. A missing digest never blocks a download, and the UI reports checksum coverage rather than assuming every file had a digest.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What do <code>size+md5</code> and <code>size-only</code> mean?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p><code>size+md5</code>: the saved file's byte count matched Amazon's size and its MD5 matched the digest Amazon reported. <code>size-only</code>: the byte count matched, but Amazon reported no digest, so no hash comparison was possible. Homeward never claims hash verification that did not happen.</p>
+                <p><code>size+md5</code> means the saved file's byte count matched Amazon's size and its MD5 matched the digest Amazon reported. <code>size-only</code> means the byte count matched, but Amazon reported no digest, so no hash comparison was possible. Homeward records which check ran instead of treating both as the same.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What happens to albums, folders, descriptions, and favorites?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>They are preserved as catalog metadata and in manifest exports. Files are never duplicated per album, and original folders and albums are not recreated as archive directories. A rescan replaces memberships without touching files or duplicating items, and the Library can filter by album. Live validation captured 986 folders, 22 albums, and 17 favorites; descriptions were covered by synthetic fixtures because the test library had none set.</p>
+                <p>They are stored as catalog metadata and included in manifest exports. Files are never duplicated per album, and folders and albums are not recreated as archive directories. A rescan replaces memberships without touching files or duplicating items, and the Library can filter by album. Live validation captured 986 folders, 22 albums, and 17 favorites; descriptions were covered by synthetic fixtures because the test library had none set.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Where do files go, and how are they named?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Under <code>photos/YYYY/MM/original-name.ext</code>. Capture date wins over upload date, and undated files go to <code>unknown/</code>. Same-day duplicate names both receive a short node-id suffix instead of colliding. The layout is date-based only; album and folder paths live in metadata and the manifest. Hidden workspace state sits in <code>photos/.homeward/parts/</code>.</p>
+                <p>Under <code>photos/YYYY/MM/original-name.ext</code>. Capture date takes priority over upload date, and undated files go to <code>unknown/</code>. Duplicate names on the same day both get a short node-id suffix instead of colliding. The layout is date-based only; album and folder paths live in metadata and the manifest. Partial downloads stay in <code>photos/.homeward/parts/</code>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Can I export metadata without opening SQLite?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Yes. Use <strong>Settings → Archive manifest → JSON / CSV</strong>, or <code>GET /api/manifest?format=json</code> and <code>?format=csv</code>. The manifest is versioned (<code>schemaVersion 1.0</code>), lists the active catalog with archive path, size, source checksum, verification level, albums, folders, descriptions, favorites, dates, and status, and never includes cookies, owner ids, signed URLs, or request headers. It is available only after the library has been counted; before that it returns <code>409 Conflict</code>. See <a href="/docs/#manifest">Manifest export</a>.</p>
+                <p>Yes. Use <strong>Settings → Archive manifest → JSON / CSV</strong>, or <code>GET /api/manifest?format=json</code> and <code>?format=csv</code>. The manifest is versioned (<code>schemaVersion 1.0</code>), lists the active catalog with archive path, size, source checksum, verification level, albums, folders, descriptions, favorites, dates, and status, and never includes cookies, owner ids, signed URLs, or request headers. It is available only after the library has been counted; before that the endpoint returns <code>409 Conflict</code>. See <a href="/docs/#manifest">Manifest export</a>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">How do I know my archive is still intact later?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>On <strong>Settings</strong>, choose <strong>Verify archive</strong>. Homeward rechecks every saved file against the catalog — size always, MD5 where recorded — and reports healthy, size-only, missing, wrong-size, and checksum-mismatch counts. You can requeue only the damaged items. Healthy files are never touched, and replacements use numbered sibling names.</p>
+                <p>On <strong>Settings</strong>, choose <strong>Verify archive</strong>. Homeward rechecks every saved file against the catalog, checking size always and MD5 where recorded, and reports healthy, size-only, missing, wrong-size, and checksum-mismatch counts. You can requeue only the damaged items. Healthy files are not touched, and replacements use numbered sibling names.</p>
               </div>
             </details>
           </section>
@@ -215,37 +215,37 @@
             <details class="qa">
               <summary><span class="qa__q">What happens if I pause or stop a run?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p><strong>Pause</strong> closes open transfers cleanly, leaves partial files waiting in the hidden workspace, and <strong>Resume download</strong> continues them from the last byte; finished files are skipped. <strong>Stop run</strong> ends the current run but keeps every finished file and leaves remaining items queued — <strong>Start download</strong> later continues the queue.</p>
+                <p><strong>Pause</strong> closes open transfers cleanly and leaves partial files in the hidden workspace. <strong>Resume download</strong> continues from the last byte and skips finished files. <strong>Stop run</strong> ends the current run but keeps every finished file and leaves remaining items queued; <strong>Start download</strong> continues the queue later.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What if Amazon ends my session?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>The run stops safely with an <code>auth_required</code> message and the UI asks you to reconnect. Paste fresh cookies for the same account and marketplace, then resume — the catalog, saved files, and remaining queue stay intact. A real 401/reconnect cycle and post-reconnect partial-video recovery were live-validated.</p>
+                <p>The run stops with an <code>auth_required</code> message, and the UI asks you to reconnect. Paste fresh cookies for the same account and marketplace, then resume. The catalog, saved files, and remaining queue stay intact. A 401/reconnect cycle and post-reconnect partial-video recovery were tested against the live account.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What if the server crashes or I restart it?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Start Homeward again and reopen the interface. Unfinished items return to the queue and partial files resume or restart safely. A file only receives its final name after its size and, when Amazon provides one, its MD5 match. This path is covered by a real subprocess SIGKILL integration test.</p>
+                <p>Start Homeward again and reopen the interface. Unfinished items return to the queue, and partial files resume or restart safely. A file receives its final name only after its size and, when Amazon provides one, its MD5 match. This path is covered by a subprocess SIGKILL integration test.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What if a download fails?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Retryable network, throttling, and server errors back off with jitter. Failed files can be retried without touching what is already safe. Completed items stay done as long as their remote size and checksum are unchanged. Amazon <code>401</code> responses pause the whole run as <code>auth_required</code> instead of hammering the API.</p>
+                <p>Retryable network, throttling, and server errors back off with jitter. Failed files can be retried without touching files that already passed verification. Completed items stay done as long as their remote size and checksum are unchanged. Amazon <code>401</code> responses pause the whole run as <code>auth_required</code> instead of retrying in a loop.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">What happens if my disk fills up?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Before writing, Homeward checks that remaining space covers the remaining download bytes plus a 64 MiB safety margin, and refuses to start if it does not. Free space or point <code>HOMEWARD_PHOTOS_DIR</code>/<code>/photos</code> at a larger volume. Free-space reporting on Windows is currently unavailable.</p>
+                <p>Before starting a download, Homeward checks that free space covers the remaining bytes plus a 64 MiB safety margin, and refuses to start if it does not. Free space or point <code>HOMEWARD_PHOTOS_DIR</code>/<code>/photos</code> at a larger volume. Free-space reporting on Windows is not available yet.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Can I switch to a different Amazon account?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Connecting a different Amazon account to the same server clears the previous catalog automatically and does not touch local files already on disk. For a separate library and archive, use a separate <code>--data</code>/<code>--photos</code> pair or container instance so the catalogs do not mix.</p>
+                <p>Connecting a different Amazon account to the same server clears the previous catalog automatically and does not touch files already on disk. For a separate library and archive, use a separate <code>--data</code>/<code>--photos</code> pair or container instance so the catalogs do not mix.</p>
               </div>
             </details>
           </section>
@@ -255,31 +255,31 @@
             <details class="qa">
               <summary><span class="qa__q">How do I install it with Docker?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Pull the latest published pre-release, <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>, map <code>/config</code> and <code>/photos</code>, and publish <code>127.0.0.1:8787:8787</code>. The image is multi-architecture, runs as <code>1000:1000</code>, enables password authentication by default, and includes a healthcheck. No stable <code>latest</code> tag exists yet. Full commands and Compose example are in <a href="/docs/#docker">Docker &amp; Compose</a>.</p>
+                <p>Pull the latest published pre-release, <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>, map <code>/config</code> and <code>/photos</code>, and publish <code>127.0.0.1:8787:8787</code>. The image is multi-architecture, runs as <code>1000:1000</code>, enables password authentication by default, and includes a healthcheck. No stable <code>latest</code> tag exists yet. Full commands and a Compose example are in <a href="/docs/#docker">Docker &amp; Compose</a>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Is the Unraid template ready?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>The template, icon, PUID/PGID entrypoint, and guide are committed, and local named-volume validation passed. It currently pins <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>, and real Unraid-host validation is still pending before issue #13 closes. Use the steps in <a href="/docs/#unraid">Unraid</a> and the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/unraid.md">full Unraid guide</a>.</p>
+                <p>The template, icon, PUID/PGID entrypoint, and guide are committed, and local named-volume validation passed. The template currently pins <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>. Real Unraid-host validation is still pending before issue #13 closes. Use the steps in <a href="/docs/#unraid">Unraid</a> and the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/unraid.md">full Unraid guide</a>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Can I expose Homeward to the internet?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Not directly. Never publish port <code>8787</code> straight to the internet. Put Homeward behind an HTTPS reverse proxy (Caddy, Nginx Proxy Manager, or Traefik), enable password or trusted-proxy authentication, keep <code>HOMEWARD_TRUSTED_PROXIES</code> restricted to the proxy's actual IP or network, and set <code>HOMEWARD_PUBLIC_URL</code> to your HTTPS URL. Tested examples are in <a href="/docs/#reverse-proxy">Reverse proxy &amp; HTTPS</a>.</p>
+                <p>Do not publish port <code>8787</code> directly to the internet. Put Homeward behind an HTTPS reverse proxy such as Caddy, Nginx Proxy Manager, or Traefik, enable password or trusted-proxy authentication, restrict <code>HOMEWARD_TRUSTED_PROXIES</code> to the proxy's IP or network, and set <code>HOMEWARD_PUBLIC_URL</code> to your HTTPS URL. Tested examples are in <a href="/docs/#reverse-proxy">Reverse proxy &amp; HTTPS</a>.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Where is Homeward's state, and what should I back up?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p><code>/config</code> (or <code>--data</code>) holds <code>homeward.db</code> with the catalog, runs, events, settings, and password hash, plus <code>session.json</code> with Amazon cookies. <code>/photos</code> holds originals under <code>YYYY/MM/</code> plus the hidden <code>.homeward/</code> workspace. Back up <code>/config</code> privately — treat <code>session.json</code> as a credential — and back up <code>/photos</code> for the archive. Stopping the container before copying the database gives the cleanest snapshot. Upgrading preserves both volumes; browser login sessions are in memory and require signing in again.</p>
+                <p><code>/config</code> (or <code>--data</code>) holds <code>homeward.db</code> with the catalog, runs, events, settings, and password hash, plus <code>session.json</code> with Amazon cookies. <code>/photos</code> holds originals under <code>YYYY/MM/</code> plus the hidden <code>.homeward/</code> workspace. Back up <code>/config</code> privately and treat <code>session.json</code> as a credential; back up <code>/photos</code> for the archive. Stopping the container before copying the database gives the cleanest snapshot. Upgrades preserve both volumes; browser login sessions are in memory and require signing in again.</p>
               </div>
             </details>
             <details class="qa">
               <summary><span class="qa__q">Does Homeward support Google Photos, iCloud, Flickr, or other providers?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Not yet. Amazon Photos is the only provider in the current release. The roadmap is sequential: v0.4 adds a multi-source foundation (provider interface, source-scoped persistence and UI, OAuth framework), v0.5 adds Flickr (OAuth 1.0a, enumeration, originals, metadata, contract tests), and later work evaluates Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, and SmugMug/pCloud. See the <a href="/features/">running feature list</a>.</p>
+                <p>Not yet. Amazon Photos is the only provider in the current release. The roadmap is sequential: v0.4 adds a multi-source foundation (provider interface, source-scoped storage and UI, OAuth framework); v0.5 adds Flickr (OAuth 1.0a, enumeration, originals, metadata, contract tests); later work evaluates Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, and SmugMug/pCloud. See the <a href="/features/">feature list</a>.</p>
               </div>
             </details>
             <details class="qa">
@@ -287,11 +287,11 @@
               <div class="qa__answer">
                 <ul>
                   <li>Unofficial API using private Amazon web endpoints that can change, throttle, or block access.</li>
-                  <li>Owned, active library only: Family Vault items, albums merely shared with another account, trash, and other Drive documents are excluded.</li>
+                  <li>Owned, active library only: Family Vault items, albums shared with another account, trash, and other Drive documents are excluded.</li>
                   <li>Date-based file layout only (<code>YYYY/MM/</code>); folders and albums are metadata, not directories.</li>
                   <li>MD5 is verified only when Amazon reports a digest; otherwise the item is recorded as <code>size-only</code>.</li>
-                  <li>Live validation is substantial — 43,660 items counted and 6,216 originals verified — but not a complete full-library run; non-US marketplaces remain unvalidated.</li>
-                  <li>Single user per server; no roles or audit log. Auth protects the interface but does not change read-only behavior toward Amazon.</li>
+                  <li>Live validation is substantial (43,660 items counted and 6,216 originals verified) but was not a complete full-library run; non-US marketplaces remain unvalidated.</li>
+                  <li>Single user per server; no roles or audit log. Authentication protects the interface but does not change read-only behavior toward Amazon.</li>
                   <li>Windows free-space reporting is unavailable.</li>
                 </ul>
               </div>
@@ -299,12 +299,12 @@
             <details class="qa">
               <summary><span class="qa__q">How can I contribute or report a problem?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>Homeward is public and MIT licensed at <a href="https://github.com/sbolen/homeward">github.com/sbolen/homeward</a>. Open issues for bugs or endpoint drift — never attach cookies, request headers, signed URLs, or personal library data. See <a href="https://github.com/sbolen/homeward/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for tests, security expectations, and the opt-in count-only live smoke workflow.</p>
+                <p>Homeward is public and MIT licensed at <a href="https://github.com/sbolen/homeward">github.com/sbolen/homeward</a>. Open an issue for bugs or endpoint changes, and never attach cookies, request headers, signed URLs, or personal library data. See <a href="https://github.com/sbolen/homeward/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for tests, security expectations, and the opt-in count-only live smoke workflow.</p>
               </div>
             </details>
           </section>
 
-          <p class="faq-no-results" role="status">No answers match that search. Try a shorter word, or <a href="https://github.com/sbolen/homeward/issues">ask on GitHub</a>.</p>
+          <p class="faq-no-results" role="status">No answers match that search. Try a shorter or different term, or <a href="https://github.com/sbolen/homeward/issues">open an issue on GitHub</a>.</p>
         </div>
       </div>
     </main>
@@ -320,14 +320,14 @@
                 <span class="brand__sub">Photos, brought home</span>
               </span>
             </a>
-            <p>A small, self-hosted web app that brings an Amazon Photos library home — verified, resumable, and read-only.</p>
+            <p>A self-hosted web app that downloads an Amazon Photos library to folders you control and checks every file before filing it.</p>
           </div>
           <div class="footer-col">
             <h2>Product</h2>
             <ul>
               <li><a href="/#how-it-works">How it works</a></li>
               <li><a href="/#features">Features</a></li>
-              <li><a href="/features/">Running feature list</a></li>
+              <li><a href="/features/">Feature list</a></li>
               <li><a href="/faq/">FAQ</a></li>
             </ul>
           </div>

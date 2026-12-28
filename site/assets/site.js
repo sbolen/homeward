@@ -214,7 +214,7 @@
         if (countEl) {
           countEl.textContent = terms.length
             ? shown + (shown === 1 ? " answer matches “" : " answers match “") + search.value.trim() + "”"
-            : faqItems.length + " answers, grouped by what people ask first.";
+            : faqItems.length + " answers, grouped by topic.";
         }
         if (noResults) noResults.classList.toggle("is-visible", shown === 0);
       };

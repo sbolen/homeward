@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Homeward">
   <meta property="og:title" content="Install &amp; documentation — Homeward">
-  <meta property="og:description" content="Everything needed to build, run, and care for a Homeward archive — from the first count to a verified local copy.">
+  <meta property="og:description" content="Install, configure, and operate Homeward: build from source, Docker, Unraid, Amazon connection, verification, recovery, manifest export, and security.">
   <meta property="og:url" content="https://homeward.photos/docs/">
   <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -61,7 +61,7 @@
             <span aria-current="page">Documentation</span>
           </nav>
           <h1>Install &amp; <em>documentation</em></h1>
-          <p class="page-hero__lede">Everything needed to build, run, and care for a Homeward archive — from the first count to a verified local copy. Start with source, Docker, or Unraid, then connect your Amazon Photos library.</p>
+          <p class="page-hero__lede">How to install, configure, and run Homeward, from the first count to a verified local archive. Start with source, Docker, or Unraid, then connect your Amazon Photos library.</p>
           <p class="page-hero__meta">
             <span class="pill pill--alpha"><span class="pill__dot" aria-hidden="true"></span>Early alpha</span>
             <span>Covers v0.3.0-alpha.5</span>
@@ -77,7 +77,7 @@
               </span>
               <span class="path-card__text">
                 <strong>Build from source</strong>
-                <span>One Go binary. Go 1.26+ and Node.js 22.12+ needed for the build.</span>
+                <span>Build the single Go binary with Go 1.26+ and Node.js 22.12+.</span>
               </span>
             </a>
             <a class="path-card" href="#docker">
@@ -97,7 +97,7 @@
               </span>
               <span class="path-card__text">
                 <strong>Unraid template</strong>
-                <span>Appdata and photo share mappings with PUID/PGID ownership mapping.</span>
+                <span>Template with appdata and photo share mappings and PUID/PGID ownership handling.</span>
               </span>
             </a>
           </div>
@@ -129,7 +129,7 @@
             <li><a href="#project">Project &amp; license</a></li>
           </ol>
           <div class="docs-toc__foot">
-            <a href="/faq/">Questions? Read the FAQ</a>
+            <a href="/faq/">Read the FAQ</a>
             <a href="https://github.com/sbolen/homeward">GitHub repository</a>
           </div>
         </aside>
@@ -157,11 +157,11 @@
             </ol>
           </details>
 
-          <p class="lead">Homeward is a single-user, self-hosted web app. It counts an Amazon Photos library, downloads every original photo and video into a local folder you control, verifies each file before giving it its final name, and never modifies or deletes anything in Amazon Photos. This guide covers installation, first run, daily operation, and recovery.</p>
+          <p class="lead">Homeward is a single-user, self-hosted web app. It counts an Amazon Photos library, downloads every original photo and video to a local folder you control, verifies each file before giving it its final name, and never modifies or deletes anything in Amazon Photos. This guide covers installation, first run, operation, and recovery.</p>
 
           <div class="callout callout--warn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4 3 20h18L12 4z"/><path d="M12 10v4M12 17h.01"/></svg>
-            <p><strong>Early alpha.</strong> The latest published container image is <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>; no stable <code>v0.3.0</code> or <code>latest</code> tag exists yet. Amazon support is live-validated on <code>amazon.com</code> but non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive, and keep the port loopback-only until authentication and HTTPS are configured.</p>
+            <p><strong>Early alpha.</strong> The latest published container image is <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>; no stable <code>v0.3.0</code> or <code>latest</code> tag exists yet. Amazon support has been live-validated on <code>amazon.com</code>, but non-US marketplaces have not been validated. Test on a small set before relying on it for a whole library, and keep the port bound to loopback until authentication and HTTPS are configured.</p>
           </div>
 
           <h2 id="quick-start">Quick start <a class="anchor-link" href="#quick-start" aria-label="Link to Quick start">#</a></h2>
@@ -181,7 +181,7 @@ make build
           <p>Open <a href="http://127.0.0.1:8787">http://127.0.0.1:8787</a>. Then follow these steps in the interface:</p>
           <ol class="steps-list">
             <li>Click <strong>Connect Amazon Photos</strong>.</li>
-            <li>Choose the marketplace where the library lives — for example <code>amazon.com</code>, <code>amazon.co.uk</code>, or <code>amazon.de</code>.</li>
+            <li>Choose the marketplace where the library lives, such as <code>amazon.com</code>, <code>amazon.co.uk</code>, or <code>amazon.de</code>.</li>
             <li>Sign in to the account that owns the library in your normal browser, copy the <code>Cookie</code> request header from a Photos page request, and paste it into Homeward.</li>
             <li>Click <strong>Count the library</strong>. Review the total, library size, and free space.</li>
             <li>Click <strong>Start download</strong>. Files land in <code>./photos/YYYY/MM/</code>; state lives in <code>./data/</code>.</li>
@@ -261,7 +261,7 @@ volumes:
   homeward-config:
   homeward-photos:</code></pre>
           </div>
-          <p>The repository also includes a <code>docker-compose.yml</code>, though it defaults to the <code>latest</code> tag — pin <code>0.3.0-alpha.5</code> (or the stable tag once published) for reproducible installs.</p>
+          <p>The repository's <code>docker-compose.yml</code> defaults to the <code>latest</code> tag. Pin <code>0.3.0-alpha.5</code> (or the stable tag once published) for reproducible installs.</p>
 
           <h3 id="image-tags">Image tags</h3>
           <div class="table-wrap" tabindex="0">
@@ -270,9 +270,9 @@ volumes:
                 <tr><th>Tag</th><th>Meaning</th></tr>
               </thead>
               <tbody>
-                <tr><td><code>latest</code></td><td>Most recent stable release — <strong>not published yet</strong> while v0.3 is validated.</td></tr>
-                <tr><td><code>X.Y.Z</code></td><td>Exact release, for example <code>0.3.0</code> once stable ships — recommended for always-on installs.</td></tr>
-                <tr><td><code>0.3.0-alpha.5</code></td><td>Latest published pre-release: Cool Ledger palette across app, website, auth, and icons; WCAG 2.2 AA updates.</td></tr>
+                <tr><td><code>latest</code></td><td>Most recent stable release. <strong>Not published yet</strong> while v0.3 is being validated.</td></tr>
+                <tr><td><code>X.Y.Z</code></td><td>Exact release, such as <code>0.3.0</code> once stable ships. Recommended for always-on installs.</td></tr>
+                <tr><td><code>0.3.0-alpha.5</code></td><td>Latest published pre-release: updated app and website palette, accessibility fixes.</td></tr>
                 <tr><td><code>0.3.0-alpha.4</code></td><td>Unraid template + PUID/PGID entrypoint.</td></tr>
                 <tr><td><code>X.Y</code></td><td>Latest patch in a minor line.</td></tr>
                 <tr><td><code>sha-&lt;short&gt;</code></td><td>Commit-specific build.</td></tr>
@@ -287,13 +287,13 @@ volumes:
                 <tr><th>Volume</th><th>Purpose</th></tr>
               </thead>
               <tbody>
-                <tr><td><code>/config</code></td><td>SQLite catalog, settings, password hash, and saved Amazon session (<code>session.json</code>, mode <code>0600</code>). Back up privately — it contains cookies.</td></tr>
+                <tr><td><code>/config</code></td><td>SQLite catalog, settings, password hash, and saved Amazon session (<code>session.json</code>, mode <code>0600</code>). Back up privately; it contains cookies.</td></tr>
                 <tr><td><code>/photos</code></td><td>Downloaded originals under <code>YYYY/MM/</code> and the hidden <code>.homeward/</code> workspace.</td></tr>
               </tbody>
             </table>
           </div>
 
-          <p>The container runs as <strong>UID/GID <code>1000:1000</code></strong> by default and writes only inside those two volumes. For host ownership mapping — for example Unraid's <code>99:100</code> — start with <code>--user 0:0</code> and set <code>PUID</code>/<code>PGID</code>; the entrypoint fixes ownership and then drops privileges before running Homeward as that user. For bind mounts on Linux, create the directories and give them to <code>1000:1000</code> first:</p>
+          <p>The container runs as <strong>UID/GID <code>1000:1000</code></strong> by default and writes only inside those two volumes. For host ownership mapping, such as Unraid's <code>99:100</code>, start with <code>--user 0:0</code> and set <code>PUID</code>/<code>PGID</code>; the entrypoint fixes ownership and then drops privileges before running Homeward as that user. For bind mounts on Linux, create the directories and give them to <code>1000:1000</code> first:</p>
 
           <div class="code-block">
             <div class="code-block__head">
@@ -309,7 +309,7 @@ sudo chown -R 1000:1000 ./homeward/config ./homeward/photos</code></pre>
 
           <div class="callout callout--warn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4 3 20h18L12 4z"/><path d="M12 10v4M12 17h.01"/></svg>
-            <p><strong>Exposing beyond loopback.</strong> Use HTTPS and keep the host port bound to <code>127.0.0.1</code> until authentication and TLS are configured. Never publish port <code>8787</code> directly to the internet. For SSO or an existing auth gateway, use <code>HOMEWARD_AUTH_MODE=proxy</code> with explicit <code>HOMEWARD_TRUSTED_PROXIES</code>. See <a href="#reverse-proxy">Reverse proxy &amp; HTTPS</a> and the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/docker.md">full Docker guide</a>.</p>
+            <p><strong>Exposing beyond loopback.</strong> Configure HTTPS before exposing Homeward beyond localhost. Keep the host port bound to <code>127.0.0.1</code> until authentication and TLS are configured, and never publish port <code>8787</code> directly to the internet. For SSO or an existing auth gateway, use <code>HOMEWARD_AUTH_MODE=proxy</code> with explicit <code>HOMEWARD_TRUSTED_PROXIES</code>. See <a href="#reverse-proxy">Reverse proxy &amp; HTTPS</a> and the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/docker.md">full Docker guide</a>.</p>
           </div>
 
           <h2 id="unraid">Unraid <a class="anchor-link" href="#unraid" aria-label="Link to Unraid">#</a></h2>
@@ -336,7 +336,7 @@ sudo chown -R 1000:1000 ./homeward/config ./homeward/photos</code></pre>
           <p>See the <a href="https://github.com/sbolen/homeward/blob/main/docs/deploy/unraid.md">Unraid guide</a> for the template reference, update steps, ownership details, troubleshooting, and the real-host verification checklist.</p>
 
           <h2 id="demo">Try the demo <a class="anchor-link" href="#demo" aria-label="Link to Try the demo">#</a></h2>
-          <p>You can explore the full flow without an Amazon account. The demo starts a synthetic fake Amazon API and a 164-file library against throwaway state in <code>.demo/</code> (gitignored):</p>
+          <p>You can try the full flow without an Amazon account. The demo starts a synthetic Amazon API and a 164-file library using throwaway state in <code>.demo/</code> (gitignored):</p>
 
           <div class="code-block">
             <div class="code-block__head">
@@ -364,14 +364,14 @@ sudo chown -R 1000:1000 ./homeward/config ./homeward/photos</code></pre>
             <li>Open a private browser window and sign in to the account that owns the library at the Amazon Photos marketplace you will choose (for example <a href="https://photos.amazon.com">photos.amazon.com</a>).</li>
             <li>Open the browser's developer tools, go to the <strong>Network</strong> tab, and reload a Photos page.</li>
             <li>Select a request to the Amazon Photos host, copy its full <code>Cookie</code> request header value, and paste it into Homeward. A JSON cookie export is also accepted.</li>
-            <li>Choose the same marketplace in Homeward and connect. Homeward reduces the header to the three cookies the web client needs — <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> — resolves the Photos app id, owner id, and regional download host, then checks access with a one-item search. Nothing is saved unless that check passes.</li>
+            <li>Choose the same marketplace in Homeward and connect. Homeward reduces the header to the three cookies the web client needs (<code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code>), resolves the Photos app id, owner id, and regional download host, and checks access with a one-item search. Nothing is saved unless that check passes.</li>
           </ol>
           <p>The kept cookies are stored only in <code>&lt;data&gt;/session.json</code> with owner-only permissions (<code>0600</code>). They are never returned to the browser, logged, or included in events, manifests, or API responses. Cookies are sent only to the connected Amazon domain; redirects to download CDNs strip <code>Cookie</code>, <code>x-amzn-sessionid</code>, <code>x-amz-clouddrive-appid</code>, and <code>x-requested-with</code>.</p>
           <p>Only owned, active library items are listed. Family Vault items, albums merely shared with another account, trash, and non-photo Drive documents are not included.</p>
 
           <h2 id="count-download">Count &amp; download <a class="anchor-link" href="#count-download" aria-label="Link to Count and download">#</a></h2>
           <h3 id="count">Count first</h3>
-          <p>Homeward queries <code>/drive/v1/search</code> with <code>type:(PHOTOS OR VIDEOS)</code>, sorted by upload date. Wide date windows split above 4,000 items recursively down to one-minute windows, and very dense windows paginate. Everything is deduplicated by node id, and the final total is compared with Amazon's own count before any download begins. Where Amazon exposes them, the scan also reads folder nodes, albums, descriptions, and favorite flags; optional metadata failures become scan warnings instead of losing the inventory.</p>
+          <p>Homeward queries <code>/drive/v1/search</code> with <code>type:(PHOTOS OR VIDEOS)</code>, sorted by upload date. Wide date windows split above 4,000 items recursively down to one-minute windows, and very dense windows paginate. Results are deduplicated by node id, and the final total is compared with Amazon's own count before any download begins. Where Amazon exposes them, the scan also reads folder nodes, albums, descriptions, and favorite flags; optional metadata errors are reported as warnings and do not stop the count.</p>
 
           <h3 id="archive-layout">Archive layout</h3>
           <div class="code-block">
@@ -397,11 +397,11 @@ data/
   session.json                <span class="c"># saved session cookies, mode 0600</span></code></pre>
           </div>
 
-          <p>Paths are deterministic: <code>YYYY/MM/&lt;sanitized original name&gt;</code>. Capture date wins over upload date, and undated files go to <code>unknown/</code>. Same-day duplicate names both receive a short node-id suffix instead of overwriting each other. Original bytes are never recompressed, transcoded, or stripped of metadata; HEIC, RAW, Live Photo components, and videos are downloaded exactly as Amazon stores them. Album membership, original folder paths, descriptions, and favorites are preserved as catalog metadata and in the manifest, not duplicated as extra files or archive directories.</p>
+          <p>Paths are deterministic: <code>YYYY/MM/&lt;sanitized original name&gt;</code>. Capture date takes priority over upload date, and undated files go to <code>unknown/</code>. Duplicate names on the same day both get a short node-id suffix so neither overwrites the other. Original bytes are not recompressed, transcoded, or stripped of metadata; HEIC, RAW, Live Photo components, and videos are downloaded as Amazon stores them. Album membership, original folder paths, descriptions, and favorites are stored as catalog metadata and included in the manifest; they are not duplicated as extra files or directories.</p>
 
           <h3 id="downloads">Download and verify</h3>
-          <p>A worker pool of three downloads by default (configurable from 1 to 8) streams signed originals into <code>&lt;photos&gt;/.homeward/parts/</code>. Interrupted files resume with <code>Range: bytes=N-</code>; servers that ignore Range restart cleanly. Retryable network, throttling, and server errors back off with jitter. Amazon <code>401</code> responses pause the run as <code>auth_required</code> instead of hammering the API. Before starting, Homeward refuses if free space is less than the remaining bytes plus a 64 MiB safety margin.</p>
-          <p>A file is renamed to its final name only after its byte count matches and, when Amazon provides one, its MD5 matches. MD5 mismatches discard the part and retry fresh. Every saved item records its verification level: <code>size+md5</code> when a digest was checked, otherwise <code>size-only</code>. If a different file already occupies the destination, Homeward chooses a numbered sibling such as <code>IMG (2).JPG</code> and updates the catalog. Existing local files are never overwritten.</p>
+          <p>A worker pool of three downloads by default (configurable from 1 to 8) streams signed originals into <code>&lt;photos&gt;/.homeward/parts/</code>. Interrupted files resume with <code>Range: bytes=N-</code>; servers that ignore Range restart cleanly. Retryable network, throttling, and server errors back off with jitter. Amazon <code>401</code> responses pause the run as <code>auth_required</code> instead of retrying in a loop. Before starting, Homeward checks that free space covers the remaining bytes plus a 64 MiB safety margin and refuses to start if it does not.</p>
+          <p>A file is renamed to its final name only after its byte count matches and, when Amazon provides one, its MD5 matches. A mismatch discards the part and starts the download again. Every saved item records its verification level: <code>size+md5</code> when a digest was checked, otherwise <code>size-only</code>. If a different file already occupies the destination, Homeward chooses a numbered sibling such as <code>IMG (2).JPG</code> and updates the catalog. Existing local files are never overwritten.</p>
 
           <h2 id="recovery">Pause, stop, reconnect, and recovery <a class="anchor-link" href="#recovery" aria-label="Link to Pause, stop, reconnect, and recovery">#</a></h2>
           <div class="table-wrap" tabindex="0">
@@ -412,7 +412,7 @@ data/
               <tbody>
                 <tr><td><strong>Pause and resume</strong></td><td>Use <strong>Pause</strong> on the Overview page. Open transfers close cleanly, partial files wait in the hidden workspace, and <strong>Resume download</strong> continues from the last byte. Finished files are skipped.</td></tr>
                 <tr><td><strong>Stop a run</strong></td><td><strong>Stop run</strong> ends the current run but keeps every finished file and leaves remaining items queued. <strong>Start download</strong> later continues the queue.</td></tr>
-                <tr><td><strong>Session expired</strong></td><td>If Amazon ends the session, the run stops with an <code>auth_required</code> message and the UI asks you to reconnect. Paste fresh cookies for the same account, then resume — the catalog, saved files, and queue stay intact.</td></tr>
+                <tr><td><strong>Session expired</strong></td><td>If Amazon ends the session, the run stops with an <code>auth_required</code> message and the UI asks you to reconnect. Paste fresh cookies for the same account, then resume. The catalog, saved files, and queue stay intact.</td></tr>
                 <tr><td><strong>Restart or crash</strong></td><td>Start Homeward again and reopen the interface. Unfinished items return to the queue and partial files resume or restart safely. A file only receives its final name after verification.</td></tr>
                 <tr><td><strong>Failed files</strong></td><td>Retry failed files without touching what is already safe. Completed items stay done while their remote size and checksum are unchanged.</td></tr>
               </tbody>
@@ -425,7 +425,7 @@ data/
           <ul>
             <li>Healthy files are never touched.</li>
             <li>Damaged files remain on disk; replacements use numbered sibling names.</li>
-            <li>A full archive verification on the live test library found 6,216 / 6,216 healthy files — no missing, wrong-size, or mismatched files.</li>
+            <li>A full archive verification on the live test library found 6,216 / 6,216 healthy files, with none missing, wrong-size, or mismatched.</li>
           </ul>
 
           <h2 id="manifest">Manifest export <a class="anchor-link" href="#manifest" aria-label="Link to Manifest export">#</a></h2>
@@ -526,7 +526,7 @@ HOMEWARD_PUBLIC_URL=https://homeward.example.com</code></pre>
 
           <h2 id="reverse-proxy">Reverse proxy &amp; HTTPS <a class="anchor-link" href="#reverse-proxy" aria-label="Link to Reverse proxy and HTTPS">#</a></h2>
           <p>Homeward should be reached through HTTPS whenever it is used beyond localhost. Terminate TLS at a reverse proxy, enable authentication for the web interface, keep the Homeward container on a private network without a published host port, and never publish port <code>8787</code> directly.</p>
-          <p>Preserve <code>Host</code>, <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code>, and (in proxy mode) the identity header. Allow request bodies of at least 2 MiB and read/send timeouts of 300 seconds — <code>POST /api/connection</code> can take up to 75 seconds and manifest export up to 60 seconds. Set <code>HOMEWARD_TRUSTED_PROXIES</code> to the proxy container's IP or network CIDR so Homeward trusts <code>X-Forwarded-Proto: https</code> (secure cookies) and <code>X-Forwarded-For</code> (login throttling) without bypassing the password.</p>
+          <p>Preserve <code>Host</code>, <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code>, and (in proxy mode) the identity header. Allow request bodies of at least 2 MiB and read/send timeouts of 300 seconds. <code>POST /api/connection</code> can take up to 75 seconds and manifest export up to 60 seconds. Set <code>HOMEWARD_TRUSTED_PROXIES</code> to the proxy container's IP or network CIDR so Homeward trusts <code>X-Forwarded-Proto: https</code> (secure cookies) and <code>X-Forwarded-For</code> (login throttling) without bypassing the password.</p>
 
           <div class="code-block">
             <div class="code-block__head">
@@ -571,13 +571,13 @@ HOMEWARD_PUBLIC_URL=https://homeward.example.com</code></pre>
           <details class="qa">
             <summary><span class="qa__q">Permission denied writing photos (Docker or Unraid)</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
             <div class="qa__answer">
-              <p>Confirm bind-mount directories are owned by <code>1000:1000</code>, or switch to named volumes. For another owner such as Unraid's <code>99:100</code>, start with <code>--user 0:0</code> and set <code>PUID=99</code>/<code>PGID=100</code>. If an existing archive has old ownership, run <code>chown -R 99:100</code> on that path once. If PUID/PGID are set while running non-root, the entrypoint exits with an actionable error — keep <code>--user 0:0</code>.</p>
+              <p>Confirm bind-mount directories are owned by <code>1000:1000</code>, or switch to named volumes. For another owner such as Unraid's <code>99:100</code>, start with <code>--user 0:0</code> and set <code>PUID=99</code>/<code>PGID=100</code>. If an existing archive has old ownership, run <code>chown -R 99:100</code> on that path once. If PUID/PGID are set while running non-root, the entrypoint exits with an error explaining that <code>--user 0:0</code> is required.</p>
             </div>
           </details>
           <details class="qa">
             <summary><span class="qa__q">Start is refused for low disk space</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
             <div class="qa__answer">
-              <p>Homeward refuses to start before writing when remaining space is less than the remaining download bytes plus a 64 MiB safety margin. Free space, point <code>HOMEWARD_PHOTOS_DIR</code>/<code>/photos</code> at a larger volume, or count and download in smaller batches using another account/server setup.</p>
+              <p>Before starting a download, Homeward checks that free space covers the remaining bytes plus a 64 MiB safety margin and refuses to start if it does not. Free space, point <code>HOMEWARD_PHOTOS_DIR</code>/<code>/photos</code> at a larger volume, or count and download in smaller batches using another account/server setup.</p>
             </div>
           </details>
           <details class="qa">
@@ -625,8 +625,8 @@ unraid/               Unraid template XML and icon PNG</code></pre>
           <p>Before opening a pull request, run <code>make test</code>, <code>go vet ./...</code>, and <code>go test -race ./...</code>. Do not commit cookies, session files, signed URLs, account ids, or personal library data. Do not weaken the read-only Amazon client, archive-safety checks, redirect credential stripping, CSP, or same-origin guards without a security discussion. See <a href="https://github.com/sbolen/homeward/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> for the PR checklist and the opt-in live smoke workflow.</p>
 
           <h2 id="project">Project &amp; license <a class="anchor-link" href="#project" aria-label="Link to Project and license">#</a></h2>
-          <p>Homeward is an unofficial open-source project, not affiliated with Amazon. It is released under the <a href="https://github.com/sbolen/homeward/blob/main/LICENSE">MIT License</a>, © 2026 Stephen Bolen. The authoritative priority order and issue-level backlog live in the pinned <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>, and current feature status is tracked on the <a href="/features/">running feature list</a>.</p>
-          <p>Amazon has no public Photos API. Homeward follows the private web endpoints used by current open-source clients as of December 2026; Amazon can change, throttle, or block them without notice. Live validation is substantial — 43,660 items counted and 6,216 originals verified on <code>amazon.com</code> — but not a complete full-library run, and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive.</p>
+          <p>Homeward is an unofficial open-source project, not affiliated with Amazon. It is released under the <a href="https://github.com/sbolen/homeward/blob/main/LICENSE">MIT License</a>, © 2026 Stephen Bolen. The authoritative priority order and issue-level backlog are in pinned <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>, and current feature status is tracked on the <a href="/features/">feature list</a>.</p>
+          <p>Amazon has no public Photos API. Homeward follows the private web endpoints used by current open-source clients as of December 2026; Amazon can change, throttle, or block them without notice. Live validation is substantial (43,660 items counted and 6,216 originals verified on <code>amazon.com</code>) but was not a complete full-library run, and non-US marketplaces remain unvalidated. Test on a small set before relying on it for a whole library.</p>
         </div>
       </div>
     </main>
@@ -642,14 +642,14 @@ unraid/               Unraid template XML and icon PNG</code></pre>
                 <span class="brand__sub">Photos, brought home</span>
               </span>
             </a>
-            <p>A small, self-hosted web app that brings an Amazon Photos library home — verified, resumable, and read-only.</p>
+            <p>A self-hosted web app that downloads an Amazon Photos library to folders you control and checks every file before filing it.</p>
           </div>
           <div class="footer-col">
             <h2>Product</h2>
             <ul>
               <li><a href="/#how-it-works">How it works</a></li>
               <li><a href="/#features">Features</a></li>
-              <li><a href="/features/">Running feature list</a></li>
+              <li><a href="/features/">Feature list</a></li>
               <li><a href="/faq/">FAQ</a></li>
             </ul>
           </div>

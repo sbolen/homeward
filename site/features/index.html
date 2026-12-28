@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Running feature list — Homeward</title>
-  <meta name="description" content="Homeward's running feature list: what is shipped and live-validated, what is in progress, and what is planned on the roadmap to more photo sources.">
+  <title>Feature list — Homeward</title>
+  <meta name="description" content="Current feature status for Homeward: shipped and live-validated features, work in progress, and planned milestones.">
   <link rel="canonical" href="https://homeward.photos/features/">
   <meta name="theme-color" content="#f8f9fa">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Homeward">
-  <meta property="og:title" content="Running feature list — Homeward">
-  <meta property="og:description" content="Shipped, in progress, and planned features for Homeward, the self-hosted Amazon Photos archiver.">
+  <meta property="og:title" content="Feature list — Homeward">
+  <meta property="og:description" content="Shipped, in-progress, and planned features for Homeward, a self-hosted Amazon Photos archiver.">
   <meta property="og:url" content="https://homeward.photos/features/">
   <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -60,8 +60,8 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
             <span aria-current="page">Feature list</span>
           </nav>
-          <h1>The running <em>feature list</em></h1>
-          <p class="page-hero__lede">What is shipped and live-validated, what is in progress, and what is planned next. This page mirrors the project README and the pinned roadmap issue, including the limits on what has been validated so far.</p>
+          <h1>Feature <em>list</em></h1>
+          <p class="page-hero__lede">What is shipped and validated, what is in progress, and what is planned next. This page tracks the project README and pinned roadmap issue, including validation limits.</p>
           <p class="page-hero__meta">
             <span class="pill pill--alpha"><span class="pill__dot" aria-hidden="true"></span>Early alpha</span>
             <span>Last updated December 27, 2026</span>
@@ -73,22 +73,22 @@
             <div class="roadmap-stop">
               <div class="roadmap-stop__ver"><span>v0.2</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
               <h2>Amazon stable</h2>
-              <p>Complete. Live validation, correctness, and the stability gate are signed off.</p>
+              <p>Complete. Live validation and the v0.2 stability gate are signed off.</p>
             </div>
             <div class="roadmap-stop is-current">
               <div class="roadmap-stop__ver"><span>v0.3</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
               <h2>Docker &amp; Unraid</h2>
-              <p>In progress. Image, auth, proxy docs, and template shipped as alpha.5; real Unraid validation and stable release pending.</p>
+              <p>In progress. Image, authentication, proxy docs, and Unraid template shipped through alpha.5. Real Unraid validation and the stable release remain.</p>
             </div>
             <div class="roadmap-stop">
               <div class="roadmap-stop__ver"><span>v0.4</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
               <h2>Multi-source foundation</h2>
-              <p>Planned. Provider interface, source-scoped persistence and UI, OAuth framework.</p>
+              <p>Planned. Provider interface, source-scoped storage and UI, and an OAuth framework.</p>
             </div>
             <div class="roadmap-stop">
               <div class="roadmap-stop__ver"><span>v0.5</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
               <h2>Flickr</h2>
-              <p>Planned. OAuth 1.0a connection, catalog enumeration, originals, metadata, contract tests.</p>
+              <p>Planned. OAuth 1.0a connection, catalog enumeration, originals, metadata, and contract tests.</p>
             </div>
           </div>
         </div>
@@ -108,13 +108,13 @@
         <section class="feature-group" id="shipped" aria-labelledby="shipped-title">
           <div class="feature-group__head">
             <h2 id="shipped-title">Shipped</h2>
-            <p>Built, tested, and — for the Amazon archive path — live-validated on <code>amazon.com</code>.</p>
+            <p>Built and tested. The Amazon archive path has also been validated against a live <code>amazon.com</code> library.</p>
           </div>
           <article class="feature-item" data-status="shipped">
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Browser-session connection</h3>
-              <p>Paste the <code>Cookie</code> request header from a signed-in Photos tab once, or a JSON cookie export. Only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> are kept in an owner-only <code>session.json</code>, and nothing is saved unless a one-item access check passes.</p>
+              <p>Paste the <code>Cookie</code> request header from a signed-in Photos tab, or a JSON cookie export. Only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> are stored in an owner-only <code>session.json</code>. Nothing is saved unless a one-item access check passes.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #1</div>
           </article>
@@ -122,7 +122,7 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Adaptive full-library inventory</h3>
-              <p>Date windows split above 4,000 items down to one-minute windows, dense windows paginate, everything is deduplicated by node id, and the final total must match Amazon's own count. <strong>43,660 / 43,660 items matched live</strong> with zero warnings.</p>
+              <p>Date windows split above 4,000 items down to one-minute windows, dense windows paginate, results are deduplicated by node id, and the final total must match Amazon's own count. <strong>Live count matched 43,660 / 43,660 items</strong> with no warnings.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #1</div>
           </article>
@@ -130,14 +130,14 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Untouched originals</h3>
-              <p>Every photo and video is fetched as original bytes — never recompressed, transcoded, or stripped of metadata. HEIC, RAW, Live Photo components, and videos arrive exactly as Amazon stores them.</p>
+              <p>Every photo and video is downloaded as original bytes, without recompression, transcoding, or metadata stripping. HEIC, RAW, Live Photo components, and videos arrive as Amazon stores them.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #1</div>
           </article>
           <article class="feature-item" data-status="shipped">
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
-              <h3>Verified before final naming</h3>
+              <h3>Verified before naming</h3>
               <p>Files stream to hidden <code>.part</code> files and are renamed only after the byte count matches and, when Amazon reports one, the MD5 matches. Every saved item records <code>size+md5</code> or <code>size-only</code>; missing digests never block a download.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #2, #5</div>
@@ -145,7 +145,7 @@
           <article class="feature-item" data-status="shipped">
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
-              <h3>Pause, stop, and real Range resume</h3>
+              <h3>Pause, stop, and Range resume</h3>
               <p>Pause closes open transfers cleanly and resume continues from the last byte. Stop keeps every finished file and leaves the rest queued. Interrupted downloads resume with <code>Range: bytes=N-</code>; servers that ignore Range restart cleanly.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #2</div>
@@ -154,7 +154,7 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Crash-safe recovery</h3>
-              <p>Killing the server mid-transfer and restarting preserves partial files, marks the interrupted run accurately, returns unfinished items to the queue, and resumes without corrupt or duplicate final files. Covered by a real subprocess SIGKILL integration test.</p>
+              <p>Killing the server mid-transfer and restarting preserves partial files, marks the interrupted run accurately, returns unfinished items to the queue, and resumes without leaving corrupt or duplicate final files. Covered by a subprocess SIGKILL integration test.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #9</div>
           </article>
@@ -170,7 +170,7 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Read-only and non-destructive</h3>
-              <p>Homeward only lists and downloads — no upload, delete, move, rename, or trash calls. Existing local files are never overwritten; a numbered sibling such as <code>IMG (2).JPG</code> is chosen instead.</p>
+              <p>Homeward only lists and downloads; it has no upload, delete, move, rename, or trash calls. Existing local files are never overwritten: if a name is taken, a numbered sibling such as <code>IMG (2).JPG</code> is used.</p>
             </div>
             <div class="feature-item__ref">v0.2 · archive safety</div>
           </article>
@@ -186,7 +186,7 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Searchable library and album filter</h3>
-              <p>The Library table lists every counted item and lets you search files and filter by album, with verification coverage visible per item.</p>
+              <p>The Library table lists the catalog and lets you search files, filter by album, and see each item's verification level.</p>
             </div>
             <div class="feature-item__ref">v0.2 · UI</div>
           </article>
@@ -242,7 +242,7 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Unraid template and PUID/PGID entrypoint</h3>
-              <p>Community Applications-format template, icon, and an entrypoint that aligns <code>/config</code> and <code>/photos</code> ownership then drops privileges to <code>PUID:PGID</code>. Locally validated with named volumes; real-Unraid-host validation is the remaining v0.3 item.</p>
+              <p>Community Applications-format template, icon, and an entrypoint that aligns <code>/config</code> and <code>/photos</code> ownership then drops privileges to <code>PUID:PGID</code>. Validated locally with named volumes. Real Unraid-host validation is still pending.</p>
             </div>
             <div class="feature-item__ref">v0.3.0-alpha.4 · #13</div>
           </article>
@@ -259,13 +259,13 @@
         <section class="feature-group" id="in-progress" aria-labelledby="progress-title">
           <div class="feature-group__head">
             <h2 id="progress-title">In progress</h2>
-            <p>The current milestone is v0.3 · Docker &amp; Unraid. Later milestones wait behind its gate.</p>
+            <p>The current milestone is v0.3 (Docker &amp; Unraid). Later milestones wait until it is signed off.</p>
           </div>
           <article class="feature-item" data-status="progress">
             <div class="feature-item__status"><span class="pill pill--progress"><span class="pill__dot" aria-hidden="true"></span>In progress</span></div>
             <div class="feature-item__body">
               <h3>Real Unraid host validation</h3>
-              <p>Verify a fresh template install, WebUI, mapped share writes and ownership, restart, image update persistence, and health on an actual Unraid server. The template and docs are committed; the acceptance checklist is open.</p>
+              <p>Verify a fresh template install, WebUI, mapped share writes and ownership, restart, image update persistence, and health on an actual Unraid server. The template and docs are committed, and the verification checklist is still open.</p>
             </div>
             <div class="feature-item__ref">Issue #13</div>
           </article>
@@ -282,7 +282,7 @@
         <section class="feature-group" id="planned" aria-labelledby="planned-title">
           <div class="feature-group__head">
             <h2 id="planned-title">Planned</h2>
-            <p>Backlog after Amazon and Docker/Unraid. Nothing here is promised with a date.</p>
+            <p>Planned work after Amazon and Docker/Unraid. No dates are promised.</p>
           </div>
           <article class="feature-item" data-status="planned">
             <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
@@ -335,8 +335,8 @@
           <article class="feature-item" data-status="planned">
             <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
             <div class="feature-item__body">
-              <h3>Linux and Windows polish</h3>
-              <p>Platform refinements; free-space reporting on Windows is currently unavailable.</p>
+              <h3>Linux and Windows improvements</h3>
+              <p>Platform improvements, including free-space reporting on Windows, which is not available yet.</p>
             </div>
             <div class="feature-item__ref">Later</div>
           </article>
@@ -346,7 +346,7 @@
 
         <div class="callout callout--note features-note">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
-          <p><strong>How to read this list.</strong> “Shipped” means the code and tests are in the public repository; the Amazon archive path also passed the live validation recorded on <code>amazon.com</code> in December 2026 (not a complete full-library run; non-US marketplaces unvalidated). “Planned” items may change. The authoritative priority order lives in <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>.</p>
+          <p><strong>How to read this list.</strong> “Shipped” means the code and tests are in the public repository. The Amazon archive path also passed the live validation recorded on <code>amazon.com</code> in December 2026, which was not a complete full-library run; non-US marketplaces remain unvalidated. “Planned” items may change. The authoritative priority order is in <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>.</p>
         </div>
       </div>
     </main>
@@ -362,14 +362,14 @@
                 <span class="brand__sub">Photos, brought home</span>
               </span>
             </a>
-            <p>A small, self-hosted web app that brings an Amazon Photos library home — verified, resumable, and read-only.</p>
+            <p>A self-hosted web app that downloads an Amazon Photos library to folders you control and checks every file before filing it.</p>
           </div>
           <div class="footer-col">
             <h2>Product</h2>
             <ul>
               <li><a href="/#how-it-works">How it works</a></li>
               <li><a href="/#features">Features</a></li>
-              <li><a href="/features/">Running feature list</a></li>
+              <li><a href="/features/">Feature list</a></li>
               <li><a href="/faq/">FAQ</a></li>
             </ul>
           </div>
