@@ -33,6 +33,7 @@ type testEnv struct {
 	dataDir   string
 	photosDir string
 	client    *http.Client
+	st        *store.Store
 }
 
 func newTestEnv(t *testing.T, fakeOpts fakeamazon.Options) *testEnv {
@@ -81,6 +82,7 @@ func newTestEnv(t *testing.T, fakeOpts fakeamazon.Options) *testEnv {
 		dataDir:   dataDir,
 		photosDir: photosDir,
 		client:    apiSrv.Client(),
+		st:        st,
 	}
 	t.Cleanup(func() {
 		apiSrv.Close()
@@ -859,6 +861,59 @@ func TestVerifyAndRepairArchive(t *testing.T) {
 	// With no current verify report, repair is refused cleanly.
 	if status, _ := env.do(http.MethodPost, "/api/verify/repair", map[string]any{}); status != http.StatusConflict {
 		t.Fatalf("repair with no verify report status = %d, want 409", status)
+	}
+}
+
+func TestSecurityHeaders(t *testing.T) {
+	env := newTestEnv(t, fakeamazon.Options{Count: 2})
+	status, headers, _ := env.doWithHeader(http.MethodGet, "/api/health")
+	if status != http.StatusOK {
+		t.Fatalf("health status = %d", status)
+	}
+	csp := headers.Get("Content-Security-Policy")
+	for _, want := range []string{"default-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'none'"} {
+		if !strings.Contains(csp, want) {
+			t.Fatalf("CSP %q missing %q", csp, want)
+		}
+	}
+	if got := headers.Get("X-Frame-Options"); got != "DENY" {
+		t.Fatalf("X-Frame-Options = %q, want DENY", got)
+	}
+	if got := headers.Get("X-Content-Type-Options"); got != "nosniff" {
+		t.Fatalf("X-Content-Type-Options = %q, want nosniff", got)
+	}
+}
+
+func TestStartDownloadStopsWhenDestinationIsTooSmall(t *testing.T) {
+	env := newTestEnv(t, fakeamazon.Options{Count: 2})
+	env.connect()
+	huge := int64(1) << 60
+	items := []store.CatalogItem{{
+		ID: "huge", Name: "huge.jpg", ContentType: "image/jpeg", MediaKind: "photo",
+		Size: huge, MD5: "aaa", ContentDate: "2024-01-01T00:00:00.000Z",
+		CreatedDate: "2024-01-01T00:00:00.000Z", LocalPath: "2024/01/huge.jpg",
+	}}
+	meta := store.CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 1, Found: 1, Complete: true}
+	if err := env.st.ReplaceCatalog(context.Background(), items, meta); err != nil {
+		t.Fatalf("seed catalog: %v", err)
+	}
+	status, raw := env.do(http.MethodPost, "/api/download/start", map[string]any{})
+	if status != http.StatusConflict || !strings.Contains(string(raw), "Not enough free space") {
+		t.Fatalf("start without enough space: status=%d body=%s", status, raw)
+	}
+	state := env.state()
+	if state.Download.Status != app.JobIdle || len(state.Runs) != 0 {
+		t.Fatalf("run started despite low space: status=%s runs=%d", state.Download.Status, len(state.Runs))
+	}
+	var visible []string
+	_ = filepath.Walk(env.photosDir, func(path string, info os.FileInfo, err error) error {
+		if err == nil && info != nil && !info.IsDir() && !strings.Contains(filepath.ToSlash(path), "/.homeward/") {
+			visible = append(visible, path)
+		}
+		return nil
+	})
+	if len(visible) != 0 {
+		t.Fatalf("files written despite low space: %v", visible)
 	}
 }
 

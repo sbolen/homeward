@@ -65,6 +65,14 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 	concurrency := a.concurrency
 	a.mu.RUnlock()
 
+	// Snapshot the job before reading the catalog. A completed job snapshot
+	// therefore never pairs with a catalog summary from before its last
+	// item update, which would briefly under-report failed or saved counts.
+	downloadSnapshot := JobSnapshot{Status: JobIdle, Active: []ActiveDownload{}}
+	if job != nil {
+		downloadSnapshot = job.snapshot()
+	}
+
 	summary, err := a.store.Summary(ctx)
 	if err != nil {
 		return StateResponse{}, err
@@ -91,7 +99,7 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 			Scan:     scanInfo,
 			Albums:   albums,
 		},
-		Download: JobSnapshot{Status: JobIdle, Active: []ActiveDownload{}},
+		Download: downloadSnapshot,
 		Verify:   idleVerifySnapshot(),
 	}
 	if free, ferr := freeDiskBytes(a.cfg.PhotosDir); ferr == nil && free >= 0 {
@@ -106,9 +114,6 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 		t := sess.ConnectedAt
 		ci.ConnectedAt = &t
 		out.Connection = ci
-	}
-	if job != nil {
-		out.Download = job.snapshot()
 	}
 	if verify != nil {
 		out.Verify = verify.snapshot()

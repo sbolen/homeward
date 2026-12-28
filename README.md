@@ -8,7 +8,7 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 
 ![Homeward overview](docs/screenshots/overview.png)
 
-> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, and a partial archive have been live-validated against `amazon.com`: 1,106 originals (~2.55 GB), including three complete videos, all recorded as `size+md5` with pause/resume/stop, real Range resume, a real `401` + UI reconnect, and post-reconnect partial-video recovery. Metadata capture was also live-validated: 986 folders, 22 albums, and 17 favorites (no descriptions were set in the test library). See [the live validation notes](docs/research/amazon-live.md). A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive. The release bar for Amazon is documented in [`docs/stability.md`](docs/stability.md).
+> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, download integrity, pause/resume/stop, real Range resume, a real `401` + UI reconnect, post-reconnect video recovery, metadata capture, and a continuous scale run have been live-validated against `amazon.com`. The local archive holds 6,216 originals (~17.71 GB), including 117 videos, all recorded as `size+md5` and all 6,216 healthy in a full archive verification; the continuous scale run added 5,110 files and 15.16 GB with zero failures. Metadata capture found 986 folders, 22 albums, and 17 favorites (no descriptions were set in the test library). See [the live validation notes](docs/research/amazon-live.md). A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive. The Amazon stability gate is satisfied and signed off in [`docs/stability.md`](docs/stability.md).
 
 ## What it does
 
@@ -50,6 +50,14 @@ Open <http://127.0.0.1:8787>.
 2. Choose the marketplace where the library lives (for example `amazon.com`, `amazon.co.uk`, `amazon.de`).
 3. Sign in to the account that owns the library in your normal browser, copy the `Cookie` request header from a Photos page request, and paste it into Homeward.
 4. Click **Count the library**, review the count and size, then **Start download**.
+
+### Pause, stop, reconnect, and recovery
+
+- **Pause and resume:** Use **Pause** on the Overview page. Open transfers close cleanly, partial files wait in the hidden workspace, and **Resume download** continues them from the last byte. Finished files are skipped.
+- **Stop a run:** **Stop run** ends the current run but keeps every finished file and leaves the remaining items queued. **Start download** later continues the queue.
+- **Reconnect after session expiry:** If Amazon ends the session, the run stops with an `auth_required` message and the UI asks you to reconnect. Paste fresh cookies for the same account, then resume; the catalog, saved files, and queue stay intact.
+- **Recover after a restart or crash:** Start `./bin/homeward` again and reopen <http://127.0.0.1:8787>. Unfinished items return to the queue and partial files resume or restart safely. A file only receives its final name after its size and, when Amazon reports one, MD5 match.
+- **Verify or repair files:** On **Settings**, choose **Verify archive** to recheck saved files. If any are missing, wrong-size, or mismatched, choose **Requeue … for download** and resume. Healthy files are never touched, and replacements use numbered sibling names.
 
 `make fake` builds `bin/fakeamazon`, the synthetic Amazon API used for development and demos.
 
@@ -145,7 +153,7 @@ Homeward is designed for a **single user on a private machine**. It is not ready
 - **Session expiry.** Browser sessions can expire during a long archive. Homeward stops safely with a **Reconnect** prompt; reconnecting with fresh cookies from the same account lets the run resume.
 - **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, the file is recorded as `size-only` and Homeward does not claim hash verification for it. The overview shows how many saved files have MD5 coverage.
 - **Date-based file layout only.** Files stay under `YYYY/MM/`. Original folders and albums are preserved as catalog/manifest metadata, not recreated as archive directories.
-- **Live validation is partial.** On `amazon.com`, connection, full-library inventory, 1,106 downloaded originals (including three videos), pause/resume/stop, real Range resume, a real 401/reconnect cycle, post-reconnect partial recovery, and metadata capture have passed. The live library exposed 986 folders, 22 albums, and 17 favorites; no non-empty descriptions were present, so that field is covered only by synthetic fixtures. All 1,106 files were recorded as `size+md5`; every file was verified on download and saved files were rechecked on disk. A complete full-library run and non-US marketplaces remain unverified. See [the live validation notes](docs/research/amazon-live.md).
+- **Live validation is substantial, not a full-library archive.** On `amazon.com`, connection, full-library inventory, pause/resume/stop, real Range resume, a real 401/reconnect cycle, post-reconnect partial-video recovery, metadata capture, and a continuous live scale run have passed. The scale run added 5,110 files (~15.16 GB), including 114 new videos, with zero failures in 14m 20s; the final archive is 6,216 files (~17.71 GB, 117 videos), all verified by `size+md5`, and a full archive verification found 6,216 healthy with no missing, wrong-size, or mismatched files. The live library exposed 986 folders, 22 albums, and 17 favorites; no non-empty descriptions were present, so that field is covered only by synthetic fixtures. The remaining 37,444 catalog items stay queued locally, and a complete full-library run and non-US marketplaces remain unverified. This evidence satisfies the Amazon stability gate in [`docs/stability.md`](docs/stability.md). See [the live validation notes](docs/research/amazon-live.md).
 
 ## Development
 
@@ -183,13 +191,13 @@ For hot-reloading UI work, run `make demo` in one terminal (or `go run ./cmd/fak
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the PR checklist, security expectations, and the opt-in live-account smoke workflow (secret setup, rotation, and failure handling).
 
-The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, folder/album/description/favorite capture, overlapping album memberships without duplicate downloads, album-filtered library queries, checksum verification with and without remote MD5, manifest JSON/CSV export, archive verify/repair for missing/wrong-size/corrupted files, an abrupt SIGKILL/restart recovery test against the real server binary, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
+The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, folder/album/description/favorite capture, overlapping album memberships without duplicate downloads, album-filtered library queries, checksum verification with and without remote MD5, manifest JSON/CSV export, archive verify/repair for missing/wrong-size/corrupted files, an abrupt SIGKILL/restart recovery test against the real server binary, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, CSP headers, low-space refusal before writing, and session-file permissions. None of it needs an Amazon account.
 
 ## Later phases
 
 The authoritative priority order and issue-level backlog live in the pinned [Roadmap issue #31](https://github.com/sbolen/homeward/issues/31). Milestones are sequential and governed by the stability gates in [`docs/stability.md`](docs/stability.md):
 
-1. **v0.2 · Amazon stable** — live validation, correctness, and the stability gate
+1. **v0.2 · Amazon stable** — complete; live validation, correctness, and the stability gate are signed off
 2. **v0.3 · Docker & Unraid** — multi-arch image, authentication, Unraid template, and deployment guides
 3. **v0.4 · Multi-source foundation** — provider interface, source-scoped persistence and UI, OAuth framework
 4. **v0.5 · Flickr** — OAuth 1.0a connection, catalog enumeration, originals, metadata, and contract tests

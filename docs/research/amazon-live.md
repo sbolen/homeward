@@ -1,10 +1,10 @@
-# Amazon Photos live validation — 2026-12-27
+# Amazon Photos live validation — 2026-12-27 to 2026-12-28 UTC
 
-This note records the first live-account validation of Homeward against `amazon.com`. It covers connection, full-library inventory, download integrity, pause/resume/stop behavior, and live Range support.
+This note records live-account validation of Homeward against `amazon.com` across four sessions. It covers connection, full-library inventory, download integrity, pause/resume/stop behavior, live Range support, metadata capture, and a continuous scale run.
 
 All data here is sanitized and aggregated. No cookie values, account identifiers, signed URLs, request headers, or personal filenames are included. The local test archive and session lived only in the gitignored `data/` and `photos/` folders and were not committed.
 
-A second live session on the same day covered the remaining checks: downloading full videos through the app, forcing a real `401` with an invalid local session copy, reconnecting from the UI with fresh cookies, and resuming two partial videos. That session is documented under [Second live session](#second-live-session--video-simulated-expiry-reconnect-and-resume-2026-12-27-utc).
+A second live session covered the remaining transfer checks: downloading full videos through the app, forcing a real `401` with an invalid local session copy, reconnecting from the UI with fresh cookies, and resuming two partial videos. That session is documented under [Second live session](#second-live-session--video-simulated-expiry-reconnect-and-resume-2026-12-27-utc). A third session covered folder, album, description, and favorite metadata under [Third live session](#third-live-session--folder-and-album-metadata-2026-12-28-utc). A fourth session ran the continuous scale check under [Fourth live session](#fourth-live-session--continuous-scale-run-2026-12-28-utc).
 
 ## Environment
 
@@ -24,16 +24,18 @@ A second live session on the same day covered the remaining checks: downloading 
 | --- | --- |
 | Connect with pasted browser session | Passed |
 | Full-library inventory and count reconciliation | Passed |
-| Original downloads | Passed — 1,106 files, ~2.55 GB, 0 failures across both sessions |
-| Size + MD5 verification | Passed — 1,106 / 1,106 recorded as `size+md5`; on-disk rechecks matched |
+| Original downloads | Passed — 6,216 files, ~17.71 GB, 0 failures across all runs |
+| Size + MD5 verification | Passed — 6,216 / 6,216 recorded as `size+md5`; on-disk rechecks matched |
 | Pause, resume, and stop in the UI | Passed |
 | Resume from a real partial `.part` file | Passed |
 | Live video Range probe | Passed — HTTP 206, correct `Content-Range` |
-| Full video download through the app | Passed — three QuickTime videos, including two resumed partials |
+| Full video download through the app | Passed — 117 complete videos in the final archive, including resumed partials |
 | Live 401 / reconnect cycle | Passed — invalid stored session → real 401 → UI reconnect → resume |
 | Folder, album, description, and favorite metadata capture | Passed — 986 folders, 22 albums, 17 favorites; no non-empty descriptions in this library |
+| Continuous live scale run | Passed — +5,110 files and +15.16 GB, including 114 new videos, 0 failures in 14m 20s |
+| Archive verification after the scale run | Passed — 6,216 / 6,216 healthy, 0 size-only, 0 missing, wrong-size, or mismatch |
 | Non-US marketplaces | Not tested in this pass |
-| Complete 43,660-file archive | Not attempted; validation stopped at 1,106 files |
+| Complete 43,660-file archive | Not attempted; the scale run intentionally stopped at 6,216 files |
 
 ## Connection and identity resolution
 
@@ -145,7 +147,7 @@ Two partial files were waiting when the session was invalidated:
 - Final state after Run 5: **1,106 saved files (~2.55 GB), 1,106 size+md5, 0 size-only, 0 failed, 42,554 pending, 0 `.part` files remaining**, including **3 complete videos**.
 - Run history recorded the sequence accurately: `stopped` → `auth_required` → `stopped`.
 
-## Third live session — folder and album metadata (2026-12-27 UTC)
+## Third live session — folder and album metadata (2026-12-28 UTC)
 
 After issue #6 shipped, the server was restarted against the same catalog and a fresh live scan was run. The schema migration preserved all 1,106 saved files. The inventory count was unchanged and the scan completed with zero warnings.
 
@@ -180,11 +182,35 @@ After issue #6 shipped, the server was restarted against the same catalog and a 
 - The live manifest export contained all 43,660 items: 43,659 with folder paths, 11,715 with album references, 11,735 total album links, 20 multi-album items, and 17 favorites.
 - No archive files were added, removed, or duplicated by the metadata scan; visible archive files stayed at 1,106.
 
+## Fourth live session — continuous scale run (2026-12-28 UTC)
+
+A fresh session was connected against the same catalog and metadata, then one continuous download was run to satisfy the gate's scale requirement. When the archive crossed both thresholds with margin, the monitor stopped the run through the API. There were no pauses, reconnects, errors, or server restarts during the run.
+
+### Run 6 result
+
+| Metric | Baseline | Added in Run 6 | Final |
+| --- | ---: | ---: | ---: |
+| Saved files | 1,106 | +5,110 | 6,216 |
+| Bytes saved | 2,546,178,922 (2.55 GB) | +15,163,082,579 (15.16 GB) | 17,709,261,501 (17.71 GB) |
+| Completed videos | 3 | +114 | 117 |
+| `size+md5` files | 1,106 | +5,110 | 6,216 |
+| `size-only` files | 0 | 0 | 0 |
+| Failed items | 0 | 0 | 0 |
+
+- Run 6 started at `2026-12-28T01:52:48Z` and was stopped at `2026-12-28T02:07:08Z` (14m 20.5s), with status `stopped` and no error.
+- Average throughput was about 17.6 MB/s across the run (20-second samples ranged roughly from 8 to 37 MB/s).
+- At stop: 6,216 saved, 37,444 pending, 0 failed, and 0 `.part` files left in the workspace.
+- The catalog remained 43,660 items with 986 folders, 22 albums, and 17 favorites; no metadata was lost.
+- A full archive verification immediately after the run checked all 6,216 saved files in 27.1s: 6,216 healthy, 0 size-only, 0 missing, 0 wrong-size, 0 checksum mismatch, issues not truncated.
+- The archive contained exactly 6,216 visible files on disk (plus hidden workspace state only).
+
+The run exceeded the gate threshold of 5,000 files and 10 GB and included 114 new videos (117 completed videos in the archive), with zero failures. This satisfies the stability gate's scale-run requirement; the rest of the 43,660-item library remains queued locally.
+
 ## Not validated
 
 - Marketplaces other than `amazon.com`.
 - Shared, Family Vault, or hidden items (excluded by design).
-- A complete archive of all 43,660 files. The remaining queue is intact locally, but validation intentionally stopped after 1,106 files (~2.55 GB). The stability gate still requires a full archive run or a continuous run of at least 5,000 files and 10 GB.
+- A complete archive of all 43,660 files. The scale run intentionally stopped at 6,216 files (~17.71 GB), leaving 37,444 pending locally; the continuous 5,000-file / 10 GB gate requirement was satisfied.
 - A file without an Amazon-reported MD5 on a live account (the size-only path is covered by automated tests with synthetic nodes).
 - Non-empty live description fields (none were set in this library; synthetic fixtures cover parsing and manifest output).
 - The legacy `listAlbums` fallback on a live account (the generic album listing worked).
@@ -197,6 +223,7 @@ After issue #6 shipped, the server was restarted against the same catalog and a 
 - **#5** — Verification level per file and precise UI claims: shipped and closed.
 - **#6** — Folder, album, description, and favorite metadata: shipped, live-validated here, and closed.
 - **#7** — Portable JSON/CSV manifest export: shipped and closed; see [`docs/manifest.md`](../manifest.md).
+- **#3 / #31** — Amazon stability gate: satisfied and signed off on 2026-12-28 (UTC); see [`docs/stability.md`](../stability.md).
 
 ## Reproducing the sanitized checks
 
