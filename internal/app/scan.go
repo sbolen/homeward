@@ -117,11 +117,16 @@ func (a *App) StartScan(ctx context.Context) error {
 		a.mu.Unlock()
 		return errConflict("A download is running. Pause and stop it before rescanning the library.")
 	}
+	if a.verify != nil && a.verify.running() {
+		a.mu.Unlock()
+		return errConflict("Archive verification is running. Wait for it to finish before rescanning the library.")
+	}
 	scanCtx, cancel := context.WithCancel(context.Background())
 	st := &ScanState{active: true, startedAt: time.Now(), note: "Counting the library", cancel: cancel}
 	client := a.client
 	a.scan = st
 	a.job = nil
+	a.verify = nil
 	a.wg.Add(1)
 	a.mu.Unlock()
 

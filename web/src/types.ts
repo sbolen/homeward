@@ -108,12 +108,38 @@ export interface RunRecord {
   error?: string;
 }
 
+export interface VerifyIssue {
+  id: string;
+  name: string;
+  localPath: string;
+  kind: "missing" | "wrong_size" | "checksum_mismatch" | string;
+  sizeBytes: number;
+  expectedBytes: number;
+}
+
+export interface VerifyState {
+  status: "idle" | "running" | "complete" | "canceled" | "error" | string;
+  startedAt?: string;
+  finishedAt?: string;
+  total: number;
+  checked: number;
+  healthy: number;
+  sizeOnly: number;
+  missing: number;
+  wrongSize: number;
+  checksumMismatch: number;
+  issues: VerifyIssue[];
+  issuesTruncated: boolean;
+  error?: string;
+}
+
 export interface StateResponse {
   version: string;
   connection: ConnectionInfo;
   settings: SettingsInfo;
   catalog: CatalogState;
   download: JobSnapshot;
+  verify: VerifyState;
   events: ActivityEvent[];
   runs: RunRecord[];
   sites: SiteOption[];

@@ -170,6 +170,10 @@ func (a *App) StartDownload(ctx context.Context) error {
 		a.mu.Unlock()
 		return errConflict("A download is already running.")
 	}
+	if a.verify != nil && a.verify.running() {
+		a.mu.Unlock()
+		return errConflict("Archive verification is running. Wait for it to finish before downloading.")
+	}
 	summary, err := a.store.Summary(ctx)
 	if err != nil {
 		a.mu.Unlock()
@@ -205,6 +209,7 @@ func (a *App) StartDownload(ctx context.Context) error {
 	job.runCtx, job.cancel = context.WithCancel(context.Background())
 	job.activeCtx, job.activeCancel = context.WithCancel(job.runCtx)
 	a.job = job
+	a.verify = nil
 	a.wg.Add(1)
 	a.mu.Unlock()
 

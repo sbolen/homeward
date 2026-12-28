@@ -45,6 +45,7 @@ type App struct {
 	client      *amazon.Client
 	scan        *ScanState
 	job         *DownloadJob
+	verify      *VerifyState
 	concurrency int
 	wg          sync.WaitGroup
 }
@@ -62,8 +63,12 @@ func New(cfg Config, st *store.Store) (*App, error) {
 		return nil, fmt.Errorf("create archive directory: %w", err)
 	}
 	a := &App{cfg: cfg, store: st, concurrency: defaultConcurrency}
-	if err := st.ResetInterrupted(context.Background()); err != nil {
+	interrupted, err := st.ResetInterrupted(context.Background())
+	if err != nil {
 		return nil, fmt.Errorf("recover interrupted state: %w", err)
+	}
+	if interrupted > 0 {
+		a.event("warn", fmt.Sprintf("Homeward restarted after an interrupted run (%d run(s)). Unfinished files were returned to the queue.", interrupted))
 	}
 	if raw, err := st.GetSetting(context.Background(), settingConcurrency); err == nil && raw != "" {
 		if n, err := strconv.Atoi(raw); err == nil && n >= minConcurrency && n <= maxConcurrency {
@@ -110,6 +115,9 @@ func (a *App) Connect(ctx context.Context, siteKey, rawCookies string) error {
 	if a.job != nil && a.job.Active() {
 		return errConflict("A download is running. Pause and stop it before changing connections.")
 	}
+	if a.verify != nil && a.verify.running() {
+		return errConflict("Archive verification is running. Wait for it to finish before changing connections.")
+	}
 
 	opts := a.amazonOptions()
 	opts.DownloadBase = a.cfg.DownloadBase
@@ -143,6 +151,7 @@ func (a *App) Connect(ctx context.Context, siteKey, rawCookies string) error {
 	a.client = client
 	a.job = nil
 	a.scan = nil
+	a.verify = nil
 	if accountChanged {
 		a.event("info", fmt.Sprintf("Connected to a different Amazon account on %s. The previous catalog was cleared; local files were left untouched.", site.Host()))
 	} else {
@@ -175,6 +184,9 @@ func (a *App) Disconnect(ctx context.Context) error {
 	if a.job != nil && a.job.Active() {
 		return errConflict("A download is running. Stop it before disconnecting.")
 	}
+	if a.verify != nil && a.verify.running() {
+		return errConflict("Archive verification is running. Wait for it to finish before disconnecting.")
+	}
 	host := "Amazon"
 	if a.session != nil {
 		if site, ok := amazon.SiteByKey(a.session.Site); ok {
@@ -188,6 +200,7 @@ func (a *App) Disconnect(ctx context.Context) error {
 	a.client = nil
 	a.job = nil
 	a.scan = nil
+	a.verify = nil
 	a.event("info", fmt.Sprintf("Disconnected from %s. The saved session was removed from this server.", host))
 	return nil
 }
@@ -211,12 +224,16 @@ func (a *App) Close(ctx context.Context) error {
 	a.mu.Lock()
 	scan := a.scan
 	job := a.job
+	verify := a.verify
 	a.mu.Unlock()
 	if scan != nil {
 		scan.Cancel()
 	}
 	if job != nil {
 		_ = job.Stop()
+	}
+	if verify != nil {
+		verify.cancelRun()
 	}
 	done := make(chan struct{})
 	go func() {

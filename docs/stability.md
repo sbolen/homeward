@@ -80,9 +80,10 @@ This snapshot is informational; the checkboxes above are authoritative.
 | Full original video downloaded through the app | Passed | Three QuickTime videos including two resumed partials; [live notes](research/amazon-live.md), issue #2 |
 | Live 401 / reconnect / resume cycle | Passed | Invalid local session copy → real 401 → UI reconnect → partials resumed; [live notes](research/amazon-live.md), issues #2 and #4 |
 | Verification level per file, UI wording, and manifest coverage | Shipped | Issue #5, [`docs/manifest.md`](manifest.md) |
+| Archive verify/repair for missing, wrong-size, and corrupted files | Shipped | Issue #8; real-subprocess and API tests |
+| Abrupt SIGKILL/restart recovery with accurate interrupted run | Shipped | Issue #9; `internal/app/restart_integration_test.go` |
+| Live-account smoke workflow (count-only, opt-in) | Shipped | Issue #10; `.github/workflows/live-smoke.yml`, `CONTRIBUTING.md` |
 | Scale run: 5,000 files and 10 GB, or a full archive | **Open** | Current live archive: 1,106 files / 2.55 GB, stopped before threshold |
-| Abrupt restart recovery proof | **Open** | Issue #9 |
-| Live-account smoke workflow | **Open** | Issue #10 |
 
 ### Architecture decisions recorded by this gate
 

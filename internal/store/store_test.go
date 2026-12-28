@@ -347,8 +347,9 @@ func TestRunLifecycleQueueAndEvents(t *testing.T) {
 	}
 
 	// Simulate a crash mid-download and verify recovery.
-	if err := s.ResetInterrupted(ctx); err != nil {
-		t.Fatal(err)
+	interruptedRuns, err := s.ResetInterrupted(ctx)
+	if err != nil || interruptedRuns != 1 {
+		t.Fatalf("ResetInterrupted: runs=%d err=%v", interruptedRuns, err)
 	}
 	pending, _, _ := s.ListItems(ctx, ItemFilter{Status: "pending"})
 	if len(pending) < 1 {
@@ -357,6 +358,9 @@ func TestRunLifecycleQueueAndEvents(t *testing.T) {
 	runs, _ = s.RecentRuns(ctx, 5)
 	if runs[0].Status != "interrupted" {
 		t.Fatalf("running run was not marked interrupted: %+v", runs[0])
+	}
+	if runs[0].DoneItems != 2 || runs[0].MD5VerifiedItems != 2 || runs[0].Bytes != 300 {
+		t.Fatalf("interrupted run counters are not accurate: %+v", runs[0])
 	}
 
 	if err := s.ClearLibrary(ctx); err != nil {

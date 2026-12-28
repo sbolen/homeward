@@ -48,6 +48,7 @@ type StateResponse struct {
 	Settings   SettingsInfo   `json:"settings"`
 	Catalog    CatalogState   `json:"catalog"`
 	Download   JobSnapshot    `json:"download"`
+	Verify     VerifySnapshot `json:"verify"`
 	Events     []store.Event  `json:"events"`
 	Runs       []store.Run    `json:"runs"`
 	Sites      []SiteOption   `json:"sites"`
@@ -59,6 +60,7 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 	sess := a.session
 	scan := a.scan
 	job := a.job
+	verify := a.verify
 	concurrency := a.concurrency
 	a.mu.RUnlock()
 
@@ -84,6 +86,7 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 			Scan:     scanInfo,
 		},
 		Download: JobSnapshot{Status: JobIdle, Active: []ActiveDownload{}},
+		Verify:   idleVerifySnapshot(),
 	}
 	if free, ferr := freeDiskBytes(a.cfg.PhotosDir); ferr == nil && free >= 0 {
 		out.Catalog.AvailableBytes = &free
@@ -100,6 +103,9 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 	}
 	if job != nil {
 		out.Download = job.snapshot()
+	}
+	if verify != nil {
+		out.Verify = verify.snapshot()
 	}
 
 	events, err := a.store.RecentEvents(ctx, 80)

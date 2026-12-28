@@ -1,0 +1,73 @@
+name: Live Amazon smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-amazon-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-smoke:
+    name: Count-only live smoke
+    if: github.repository == 'sbolen/homeward'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Check for smoke credentials
+        id: gate
+        env:
+          SMOKE_COOKIE: ${{ secrets.AMAZON_SMOKE_COOKIE }}
+        run: |
+          if [ -z "$SMOKE_COOKIE" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Live smoke skipped::AMAZON_SMOKE_COOKIE is not configured for this repository."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Go
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build Homeward and smoke probe
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          go build -o bin/homeward ./cmd/homeward
+          go build -o bin/smoke ./cmd/smoke
+
+      - name: Run count-only live smoke
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          HOMEWARD_SMOKE_COOKIE: ${{ secrets.AMAZON_SMOKE_COOKIE }}
+          HOMEWARD_SMOKE_SITE: ${{ vars.AMAZON_SMOKE_SITE }}
+          HOMEWARD_SMOKE_MIN_ITEMS: ${{ vars.AMAZON_SMOKE_MIN_ITEMS }}
+        run: |
+          set -euo pipefail
+          LOG="$RUNNER_TEMP/homeward-smoke.log"
+          DATA="$RUNNER_TEMP/homeward-smoke-data"
+          PHOTOS="$RUNNER_TEMP/homeward-smoke-photos"
+          ./bin/homeward -addr 127.0.0.1:8787 -data "$DATA" -photos "$PHOTOS" > "$LOG" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          ./bin/smoke -url http://127.0.0.1:8787
+          cat "$LOG"
+
+      - name: Upload redacted server log on failure
+        if: failure() && steps.gate.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-smoke-server-log
+          path: ${{ runner.temp }}/homeward-smoke.log
+          retention-days: 7
+          if-no-files-found: ignore

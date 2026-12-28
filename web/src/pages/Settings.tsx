@@ -15,16 +15,28 @@ import {
   Unplug,
 } from "lucide-react";
 import { api } from "../api";
-import { Pill, Spinner } from "../components/ui";
-import { formatBytes, formatDate } from "../format";
+import { Pill, ProgressBar, Spinner } from "../components/ui";
+import { formatBytes, formatDate, formatNumber, pluralize } from "../format";
 import type { PageProps } from "../props";
 
 export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
-  const { connection, settings, catalog, download } = state;
+  const { connection, settings, catalog, download, verify } = state;
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const jobActive = download.status === "downloading" || download.status === "paused";
   const scanActive = catalog.scanning;
-  const lockedForConnectionChange = jobActive || scanActive;
+  const verifyRunning = verify.status === "running";
+  const lockedForConnectionChange = jobActive || scanActive || verifyRunning;
+  const verifyIssues = verify.missing + verify.wrongSize + verify.checksumMismatch;
+  const verifyProgress = verify.total > 0 ? Math.min(100, (verify.checked / verify.total) * 100) : 100;
+  const verifyBlocked = jobActive || scanActive || verifyRunning || !catalog.scanned || catalog.doneItems === 0;
+
+  const repairArchive = async () => {
+    const count = verifyIssues;
+    const ok = await run("verify-repair", api.repairArchive);
+    if (ok) {
+      notify(`${count} ${count === 1 ? "file" : "files"} requeued. Start a download from Overview to fetch replacements.`, "success");
+    }
+  };
 
   const changeConcurrency = async (next: number) => {
     if (next < 1 || next > 8 || next === settings.concurrency) return;
@@ -88,7 +100,11 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
               {lockedForConnectionChange && (
                 <p className="inline-note">
                   <Info size={14} aria-hidden="true" />
-                  {scanActive ? "A library scan is running. Wait for it to finish before changing the connection." : "A download is running. Stop it before changing the connection."}
+                  {verifyRunning
+                    ? "Archive verification is running. Wait for it to finish before changing the connection."
+                    : scanActive
+                      ? "A library scan is running. Wait for it to finish before changing the connection."
+                      : "A download is running. Stop it before changing the connection."}
                 </p>
               )}
 
@@ -262,6 +278,170 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
               </div>
             </li>
           </ul>
+        </section>
+
+        <section className="card settings-card settings-card--wide integrity-card">
+          <div className="settings-head">
+            <span className="settings-icon settings-icon--sage">
+              <ShieldCheck size={19} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="card-title">Archive integrity</h2>
+              <p className="settings-desc">Walk every saved file on disk and compare its size and MD5 (when Amazon reported one) with the catalog. Nothing is uploaded, deleted, or overwritten.</p>
+            </div>
+          </div>
+
+          {verifyRunning && (
+            <div className="integrity-running">
+              <div className="integrity-running-head">
+                <div>
+                  <strong>Checking saved files…</strong>
+                  <span>
+                    {formatNumber(verify.checked)} of {formatNumber(verify.total)} checked
+                  </span>
+                </div>
+                <button type="button" className="btn btn-quiet btn-small" onClick={() => run("verify-cancel", api.cancelVerify)} disabled={busy !== null}>
+                  {busy === "verify-cancel" ? <Spinner /> : <CircleAlert size={14} aria-hidden="true" />} Cancel verification
+                </button>
+              </div>
+              <ProgressBar value={verifyProgress} tone="forest" />
+              <div className="integrity-live-counts">
+                <span>
+                  <i className="legend-dot legend-dot--healthy" /> {formatNumber(verify.healthy)} healthy
+                </span>
+                <span>
+                  <i className="legend-dot legend-dot--size-only" /> {formatNumber(verify.sizeOnly)} size-only
+                </span>
+                <span className={verifyIssues > 0 ? "is-warn" : ""}>
+                  <i className="legend-dot legend-dot--issue" /> {formatNumber(verifyIssues)} need repair
+                </span>
+              </div>
+            </div>
+          )}
+
+          {(verify.status === "complete" || verify.status === "canceled") && (
+            <>
+              <div className="integrity-stats">
+                <div className="integrity-stat integrity-stat--healthy">
+                  <span>Healthy</span>
+                  <strong>{formatNumber(verify.healthy)}</strong>
+                  <small>size + MD5 matched</small>
+                </div>
+                <div className="integrity-stat integrity-stat--size-only">
+                  <span>Size only</span>
+                  <strong>{formatNumber(verify.sizeOnly)}</strong>
+                  <small>no digest to compare</small>
+                </div>
+                <div className={`integrity-stat ${verify.missing > 0 ? "integrity-stat--issue" : ""}`}>
+                  <span>Missing</span>
+                  <strong>{formatNumber(verify.missing)}</strong>
+                  <small>file not found</small>
+                </div>
+                <div className={`integrity-stat ${verify.wrongSize > 0 ? "integrity-stat--issue" : ""}`}>
+                  <span>Wrong size</span>
+                  <strong>{formatNumber(verify.wrongSize)}</strong>
+                  <small>size differs</small>
+                </div>
+                <div className={`integrity-stat ${verify.checksumMismatch > 0 ? "integrity-stat--issue" : ""}`}>
+                  <span>Checksum</span>
+                  <strong>{formatNumber(verify.checksumMismatch)}</strong>
+                  <small>MD5 mismatch</small>
+                </div>
+              </div>
+
+              {verify.status === "canceled" && (
+                <div className="callout callout--soft">
+                  <Info size={17} aria-hidden="true" />
+                  <p>Verification was canceled after {formatNumber(verify.checked)} of {formatNumber(verify.total)} files. Run it again for a complete result.</p>
+                </div>
+              )}
+
+              {verify.status === "complete" && verifyIssues === 0 && (
+                <div className="callout callout--soft">
+                  <span className="callout-icon">
+                    <Check size={15} aria-hidden="true" />
+                  </span>
+                  <p>
+                    <strong>Every saved file is in place.</strong> {formatNumber(verify.healthy)} matched the catalog by size and MD5
+                    {verify.sizeOnly > 0 ? `, and ${formatNumber(verify.sizeOnly)} matched by size only because Amazon reported no digest` : ""}.
+                  </p>
+                </div>
+              )}
+
+              {verify.status === "complete" && verifyIssues > 0 && (
+                <>
+                  <div className="callout callout--warn">
+                    <CircleAlert size={17} aria-hidden="true" />
+                    <p>
+                      <strong>{formatNumber(verifyIssues)} {verifyIssues === 1 ? "file needs" : "files need"} repair.</strong> Requeue them and start a download; healthy files are never touched.
+                    </p>
+                  </div>
+                  <ul className="integrity-issues">
+                    {verify.issues.slice(0, 6).map((issue) => (
+                      <li key={`${issue.kind}-${issue.id}`}>
+                        <span className={`issue-kind issue-kind--${issue.kind}`}>
+                          {issue.kind === "missing" ? "Missing" : issue.kind === "wrong_size" ? "Wrong size" : "Checksum mismatch"}
+                        </span>
+                        <span className="issue-path" title={issue.localPath}>
+                          {issue.localPath}
+                        </span>
+                      </li>
+                    ))}
+                    {verifyIssues > Math.min(6, verify.issues.length) && (
+                      <li className="integrity-more">…and {formatNumber(verifyIssues - Math.min(6, verify.issues.length))} more affected files</li>
+                    )}
+                  </ul>
+                  <p className="inline-note">
+                    <Info size={14} aria-hidden="true" />
+                    <span>Existing damaged files are kept. Replacements are saved under a numbered name such as <code>IMG (2).JPG</code>, and only the affected items are requeued.</span>
+                  </p>
+                </>
+              )}
+            </>
+          )}
+
+          {verify.status === "error" && (
+            <div className="callout callout--error" role="alert">
+              <CircleAlert size={17} aria-hidden="true" />
+              <p>
+                <strong>Verification stopped.</strong> {verify.error || "The archive could not be checked."}
+              </p>
+            </div>
+          )}
+
+          {verify.status === "idle" && (
+            <p className="integrity-idle-copy">
+              {!catalog.scanned
+                ? "Count the library first, then verify the saved archive at any time."
+                : catalog.doneItems === 0
+                  ? "Verify becomes available once at least one file is saved."
+                  : "Check that files on disk still match the catalog. This reads file sizes and, where Amazon reported an MD5, hashes each file. Large archives are verified in the background."}
+            </p>
+          )}
+
+          <div className="integrity-actions">
+            {verify.status === "complete" && verifyIssues > 0 && (
+              <button type="button" className="btn btn-primary" onClick={repairArchive} disabled={busy !== null}>
+                {busy === "verify-repair" ? <Spinner /> : <RefreshCw size={15} aria-hidden="true" />} Requeue {pluralize(verifyIssues, "file")} for download
+              </button>
+            )}
+            {!verifyRunning && (
+              <button
+                type="button"
+                className={`btn ${verify.status === "complete" && verifyIssues > 0 ? "btn-outline" : "btn-primary"}`}
+                onClick={() => run("verify", api.startVerify)}
+                disabled={busy !== null || verifyBlocked}
+              >
+                {busy === "verify" ? <Spinner /> : <ShieldCheck size={16} aria-hidden="true" />}
+                {verify.status === "complete" || verify.status === "canceled" || verify.status === "error" ? "Verify archive again" : "Verify archive"}
+              </button>
+            )}
+            {verify.status === "idle" && catalog.scanned && catalog.doneItems > 0 && (jobActive || scanActive) && (
+              <span className="archive-hint">
+                {jobActive ? "Pause or stop the download before verifying the archive." : "Wait for the library scan to finish before verifying."}
+              </span>
+            )}
+          </div>
         </section>
 
         <section className="card settings-card settings-card--wide about-card">

@@ -539,6 +539,65 @@ func (s *Store) AllCatalogItems(ctx context.Context) ([]Item, error) {
 	return items, rows.Err()
 }
 
+// DoneItems returns every saved item in the active catalog, ordered by its
+// archive path. Archive verification walks this list.
+func (s *Store) DoneItems(ctx context.Context) ([]Item, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, name, content_type, media_kind, size, md5, content_date, created_date, local_path, status, downloaded_size, error, attempts, in_catalog, completed_at, verification_level
+		FROM items
+		WHERE in_catalog = 1 AND status = 'done'
+		ORDER BY local_path ASC, id ASC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Item{}
+	for rows.Next() {
+		it, err := scanItem(rows)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, it)
+	}
+	return items, rows.Err()
+}
+
+// RequeueItems returns saved items to the download queue so a later run can
+// fetch verified replacements. Healthy items are never part of the request.
+// Existing files are left in place; the downloader files replacements under
+// numbered sibling names when a damaged file already occupies the path.
+func (s *Store) RequeueItems(ctx context.Context, ids []string) (int, error) {
+	if len(ids) == 0 {
+		return 0, nil
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	stmt, err := tx.PrepareContext(ctx, `
+		UPDATE items
+		SET status = 'pending', verification_level = '', error = '', downloaded_size = 0, completed_at = ''
+		WHERE id = ? AND in_catalog = 1 AND status = 'done'`)
+	if err != nil {
+		return 0, err
+	}
+	defer stmt.Close()
+	total := 0
+	for _, id := range ids {
+		res, err := stmt.ExecContext(ctx, id)
+		if err != nil {
+			return 0, err
+		}
+		n, _ := res.RowsAffected()
+		total += int(n)
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return total, nil
+}
+
 // ClearLibrary removes the catalog and history, keeping settings. Used when a
 // different Amazon account is connected.
 func (s *Store) ClearLibrary(ctx context.Context) error {
@@ -560,14 +619,28 @@ func (s *Store) ClearLibrary(ctx context.Context) error {
 	return tx.Commit()
 }
 
-// ResetInterrupted recovers state left behind by a crash or shutdown.
-func (s *Store) ResetInterrupted(ctx context.Context) error {
+// ResetInterrupted recovers state left behind by a crash or shutdown. It
+// returns the number of running runs that were marked interrupted.
+func (s *Store) ResetInterrupted(ctx context.Context) (int64, error) {
 	now := ts(time.Now())
 	if _, err := s.db.ExecContext(ctx, `UPDATE items SET status = 'pending', verification_level = '' WHERE status = 'downloading'`); err != nil {
-		return err
+		return 0, err
 	}
-	_, err := s.db.ExecContext(ctx, `UPDATE runs SET status = 'interrupted', finished_at = ?, error = 'The server stopped before this run finished.' WHERE status = 'running'`, now)
-	return err
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE runs
+		SET status = 'interrupted',
+			finished_at = ?,
+			error = 'The server stopped before this run finished.',
+			done_items = (SELECT COUNT(*) FROM items WHERE in_catalog = 1 AND status = 'done'),
+			md5_verified_items = (SELECT COUNT(*) FROM items WHERE in_catalog = 1 AND status = 'done' AND verification_level = 'size+md5'),
+			size_only_items = (SELECT COUNT(*) FROM items WHERE in_catalog = 1 AND status = 'done' AND verification_level = 'size-only'),
+			bytes = (SELECT COALESCE(SUM(size), 0) FROM items WHERE in_catalog = 1 AND status = 'done')
+		WHERE status = 'running'`, now)
+	if err != nil {
+		return 0, err
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
 }
 
 // StartRun prepares a download session and records it in run history.

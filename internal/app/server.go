@@ -36,6 +36,9 @@ func (a *App) Handler(assets fs.FS) http.Handler {
 	mux.HandleFunc("POST /api/settings", a.handleSettings)
 	mux.HandleFunc("GET /api/items", a.handleItems)
 	mux.HandleFunc("GET /api/manifest", a.handleManifest)
+	mux.HandleFunc("POST /api/verify", a.handleVerifyStart)
+	mux.HandleFunc("POST /api/verify/cancel", a.handleVerifyCancel)
+	mux.HandleFunc("POST /api/verify/repair", a.handleVerifyRepair)
 
 	if assets != nil {
 		mux.Handle("/", spaHandler(assets))
@@ -230,6 +233,34 @@ func (a *App) handleItems(w http.ResponseWriter, r *http.Request) {
 		f.Limit = 200
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "limit": f.Limit, "offset": f.Offset})
+}
+
+func (a *App) handleVerifyStart(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+	if err := a.StartVerify(ctx); err != nil {
+		a.writeAppError(w, err)
+		return
+	}
+	a.respondState(w, r)
+}
+
+func (a *App) handleVerifyCancel(w http.ResponseWriter, r *http.Request) {
+	if err := a.CancelVerify(); err != nil {
+		a.writeAppError(w, err)
+		return
+	}
+	a.respondState(w, r)
+}
+
+func (a *App) handleVerifyRepair(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	if _, err := a.RepairArchive(ctx); err != nil {
+		a.writeAppError(w, err)
+		return
+	}
+	a.respondState(w, r)
 }
 
 func (a *App) handleManifest(w http.ResponseWriter, r *http.Request) {

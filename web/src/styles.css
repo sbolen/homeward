@@ -3263,6 +3263,222 @@ code {
   color: var(--ink-soft);
 }
 
+.integrity-running {
+  padding: 16px 17px;
+  border-radius: 18px;
+  background: rgba(28, 42, 35, 0.032);
+  border: 1px solid rgba(28, 42, 35, 0.05);
+}
+
+.integrity-running-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.integrity-running-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.integrity-running-head strong {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.integrity-running-head span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.integrity-live-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.integrity-live-counts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.integrity-live-counts .is-warn {
+  color: var(--red);
+}
+
+.legend-dot--healthy {
+  background: var(--green);
+}
+
+.legend-dot--size-only {
+  background: var(--gold);
+}
+
+.legend-dot--issue {
+  background: var(--red);
+}
+
+.integrity-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.integrity-stat {
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: rgba(28, 42, 35, 0.032);
+  border: 1px solid rgba(28, 42, 35, 0.05);
+}
+
+.integrity-stat span {
+  display: block;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.integrity-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.integrity-stat small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.integrity-stat--healthy {
+  background: rgba(47, 122, 88, 0.08);
+  border-color: rgba(47, 122, 88, 0.16);
+}
+
+.integrity-stat--healthy strong {
+  color: var(--green);
+}
+
+.integrity-stat--size-only {
+  background: var(--gold-soft);
+  border-color: rgba(145, 96, 26, 0.14);
+}
+
+.integrity-stat--size-only strong {
+  color: var(--gold-ink);
+}
+
+.integrity-stat--issue {
+  background: var(--red-soft);
+  border-color: rgba(180, 58, 42, 0.16);
+}
+
+.integrity-stat--issue span,
+.integrity-stat--issue strong {
+  color: var(--red);
+}
+
+.integrity-idle-copy {
+  margin-bottom: 16px;
+  max-width: 840px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.integrity-issues {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(252, 250, 245, 0.7);
+}
+
+.integrity-issues li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 13px;
+  border-top: 1px solid rgba(227, 219, 204, 0.7);
+  font-size: 12px;
+}
+
+.integrity-issues li:first-child {
+  border-top: 0;
+}
+
+.issue-kind {
+  flex: none;
+  min-width: 118px;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.issue-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.integrity-more {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.integrity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.integrity-card .callout {
+  margin-top: 12px;
+}
+
+.integrity-card .inline-note {
+  margin-top: 10px;
+}
+
 .about-card {
   display: flex;
   flex-wrap: wrap;
@@ -4040,6 +4256,10 @@ code {
   .settings-card--wide {
     grid-column: auto;
   }
+
+  .integrity-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
@@ -4307,6 +4527,29 @@ code {
 
   .stepper-row .settings-desc {
     max-width: none;
+  }
+
+  .integrity-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .integrity-issues li {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .issue-kind {
+    min-width: 0;
+  }
+
+  .issue-path {
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .integrity-actions .btn {
+    flex: 1 1 auto;
   }
 
   .fact-list > div {

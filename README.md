@@ -19,6 +19,8 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 - **Never destructive.** Homeward only lists and downloads. It has no upload, delete, move, or rename calls. Existing local files are never overwritten; a numbered sibling is used instead.
 - **Precise verification records.** Every saved item records whether it was verified by `size+md5` or `size-only`. The overview, library table, run history, and manifest show checksum coverage instead of assuming every file had a digest.
 - **Portable manifest export.** Download a versioned JSON or CSV manifest of every active catalog item with archive path, size, source checksum, verification level, dates, and status. See [`docs/manifest.md`](docs/manifest.md).
+- **Archive integrity check and repair.** Recheck every saved file against the catalog (size always, MD5 where recorded), see healthy, size-only, missing, wrong-size, and checksum-mismatch counts, and requeue only the damaged items. Healthy files are never touched; damaged files remain on disk and replacements use numbered sibling names.
+- **Crash-safe recovery.** Killing the server mid-transfer and restarting preserves partial files, marks the interrupted run with accurate counts, returns unfinished items to the queue, and resumes without corrupt or duplicate final files. This path is covered by a real subprocess SIGKILL integration test.
 - **Looks after itself.** SQLite tracks the catalog, per-file state, run history, and a live activity feed. The overview shows free space, library shape by year, and anything needing attention before you start.
 - **One portable binary.** The React interface is embedded with `go:embed`, so production needs no Node.js or database server. That keeps the eventual Docker/Unraid image a single small container.
 
@@ -178,7 +180,9 @@ make clean        # remove build output and demo state
 
 For hot-reloading UI work, run `make demo` in one terminal (or `go run ./cmd/fakeamazon` plus the server with the two base-URL overrides) and `make dev-ui` in another. Vite proxies `/api` to `127.0.0.1:8787`.
 
-The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, pause/resume, stop/restart, checksum verification with and without remote MD5, manifest JSON/CSV export, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the PR checklist, security expectations, and the opt-in live-account smoke workflow (secret setup, rotation, and failure handling).
+
+The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, pause/resume, stop/restart, checksum verification with and without remote MD5, manifest JSON/CSV export, archive verify/repair for missing/wrong-size/corrupted files, an abrupt SIGKILL/restart recovery test against the real server binary, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
 
 ## Later phases
 

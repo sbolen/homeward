@@ -710,3 +710,154 @@ func TestFileCollisionIsNonDestructive(t *testing.T) {
 		t.Fatalf("colliding item did not receive a numbered sibling path: %+v", env.allItems())
 	}
 }
+
+func TestVerifyAndRepairArchive(t *testing.T) {
+	// 8 items, every fourth without MD5: 6 hash-verifiable, 2 size-only.
+	env := newTestEnv(t, fakeamazon.Options{Count: 8, Seed: 77, NoMD5Every: 4})
+	env.connect()
+	env.scanAndWait()
+
+	if status, raw := env.do(http.MethodPost, "/api/download/start", map[string]any{}); status != http.StatusOK {
+		t.Fatalf("download start: %d %s", status, raw)
+	}
+	env.waitFor("initial download", 20*time.Second, func(s app.StateResponse) bool {
+		return s.Download.Status == "complete" && s.Download.DoneItems == 8
+	})
+
+	runVerify := func() app.StateResponse {
+		t.Helper()
+		if status, raw := env.do(http.MethodPost, "/api/verify", map[string]any{}); status != http.StatusOK {
+			t.Fatalf("verify start: %d %s", status, raw)
+		}
+		return env.waitFor("verification complete", 15*time.Second, func(s app.StateResponse) bool {
+			return s.Verify.Status == app.VerifyComplete && s.Verify.Checked == 8
+		})
+	}
+
+	// A clean archive verifies with size-only items counted separately.
+	clean := runVerify()
+	if clean.Verify.Healthy != 6 || clean.Verify.SizeOnly != 2 || clean.Verify.Missing != 0 || clean.Verify.WrongSize != 0 || clean.Verify.ChecksumMismatch != 0 {
+		t.Fatalf("clean verify counts: %+v", clean.Verify)
+	}
+	if len(clean.Verify.Issues) != 0 || clean.Verify.IssuesTruncated {
+		t.Fatalf("clean verify issues: %+v", clean.Verify)
+	}
+
+	// Damage three hash-verifiable files in distinct ways.
+	items := env.allItems()
+	var md5Items []store.Item
+	for _, it := range items {
+		if it.MD5 != "" {
+			md5Items = append(md5Items, it)
+		}
+	}
+	if len(md5Items) != 6 {
+		t.Fatalf("expected 6 items with MD5, got %d", len(md5Items))
+	}
+	missingItem, truncatedItem, corruptItem := md5Items[0], md5Items[1], md5Items[2]
+	resolve := func(it store.Item) string {
+		t.Helper()
+		full, err := archive.Resolve(env.photosDir, it.LocalPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return full
+	}
+	truncatedPath := resolve(truncatedItem)
+	corruptPath := resolve(corruptItem)
+	missingPath := resolve(missingItem)
+	if err := os.Remove(missingPath); err != nil {
+		t.Fatalf("delete for missing case: %v", err)
+	}
+	if err := os.Truncate(truncatedPath, truncatedItem.Size-1); err != nil {
+		t.Fatalf("truncate for wrong-size case: %v", err)
+	}
+	f, err := os.OpenFile(corruptPath, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatalf("open for corruption case: %v", err)
+	}
+	var first [1]byte
+	if _, err := f.ReadAt(first[:], 0); err != nil {
+		f.Close()
+		t.Fatalf("read for corruption case: %v", err)
+	}
+	first[0] ^= 0xff
+	if _, err := f.WriteAt(first[:], 0); err != nil {
+		f.Close()
+		t.Fatalf("write for corruption case: %v", err)
+	}
+	f.Close()
+
+	damaged := runVerify()
+	if damaged.Verify.Healthy != 3 || damaged.Verify.SizeOnly != 2 {
+		t.Fatalf("damaged verify healthy/size-only counts: %+v", damaged.Verify)
+	}
+	if damaged.Verify.Missing != 1 || damaged.Verify.WrongSize != 1 || damaged.Verify.ChecksumMismatch != 1 {
+		t.Fatalf("damaged verify issue counts: %+v", damaged.Verify)
+	}
+	if len(damaged.Verify.Issues) != 3 {
+		t.Fatalf("damaged verify issues = %+v", damaged.Verify.Issues)
+	}
+	kinds := map[string]string{}
+	for _, issue := range damaged.Verify.Issues {
+		kinds[issue.ID] = issue.Kind
+	}
+	if kinds[missingItem.ID] != "missing" || kinds[truncatedItem.ID] != "wrong_size" || kinds[corruptItem.ID] != "checksum_mismatch" {
+		t.Fatalf("issue classification: %+v", kinds)
+	}
+
+	// Requeue only the three damaged items. Healthy and size-only files stay saved.
+	status, raw := env.do(http.MethodPost, "/api/verify/repair", map[string]any{})
+	if status != http.StatusOK {
+		t.Fatalf("repair: %d %s", status, raw)
+	}
+	var afterRepair app.StateResponse
+	if err := json.Unmarshal(raw, &afterRepair); err != nil {
+		t.Fatal(err)
+	}
+	if afterRepair.Verify.Status != app.VerifyIdle {
+		t.Fatalf("verify state after repair = %s, want idle", afterRepair.Verify.Status)
+	}
+	if afterRepair.Catalog.DoneItems != 5 || afterRepair.Catalog.PendingItems != 3 || afterRepair.Catalog.FailedItems != 0 {
+		t.Fatalf("catalog after requeue: %+v", afterRepair.Catalog)
+	}
+
+	// Downloading again repairs the three files without touching the others.
+	if status, raw := env.do(http.MethodPost, "/api/download/start", map[string]any{}); status != http.StatusOK {
+		t.Fatalf("repair download start: %d %s", status, raw)
+	}
+	env.waitFor("repair download", 20*time.Second, func(s app.StateResponse) bool {
+		return s.Download.Status == "complete" && s.Download.DoneItems == 8 && s.Download.FailedItems == 0
+	})
+	env.verifyArchive(env.state())
+
+	finalItems := map[string]store.Item{}
+	for _, it := range env.allItems() {
+		finalItems[it.ID] = it
+	}
+	// The missing file is restored in place under its original path.
+	if got := finalItems[missingItem.ID]; got.LocalPath != missingItem.LocalPath || got.Status != store.StatusDone {
+		t.Fatalf("missing item was not restored in place: %+v", got)
+	}
+	// Existing damaged files are never overwritten; repairs use numbered siblings.
+	for _, original := range []store.Item{truncatedItem, corruptItem} {
+		got := finalItems[original.ID]
+		if got.Status != store.StatusDone || got.LocalPath == original.LocalPath || !strings.Contains(got.LocalPath, " (2)") {
+			t.Fatalf("damaged item was not repaired via a numbered sibling: original=%+v final=%+v", original, got)
+		}
+		if _, err := os.Stat(resolve(original)); err != nil {
+			t.Fatalf("original damaged file should remain in place for %s: %v", original.LocalPath, err)
+		}
+	}
+
+	// A second verify run now reports a clean archive again.
+	final := runVerify()
+	if final.Verify.Healthy != 6 || final.Verify.SizeOnly != 2 || final.Verify.Missing != 0 || final.Verify.WrongSize != 0 || final.Verify.ChecksumMismatch != 0 {
+		t.Fatalf("final verify counts: %+v", final.Verify)
+	}
+
+	// With no current verify report, repair is refused cleanly.
+	if status, _ := env.do(http.MethodPost, "/api/verify/repair", map[string]any{}); status != http.StatusConflict {
+		t.Fatalf("repair with no verify report status = %d, want 409", status)
+	}
+}
