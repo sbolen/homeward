@@ -10,6 +10,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -33,6 +34,7 @@ func main() {
 	apiBase := flag.String("amazon-api-base", envOr("HOMEWARD_AMAZON_API_BASE", ""), "development override for Amazon's API base URL")
 	downloadBase := flag.String("download-base", envOr("HOMEWARD_DOWNLOAD_BASE", ""), "development override for Amazon's download base URL")
 	delay := flag.Duration("request-delay", envDurationOr("HOMEWARD_REQUEST_DELAY", 120*time.Millisecond), "pause between Amazon API requests")
+	publicURL := flag.String("public-url", envOr("HOMEWARD_PUBLIC_URL", ""), "external base URL used for future OAuth callbacks (for example https://homeward.example.com)")
 	authMode := flag.String("auth-mode", envOr("HOMEWARD_AUTH_MODE", app.AuthModeNone), "web authentication mode: none, password, or proxy")
 	trustedProxies := flag.String("trusted-proxies", envOr("HOMEWARD_TRUSTED_PROXIES", ""), "comma-separated IPs or CIDRs allowed to supply proxy auth and forwarded headers")
 	proxyUserHeader := flag.String("proxy-user-header", envOr("HOMEWARD_PROXY_USER_HEADER", "X-Forwarded-User"), "header carrying the signed-in user in proxy auth mode")
@@ -46,12 +48,12 @@ func main() {
 		TrustedProxies:  *trustedProxies,
 		ProxyUserHeader: *proxyUserHeader,
 	}
-	if err := run(*addr, *dataDir, *photosDir, *apiBase, *downloadBase, *delay, authCfg); err != nil {
+	if err := run(*addr, *dataDir, *photosDir, *apiBase, *downloadBase, *delay, *publicURL, authCfg); err != nil {
 		log.Fatalf("homeward: %v", err)
 	}
 }
 
-func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Duration, authCfg app.AuthConfig) error {
+func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Duration, publicURL string, authCfg app.AuthConfig) error {
 	mode := strings.ToLower(strings.TrimSpace(authCfg.Mode))
 	if mode == "" {
 		mode = app.AuthModeNone
@@ -65,6 +67,10 @@ func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Dura
 		return errors.New("authentication is required when listening beyond loopback; set HOMEWARD_AUTH_MODE=password or HOMEWARD_AUTH_MODE=proxy")
 	}
 	authCfg.Mode = mode
+	publicURL, err := normalizePublicURL(publicURL)
+	if err != nil {
+		return err
+	}
 
 	absData, err := filepath.Abs(dataDir)
 	if err != nil {
@@ -86,6 +92,7 @@ func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Dura
 		AmazonAPIBase: apiBase,
 		DownloadBase:  downloadBase,
 		RequestDelay:  delay,
+		PublicURL:     publicURL,
 		Auth:          authCfg,
 	}, st)
 	if err != nil {
@@ -142,6 +149,22 @@ func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Dura
 	_ = srv.Shutdown(shutdownCtx)
 	_ = application.Close(shutdownCtx)
 	return nil
+}
+
+func normalizePublicURL(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", fmt.Errorf("HOMEWARD_PUBLIC_URL must be an http or https URL with a host, got %q", raw)
+	}
+	if u.RawQuery != "" || u.Fragment != "" {
+		return "", errors.New("HOMEWARD_PUBLIC_URL must not include a query string or fragment")
+	}
+	u.Path = strings.TrimRight(u.Path, "/")
+	return u.String(), nil
 }
 
 func isLoopbackAddr(addr string) bool {

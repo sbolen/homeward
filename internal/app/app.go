@@ -25,6 +25,7 @@ type Config struct {
 	AmazonAPIBase string
 	DownloadBase  string
 	RequestDelay  time.Duration
+	PublicURL     string
 	Auth          AuthConfig
 }
 

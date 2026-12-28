@@ -97,3 +97,4 @@ Proxy mode is disabled unless `HOMEWARD_AUTH_MODE=proxy` and at least one truste
 - There is one password and one archive per server. There is no per-user role separation or audit log.
 - `/config/session.json` contains the Amazon session cookies and is a bearer credential; protect `/config` backups.
 - Authentication protects the Homeward web interface. It does not change Homeward's read-only behavior toward Amazon.
+- For TLS termination and proxy configuration examples, see [`reverse-proxy.md`](reverse-proxy.md). Set `HOMEWARD_PUBLIC_URL` to your external HTTPS URL there so future OAuth callbacks use the right hostname.

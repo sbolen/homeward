@@ -87,6 +87,7 @@ Demo state lands in `.demo/` and is gitignored.
 | `--trusted-proxies` | `HOMEWARD_TRUSTED_PROXIES` | *(empty)* | Comma-separated IPs/CIDRs allowed to supply proxy auth and forwarded headers |
 | `--proxy-user-header` | `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Header carrying the signed-in user in proxy mode |
 | `--session-ttl` | `HOMEWARD_SESSION_TTL` | `168h` | Browser session lifetime in password mode |
+| `--public-url` | `HOMEWARD_PUBLIC_URL` | *(empty)* | External HTTPS base URL for future OAuth callbacks (for example `https://homeward.example.com`) |
 | `--amazon-api-base` | `HOMEWARD_AMAZON_API_BASE` | *(production hosts)* | Development override for the Amazon API base |
 | `--download-base` | `HOMEWARD_DOWNLOAD_BASE` | *(production hosts)* | Development override for the download host |
 
@@ -132,6 +133,7 @@ The container runs as **UID/GID `1000:1000`**, listens on `0.0.0.0:8787`, includ
 | `HOMEWARD_SESSION_TTL` | `168h` | Browser session lifetime in password mode |
 | `HOMEWARD_TRUSTED_PROXIES` | *(unset)* | Required for `proxy` mode; comma-separated proxy IPs/CIDRs |
 | `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Identity header trusted from configured proxies |
+| `HOMEWARD_PUBLIC_URL` | *(unset)* | External HTTPS base URL for future OAuth callbacks |
 | `HOMEWARD_REQUEST_DELAY` | `120ms` | Delay between Amazon catalog requests |
 | `TZ` | `UTC` | Timezone for logs and timestamps |
 
@@ -139,7 +141,7 @@ To upgrade, back up `/config/homeward.db`, set the desired version tag, then run
 
 **Exposing beyond loopback:** the container enables password authentication by default and asks you to create a password on first visit. Use HTTPS and keep the host port bound to `127.0.0.1` until authentication and TLS are configured; never publish port `8787` directly to the internet without them. For SSO or an existing auth gateway, use `HOMEWARD_AUTH_MODE=proxy` with explicit `HOMEWARD_TRUSTED_PROXIES` and see [`docs/deploy/authentication.md`](docs/deploy/authentication.md).
 
-See [`docs/deploy/docker.md`](docs/deploy/docker.md) for bind-mount permissions, backups, local builds, multi-architecture builds, and troubleshooting.
+See [`docs/deploy/docker.md`](docs/deploy/docker.md) for bind-mount permissions, backups, local builds, multi-architecture builds, and troubleshooting. For putting Homeward behind HTTPS, see the tested [Caddy, Nginx Proxy Manager, and Traefik examples](docs/deploy/reverse-proxy.md).
 
 ## How it works
 
@@ -189,7 +191,7 @@ data/
 
 ## Security and privacy
 
-Homeward is designed for a **single user on a private machine**. Password or trusted-proxy authentication can protect it on a LAN or behind a reverse proxy, but keep it on loopback until you configure authentication and TLS. See [`docs/deploy/authentication.md`](docs/deploy/authentication.md).
+Homeward is designed for a **single user on a private machine**. Password or trusted-proxy authentication can protect it on a LAN or behind a reverse proxy, but keep it on loopback until you configure authentication and TLS. See [`docs/deploy/authentication.md`](docs/deploy/authentication.md) and the [reverse proxy and TLS guide](docs/deploy/reverse-proxy.md).
 
 - The server binds `127.0.0.1:8787` by default and runs without browser authentication only on loopback. Binding to any other address requires `HOMEWARD_AUTH_MODE=password` or `HOMEWARD_AUTH_MODE=proxy`; startup fails otherwise.
 - Password mode hashes the password with PBKDF2-HMAC-SHA256 and a random salt before saving it in SQLite. Browser cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS. Failed logins are throttled.

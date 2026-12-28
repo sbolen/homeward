@@ -90,6 +90,7 @@ Do not run the archive as root just to avoid permissions; fix the ownership of t
 | `HOMEWARD_SESSION_TTL` | `168h` | Browser session lifetime in password mode |
 | `HOMEWARD_TRUSTED_PROXIES` | *(unset)* | Required for `proxy` mode; comma-separated proxy IPs/CIDRs |
 | `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Identity header trusted only from configured proxies |
+| `HOMEWARD_PUBLIC_URL` | *(unset)* | External HTTPS base URL used for future OAuth callbacks |
 | `HOMEWARD_REQUEST_DELAY` | `120ms` | Pause between Amazon catalog requests; accepts a duration (`250ms`, `1s`) or milliseconds |
 | `TZ` | `UTC` | Timezone for container logs and timestamps |
 
@@ -156,6 +157,8 @@ The workflow builds `linux/amd64` and `linux/arm64`, injects the version without
 ## Troubleshooting
 
 - **`unhealthy` status:** run `docker compose logs homeward` and check `/api/health` from inside the container with `docker exec homeward wget -qO- http://127.0.0.1:8787/api/health`.
+- **Sign-in or forgotten password:** see [`authentication.md`](authentication.md) for password reset/recovery and trusted-proxy mode.
+- **Reverse proxy or HTTPS:** see [`reverse-proxy.md`](reverse-proxy.md) for tested Caddy, Nginx Proxy Manager, and Traefik examples.
 - **Permission denied on bind mounts:** confirm the host directories are owned by `1000:1000`, or switch to named volumes.
 - **Port already in use:** change the host side of the port mapping (for example `127.0.0.1:8788:8787`) and open the new URL.
 - **Wrong architecture:** use an official multi-architecture tag; the published image supports `linux/amd64` and `linux/arm64`.
