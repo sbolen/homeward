@@ -37,6 +37,16 @@ export interface YearSummary {
   done: number;
 }
 
+export interface AlbumSummary {
+  id: string;
+  name: string;
+  description?: string;
+  createdDate?: string;
+  modifiedDate?: string;
+  knownItems: number;
+  totalItems: number;
+}
+
 export interface CatalogState {
   scanned: boolean;
   scannedAt?: string;
@@ -51,7 +61,9 @@ export interface CatalogState {
   sizeOnlyItems: number;
   pendingItems: number;
   failedItems: number;
+  folders: number;
   byYear: YearSummary[];
+  albums: AlbumSummary[];
   amazonTotal: number;
   warnings?: string[];
   complete: boolean;
@@ -158,6 +170,8 @@ export interface Item {
   status: "pending" | "downloading" | "done" | "failed" | string;
   downloadedSize: number;
   verificationLevel?: "size+md5" | "size-only" | "";
+  description?: string;
+  favorite?: boolean;
   error?: string;
   attempts: number;
   inCatalog: boolean;

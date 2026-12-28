@@ -173,29 +173,52 @@ func (a *App) runScan(ctx context.Context, st *ScanState, client *amazon.Client)
 		return
 	}
 
+	st.progress(len(nodes), "Reading folders and albums")
+	libraryMetadata, metadataWarnings, err := client.LoadLibraryMetadata(ctx)
+	if err != nil {
+		if errors.Is(err, context.Canceled) && ctx.Err() != nil {
+			st.fail(err, true)
+			a.event("info", "Library scan canceled. Nothing was changed.")
+			return
+		}
+		st.fail(err, false)
+		if amazon.IsAuthError(err) {
+			a.event("error", "The Amazon session expired while scanning. Reconnect to continue.")
+		} else {
+			a.event("error", "Library scan failed while reading folders and albums: "+shortError(err, 240))
+		}
+		return
+	}
+	if err := ctx.Err(); err != nil {
+		st.fail(err, true)
+		a.event("info", "Library scan canceled. Nothing was changed.")
+		return
+	}
+
 	items := buildCatalogItems(nodes)
 	var totalBytes int64
 	for _, it := range items {
 		totalBytes += it.Size
 	}
+	warnings := append(append([]string(nil), stats.Warnings...), metadataWarnings...)
 	meta := store.CatalogMeta{
 		ScannedAt:   time.Now(),
 		AmazonTotal: stats.TotalReported,
 		Found:       len(items),
-		Warnings:    stats.Warnings,
-		Complete:    len(items) >= stats.TotalReported && len(stats.Warnings) == 0,
+		Warnings:    warnings,
+		Complete:    len(items) >= stats.TotalReported && len(warnings) == 0,
 	}
-	if err := a.store.ReplaceCatalog(context.Background(), items, meta); err != nil {
+	if err := a.store.ReplaceCatalogWithMetadata(context.Background(), items, buildCatalogMetadata(libraryMetadata), meta); err != nil {
 		st.fail(err, false)
 		a.event("error", "Could not save the library catalog: "+shortError(err, 200))
 		return
 	}
 
 	st.finish(len(items), "Library counted")
-	if len(stats.Warnings) > 0 {
-		a.event("warn", fmt.Sprintf("Library counted: %d items (%s), with %d warning(s). Review them before archiving.", len(items), humanBytes(totalBytes), len(stats.Warnings)))
+	if len(warnings) > 0 {
+		a.event("warn", fmt.Sprintf("Library counted: %d items (%s), with %d warning(s). Metadata: %d albums, %d folders.", len(items), humanBytes(totalBytes), len(warnings), len(libraryMetadata.Albums), len(libraryMetadata.Folders)))
 	} else {
-		a.event("success", fmt.Sprintf("Library counted: %d items (%s), matching Amazon's total.", len(items), humanBytes(totalBytes)))
+		a.event("success", fmt.Sprintf("Library counted: %d items (%s), matching Amazon's total. Metadata: %d albums, %d folders.", len(items), humanBytes(totalBytes), len(libraryMetadata.Albums), len(libraryMetadata.Folders)))
 	}
 }
 

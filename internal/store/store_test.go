@@ -371,3 +371,143 @@ func TestRunLifecycleQueueAndEvents(t *testing.T) {
 		t.Fatalf("library was not cleared: %+v", sum)
 	}
 }
+
+func TestReplaceCatalogWithMetadataAndAlbumUpdates(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t)
+
+	items := []CatalogItem{
+		{ID: "a", Name: "a.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 100, MD5: "aaa", ContentDate: "2024-01-01T00:00:00.000Z", CreatedDate: "2024-01-01T00:00:00.000Z", LocalPath: "2024/01/a.jpg", Description: "Sunset over the lake", Favorite: true, ParentIDs: []string{"f-italy", "f-trips"}},
+		{ID: "b", Name: "b.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 200, MD5: "bbb", ContentDate: "2024-01-02T00:00:00.000Z", CreatedDate: "2024-01-02T00:00:00.000Z", LocalPath: "2024/01/b.jpg", Description: "At home", ParentIDs: []string{"f-family"}},
+		{ID: "c", Name: "c.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 300, MD5: "ccc", ContentDate: "2024-01-03T00:00:00.000Z", CreatedDate: "2024-01-03T00:00:00.000Z", LocalPath: "2024/01/c.jpg", ParentIDs: []string{"f-family", "f-unknown"}},
+	}
+	folders := []FolderRecord{
+		{ID: "f-trips", Name: "Trips", Path: "Trips"},
+		{ID: "f-italy", ParentID: "f-trips", Name: "Italy 2024", Path: "Trips / Italy 2024"},
+		{ID: "f-family", Name: "Family", Path: "Family"},
+		{ID: "f-orphan", Name: "Orphan", Path: "Orphan"},
+	}
+	albums := []AlbumRecord{
+		{ID: "al-best", Name: "Best", Description: "Great shots"},
+		{ID: "al-italy", Name: "Italy"},
+		{ID: "al-family", Name: "Family"},
+	}
+	members := []AlbumMember{
+		{AlbumID: "al-best", ItemID: "a", Position: 0},
+		{AlbumID: "al-best", ItemID: "b", Position: 1},
+		{AlbumID: "al-italy", ItemID: "a", Position: 0},
+		{AlbumID: "al-italy", ItemID: "c", Position: 1},
+		{AlbumID: "al-family", ItemID: "b", Position: 0},
+		{AlbumID: "al-family", ItemID: "external-node", Position: 1},
+	}
+	meta := CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}
+	if err := s.ReplaceCatalogWithMetadata(ctx, items, CatalogMetadata{Folders: folders, Albums: albums, AlbumMembers: members}, meta); err != nil {
+		t.Fatalf("ReplaceCatalogWithMetadata: %v", err)
+	}
+
+	sum, err := s.Summary(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.Folders != 4 || sum.Total != 3 {
+		t.Fatalf("summary after metadata scan: %+v", sum)
+	}
+	albumList, err := s.Albums(ctx)
+	if err != nil || len(albumList) != 3 {
+		t.Fatalf("Albums: %+v err=%v", albumList, err)
+	}
+	byName := map[string]AlbumSummary{}
+	for _, a := range albumList {
+		byName[a.Name] = a
+	}
+	if byName["Best"].KnownItems != 2 || byName["Best"].TotalItems != 2 || byName["Best"].Description != "Great shots" {
+		t.Fatalf("Best album: %+v", byName["Best"])
+	}
+	if byName["Family"].KnownItems != 1 || byName["Family"].TotalItems != 2 {
+		t.Fatalf("Family album with external member: %+v", byName["Family"])
+	}
+
+	itemMeta, err := s.ItemMetadata(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := itemMeta["a"]; len(got.Folders) != 2 || got.Folders[0] != "Trips" || got.Folders[1] != "Trips / Italy 2024" || len(got.Albums) != 2 || got.Albums[0].Name != "Best" || got.Albums[1].Name != "Italy" {
+		t.Fatalf("a metadata: %+v", got)
+	}
+	if got := itemMeta["c"]; len(got.Folders) != 1 || got.Folders[0] != "Family" {
+		t.Fatalf("c metadata should ignore unknown folder and keep Family: %+v", got)
+	}
+
+	// Album filtering returns known catalog members only.
+	filtered, total, err := s.ListItems(ctx, ItemFilter{AlbumID: "al-italy"})
+	if err != nil || total != 2 || len(filtered) != 2 {
+		t.Fatalf("album filter: total=%d items=%d err=%v", total, len(filtered), err)
+	}
+	filtered, total, _ = s.ListItems(ctx, ItemFilter{AlbumID: "al-family"})
+	if total != 1 || len(filtered) != 1 || filtered[0].ID != "b" {
+		t.Fatalf("family album filter should only include catalog item b: total=%d items=%+v", total, filtered)
+	}
+	all, _, _ := s.ListItems(ctx, ItemFilter{})
+	for _, it := range all {
+		if it.ID == "a" && (it.Description != "Sunset over the lake" || !it.Favorite) {
+			t.Fatalf("item description/favorite not stored: %+v", it)
+		}
+	}
+
+	// Save two items; a rescan with changed metadata updates memberships,
+	// removes disappeared albums, and keeps saved item state.
+	_ = s.MarkDone(ctx, "a", "2024/01/a.jpg", 100)
+	_ = s.MarkDone(ctx, "c", "2024/01/c.jpg", 300)
+	updatedItems := append([]CatalogItem(nil), items...)
+	updatedItems[0].Description = "Updated description"
+	updatedItems[0].Favorite = false
+	updatedAlbums := []AlbumRecord{
+		{ID: "al-best", Name: "Best Updated", Description: "Updated", CreatedDate: "2024-02-01T00:00:00.000Z", ModifiedDate: "2024-03-01T00:00:00.000Z"},
+		{ID: "al-new", Name: "New album"},
+	}
+	updatedMembers := []AlbumMember{
+		{AlbumID: "al-best", ItemID: "a", Position: 0},
+		{AlbumID: "al-new", ItemID: "b", Position: 0},
+		{AlbumID: "al-new", ItemID: "c", Position: 1},
+	}
+	updatedFolders := []FolderRecord{
+		{ID: "f-trips", Name: "Trips", Path: "Trips"},
+		{ID: "f-italy", ParentID: "f-trips", Name: "Italy 2024", Path: "Trips / Italy 2024"},
+	}
+	if err := s.ReplaceCatalogWithMetadata(ctx, updatedItems, CatalogMetadata{Folders: updatedFolders, Albums: updatedAlbums, AlbumMembers: updatedMembers}, CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatalf("second metadata scan: %v", err)
+	}
+	sum, _ = s.Summary(ctx)
+	if sum.Total != 3 || sum.DoneItems != 2 || sum.Folders != 2 {
+		t.Fatalf("summary after metadata rescan: %+v", sum)
+	}
+	albumList, _ = s.Albums(ctx)
+	if len(albumList) != 2 || albumList[0].Name != "Best Updated" || albumList[1].Name != "New album" {
+		t.Fatalf("albums after rescan: %+v", albumList)
+	}
+	itemMeta, _ = s.ItemMetadata(ctx)
+	if got := itemMeta["a"]; len(got.Albums) != 1 || got.Albums[0].Name != "Best Updated" || len(got.Folders) != 2 {
+		t.Fatalf("a metadata after rescan: %+v", got)
+	}
+	if got := itemMeta["c"]; len(got.Folders) != 0 || len(got.Albums) != 1 || got.Albums[0].Name != "New album" {
+		t.Fatalf("c metadata after rescan: %+v", got)
+	}
+	rescanned, _, _ := s.ListItems(ctx, ItemFilter{})
+	if len(rescanned) != 3 {
+		t.Fatalf("item rows duplicated on rescan: %d", len(rescanned))
+	}
+	byID := map[string]Item{}
+	for _, it := range rescanned {
+		byID[it.ID] = it
+	}
+	if byID["a"].Status != StatusDone || byID["a"].Description != "Updated description" || byID["a"].Favorite {
+		t.Fatalf("saved item a state/metadata after rescan: %+v", byID["a"])
+	}
+	if byID["c"].Status != StatusDone {
+		t.Fatalf("saved item c lost done status: %+v", byID["c"])
+	}
+	// Old album ids no longer answer filters.
+	if _, total, _ := s.ListItems(ctx, ItemFilter{AlbumID: "al-family"}); total != 0 {
+		t.Fatalf("disappeared album still returns members: %d", total)
+	}
+}

@@ -29,9 +29,10 @@ type SettingsInfo struct {
 // CatalogState combines persisted summary data with the live scan task.
 type CatalogState struct {
 	store.Summary
-	Scanning       bool     `json:"scanning"`
-	Scan           ScanInfo `json:"scan"`
-	AvailableBytes *int64   `json:"availableBytes"`
+	Scanning       bool                 `json:"scanning"`
+	Scan           ScanInfo             `json:"scan"`
+	AvailableBytes *int64               `json:"availableBytes"`
+	Albums         []store.AlbumSummary `json:"albums"`
 }
 
 // SiteOption is one selectable marketplace in the connect dialog.
@@ -68,6 +69,10 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 	if err != nil {
 		return StateResponse{}, err
 	}
+	albums, err := a.store.Albums(ctx)
+	if err != nil {
+		return StateResponse{}, err
+	}
 	scanInfo := ScanInfo{}
 	if scan != nil {
 		scanInfo = scan.snapshot()
@@ -84,6 +89,7 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 			Summary:  summary,
 			Scanning: scanInfo.Active,
 			Scan:     scanInfo,
+			Albums:   albums,
 		},
 		Download: JobSnapshot{Status: JobIdle, Active: []ActiveDownload{}},
 		Verify:   idleVerifySnapshot(),

@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/sbolen/homeward/internal/amazon"
@@ -52,20 +53,30 @@ type ManifestChecksum struct {
 	Value     string `json:"value"`
 }
 
+// ManifestAlbumRef identifies an album in item metadata exports.
+type ManifestAlbumRef struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 // ManifestItem is one catalog item and its local archive state.
 type ManifestItem struct {
-	RemoteID          string            `json:"remoteId"`
-	Path              string            `json:"path"`
-	Name              string            `json:"name"`
-	MediaKind         string            `json:"mediaKind"`
-	ContentType       string            `json:"contentType"`
-	SizeBytes         int64             `json:"sizeBytes"`
-	Checksum          *ManifestChecksum `json:"checksum,omitempty"`
-	VerificationLevel string            `json:"verificationLevel"`
-	CapturedAt        string            `json:"capturedAt,omitempty"`
-	UploadedAt        string            `json:"uploadedAt,omitempty"`
-	Status            string            `json:"status"`
-	CompletedAt       string            `json:"completedAt,omitempty"`
+	RemoteID          string             `json:"remoteId"`
+	Path              string             `json:"path"`
+	Name              string             `json:"name"`
+	MediaKind         string             `json:"mediaKind"`
+	ContentType       string             `json:"contentType"`
+	SizeBytes         int64              `json:"sizeBytes"`
+	Checksum          *ManifestChecksum  `json:"checksum,omitempty"`
+	VerificationLevel string             `json:"verificationLevel"`
+	Description       string             `json:"description,omitempty"`
+	Favorite          bool               `json:"favorite"`
+	Folders           []string           `json:"folders"`
+	Albums            []ManifestAlbumRef `json:"albums"`
+	CapturedAt        string             `json:"capturedAt,omitempty"`
+	UploadedAt        string             `json:"uploadedAt,omitempty"`
+	Status            string             `json:"status"`
+	CompletedAt       string             `json:"completedAt,omitempty"`
 }
 
 // Manifest builds the current manifest snapshot from the catalog.
@@ -78,6 +89,10 @@ func (a *App) Manifest(ctx context.Context) (Manifest, error) {
 		return Manifest{}, errConflict("Count the library before exporting a manifest.")
 	}
 	items, err := a.store.AllCatalogItems(ctx)
+	if err != nil {
+		return Manifest{}, err
+	}
+	itemMetadata, err := a.store.ItemMetadata(ctx)
 	if err != nil {
 		return Manifest{}, err
 	}
@@ -120,9 +135,19 @@ func (a *App) Manifest(ctx context.Context) (Manifest, error) {
 			ContentType:       it.ContentType,
 			SizeBytes:         it.Size,
 			VerificationLevel: it.VerificationLevel,
+			Description:       it.Description,
+			Favorite:          it.Favorite,
+			Folders:           []string{},
+			Albums:            []ManifestAlbumRef{},
 			CapturedAt:        it.ContentDate,
 			UploadedAt:        it.CreatedDate,
 			Status:            it.Status,
+		}
+		if md, ok := itemMetadata[it.ID]; ok {
+			mi.Folders = append(mi.Folders, md.Folders...)
+			for _, ref := range md.Albums {
+				mi.Albums = append(mi.Albums, ManifestAlbumRef{ID: ref.ID, Name: ref.Name})
+			}
 		}
 		if it.MD5 != "" {
 			mi.Checksum = &ManifestChecksum{Algorithm: "md5", Value: it.MD5}
@@ -148,6 +173,7 @@ func (m Manifest) RenderCSV() ([]byte, error) {
 	header := []string{
 		"schema_version", "remote_id", "path", "original_name", "media_kind", "content_type",
 		"size_bytes", "checksum_algorithm", "checksum_value", "verification_level",
+		"description", "favorite", "folders", "albums",
 		"captured_at", "uploaded_at", "status", "completed_at",
 	}
 	if err := w.Write(header); err != nil {
@@ -158,9 +184,14 @@ func (m Manifest) RenderCSV() ([]byte, error) {
 		if it.Checksum != nil {
 			algorithm, value = it.Checksum.Algorithm, it.Checksum.Value
 		}
+		albumNames := make([]string, 0, len(it.Albums))
+		for _, album := range it.Albums {
+			albumNames = append(albumNames, album.Name)
+		}
 		row := []string{
 			m.SchemaVersion, it.RemoteID, it.Path, it.Name, it.MediaKind, it.ContentType,
 			strconv.FormatInt(it.SizeBytes, 10), algorithm, value, it.VerificationLevel,
+			it.Description, strconv.FormatBool(it.Favorite), strings.Join(it.Folders, "; "), strings.Join(albumNames, "; "),
 			it.CapturedAt, it.UploadedAt, it.Status, it.CompletedAt,
 		}
 		if err := w.Write(row); err != nil {

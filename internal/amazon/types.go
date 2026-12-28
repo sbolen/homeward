@@ -4,13 +4,22 @@ import (
 	"strings"
 )
 
-// Node is the subset of an Amazon Photos file node the archiver needs.
+// Node is the subset of an Amazon Photos node the archiver needs. The same
+// shape represents files, folders, and album collection nodes.
 type Node struct {
-	ID                string `json:"id"`
-	Name              string `json:"name"`
-	Kind              string `json:"kind"`
-	CreatedDate       string `json:"createdDate"`
-	ModifiedDate      string `json:"modifiedDate"`
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	Kind         string   `json:"kind"`
+	Status       string   `json:"status,omitempty"`
+	IsRoot       bool     `json:"isRoot,omitempty"`
+	Parents      []string `json:"parents,omitempty"`
+	Description  string   `json:"description,omitempty"`
+	CreatedDate  string   `json:"createdDate"`
+	ModifiedDate string   `json:"modifiedDate"`
+	Settings     struct {
+		Favorite bool `json:"favorite,omitempty"`
+		Hidden   bool `json:"hidden,omitempty"`
+	} `json:"settings,omitempty"`
 	ContentProperties struct {
 		ContentType string `json:"contentType"`
 		Size        int64  `json:"size"`
@@ -18,6 +27,32 @@ type Node struct {
 		ContentDate string `json:"contentDate"`
 		Extension   string `json:"extension"`
 	} `json:"contentProperties"`
+}
+
+// Folder is an Amazon Drive folder node used to reconstruct original folder
+// membership.
+type Folder struct {
+	ID      string
+	Name    string
+	Parents []string
+}
+
+// Album is an Amazon Photos VISUAL_COLLECTION with its ordered member node ids.
+type Album struct {
+	ID           string
+	Name         string
+	Description  string
+	CreatedDate  string
+	ModifiedDate string
+	ItemIDs      []string
+}
+
+// LibraryMetadata is the optional album and folder metadata captured during
+// a library scan. It is additive: failures are reported as warnings without
+// discarding the media inventory.
+type LibraryMetadata struct {
+	Folders []Folder
+	Albums  []Album
 }
 
 // MediaKind classifies a node as photo, video, or other.

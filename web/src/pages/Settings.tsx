@@ -212,11 +212,19 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
               <dt>Name collisions</dt>
               <dd>A short node id is added to both same-day duplicates</dd>
             </div>
+            <div>
+              <dt>Amazon metadata</dt>
+              <dd>
+                {catalog.albums.length === 0 && catalog.folders === 0
+                  ? "No albums or folders reported"
+                  : `${pluralize(catalog.albums.length, "album")} · ${pluralize(catalog.folders, "folder")}`}
+              </dd>
+            </div>
           </dl>
           <div className="manifest-block">
             <div>
               <strong>Archive manifest</strong>
-              <p>Versioned export of paths, checksums, verification levels, dates, and status. No credentials included.</p>
+              <p>Versioned export of paths, checksums, verification levels, albums, folders, descriptions, favorites, dates, and status. No credentials included.</p>
             </div>
             {catalog.scanned ? (
               <div className="manifest-actions">

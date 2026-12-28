@@ -51,6 +51,13 @@ The manifest never includes session cookies, owner ids, signed download URLs, AP
         "value": "0123456789abcdef0123456789abcdef"
       },
       "verificationLevel": "size+md5",
+      "description": "Sunset over the lake",
+      "favorite": true,
+      "folders": ["Trips", "Trips / Italy 2024"],
+      "albums": [
+        { "id": "album-best-2024", "name": "Best of 2024" },
+        { "id": "album-italy", "name": "Italy" }
+      ],
       "capturedAt": "2024-05-12T10:00:00.000Z",
       "uploadedAt": "2024-05-13T10:00:00.000Z",
       "status": "done",
@@ -93,11 +100,15 @@ The manifest never includes session cookies, owner ids, signed download URLs, AP
 | `sizeBytes` | Expected original size reported by Amazon. |
 | `checksum` | Source-reported digest. Present only when Amazon supplies an MD5. |
 | `verificationLevel` | How the **saved local file** was checked (see below). Empty for items that are not saved yet. |
+| `description` | Amazon Photos description, omitted when empty. |
+| `favorite` | Whether the item is marked favorite in Amazon Photos. |
+| `folders` | Original Amazon folder paths for this item, ordered by path. Empty when the item lives at the library root or Amazon exposes no folder metadata. |
+| `albums` | Albums containing this item, each as `{ "id", "name" }`, ordered by album name. An item can belong to multiple albums. |
 | `capturedAt` / `uploadedAt` | Capture date (`contentDate`) and upload date (`createdDate`) as reported by Amazon; may be empty. |
 | `status` | `pending`, `downloading`, `done`, or `failed`. |
 | `completedAt` | When the verified file was filed, omitted for incomplete items. |
 
-Album membership is not included yet. It will be added as an additive field once album and folder metadata capture ships.
+Album and folder metadata is metadata only: the archive still stores one copy of each file under `YYYY/MM/`, even when an item belongs to several albums or folders. Album members that are not in the active catalog (for example, an item Amazon no longer lists) are kept in the catalog's album tables but do not appear as manifest items.
 
 ## Verification levels
 
@@ -118,10 +129,13 @@ The CSV has one header row and one row per item:
 ```text
 schema_version, remote_id, path, original_name, media_kind, content_type,
 size_bytes, checksum_algorithm, checksum_value, verification_level,
+description, favorite, folders, albums,
 captured_at, uploaded_at, status, completed_at
 ```
 
 - `checksum_algorithm` and `checksum_value` are empty when Amazon reported no digest.
+- `favorite` is `true` or `false`.
+- `folders` and `albums` are semicolon-separated lists (`Trips; Trips / Italy 2024` and `Best of 2024; Italy`).
 - `completed_at` is empty unless the item is saved.
 - Use JSON when you need archive-level totals, source metadata, or a versioned document to feed another tool. CSV is a convenience view of the item rows.
 

@@ -18,7 +18,8 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 - **Survives interruptions.** Pause, stop, lose Wi-Fi, or restart the server. Finished files are skipped, partial files resume with HTTP Range requests, and failed files can be retried without touching what is already safe.
 - **Never destructive.** Homeward only lists and downloads. It has no upload, delete, move, or rename calls. Existing local files are never overwritten; a numbered sibling is used instead.
 - **Precise verification records.** Every saved item records whether it was verified by `size+md5` or `size-only`. The overview, library table, run history, and manifest show checksum coverage instead of assuming every file had a digest.
-- **Portable manifest export.** Download a versioned JSON or CSV manifest of every active catalog item with archive path, size, source checksum, verification level, dates, and status. See [`docs/manifest.md`](docs/manifest.md).
+- **Albums and folders stay attached.** Scans preserve Amazon album membership, original folder paths, descriptions, and favorites as catalog metadata and in the manifest. Files are never duplicated per album, and the Library can filter by album.
+- **Portable manifest export.** Download a versioned JSON or CSV manifest of every active catalog item with archive path, size, source checksum, verification level, albums, folders, descriptions, favorites, dates, and status. See [`docs/manifest.md`](docs/manifest.md).
 - **Archive integrity check and repair.** Recheck every saved file against the catalog (size always, MD5 where recorded), see healthy, size-only, missing, wrong-size, and checksum-mismatch counts, and requeue only the damaged items. Healthy files are never touched; damaged files remain on disk and replacements use numbered sibling names.
 - **Crash-safe recovery.** Killing the server mid-transfer and restarting preserves partial files, marks the interrupted run with accurate counts, returns unfinished items to the queue, and resumes without corrupt or duplicate final files. This path is covered by a real subprocess SIGKILL integration test.
 - **Looks after itself.** SQLite tracks the catalog, per-file state, run history, and a live activity feed. The overview shows free space, library shape by year, and anything needing attention before you start.
@@ -94,11 +95,11 @@ flowchart LR
 ```
 
 1. **Connect.** The pasted header (or a JSON cookie export) is reduced to `session-id`, `ubid-*`, and `at-*` for the chosen marketplace. Homeward resolves the Photos web app id, the account owner id, and the regional download host, then verifies access with a one-item search. Nothing is saved unless that check passes.
-2. **Count.** `/drive/v1/search` is queried with `type:(PHOTOS OR VIDEOS)`, sorted by upload date. A library covering many years starts as wide date windows; any window reporting more than 4,000 items is split in half recursively, down to one-minute windows, and very dense windows paginate. Everything is deduplicated by node id and the final total is checked against Amazon's own count.
+2. **Count.** `/drive/v1/search` is queried with `type:(PHOTOS OR VIDEOS)`, sorted by upload date. A library covering many years starts as wide date windows; any window reporting more than 4,000 items is split in half recursively, down to one-minute windows, and very dense windows paginate. Everything is deduplicated by node id and the final total is checked against Amazon's own count. Where Amazon exposes them, the scan also reads folder nodes, album collections, descriptions, and favorite flags; optional metadata failures become scan warnings instead of losing the media inventory.
 3. **Plan.** Paths are assigned deterministically as `YYYY/MM/<sanitized original name>`. Capture date wins over upload date, and undated files go to `unknown/`. Same-day duplicate names both receive a short node-id suffix instead of overwriting each other.
 4. **Download.** A small worker pool (3 by default, configurable 1–8) requests signed original downloads. Files stream into `<photos>/.homeward/parts/`. Interrupted files resume with `Range: bytes=N-`; servers that ignore Range restart cleanly. Retryable network, throttling, and server errors back off with jitter. Amazon 401s pause the run as `auth_required` instead of hammering the API.
 5. **Verify and file.** A file is renamed to its real name only after its byte count matches and, when Amazon provides one, its MD5 matches. MD5 mismatches discard the part and retry fresh. Each saved item records its verification level: `size+md5` when a digest was checked, otherwise `size-only`. Missing digests never block a download. If a different file already occupies the destination, a numbered sibling such as `IMG (2).JPG` is chosen and the catalog is updated.
-6. **Record and export.** Every finished file, failure, milestone, and run is recorded with checksum coverage. A rescan keeps completed items marked done as long as their remote size/checksum is unchanged; items that disappeared from Amazon stay on disk and in the database but leave the active catalog. The current catalog can be exported as a versioned [manifest](docs/manifest.md) in JSON or CSV.
+6. **Record and export.** Every finished file, failure, milestone, and run is recorded with checksum coverage. Albums, original folders, descriptions, and favorites are stored in normalized catalog tables; a rescan replaces those memberships without touching files or duplicating items. Completed items stay done as long as their remote size/checksum is unchanged; items that disappeared from Amazon stay on disk and in the database but leave the active catalog. The current catalog can be exported as a versioned [manifest](docs/manifest.md) in JSON or CSV, including album and folder membership.
 
 ### Archive layout
 
@@ -123,7 +124,7 @@ data/
 
 - Original bytes are never recompressed, transcoded, or stripped of metadata.
 - HEIC, RAW, Live Photo components, and videos are downloaded exactly as Amazon stores them.
-- **Album membership is not exported in this version.** Files are organized by date; albums, favorites, and descriptions stay in Amazon Photos.
+- Files are organized by date. Album membership, original folder paths, descriptions, and favorites are preserved as catalog metadata and in the manifest, not duplicated as extra files.
 
 ## Security and privacy
 
@@ -143,7 +144,7 @@ Homeward is designed for a **single user on a private machine**. It is not ready
 - **Owned active library only.** Family Vault items and albums that are merely shared with another account are not listed. Trash is excluded. Photos and videos are included; other Drive documents are not.
 - **Session expiry.** Browser sessions can expire during a long archive. Homeward stops safely with a **Reconnect** prompt; reconnecting with fresh cookies from the same account lets the run resume.
 - **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, the file is recorded as `size-only` and Homeward does not claim hash verification for it. The overview shows how many saved files have MD5 coverage.
-- **Date-based layout only.** Folder hierarchy, albums, and descriptions are not recreated in the archive.
+- **Date-based file layout only.** Files stay under `YYYY/MM/`. Original folders and albums are preserved as catalog/manifest metadata, not recreated as archive directories.
 - **Live validation is partial.** On `amazon.com`, connection, full-library inventory, 1,106 downloaded originals (including three videos), pause/resume/stop, real Range resume, a real 401/reconnect cycle, and post-reconnect partial recovery have passed. All 1,106 files were recorded as `size+md5`; every file was verified on download and saved files were rechecked on disk. A complete full-library run and non-US marketplaces remain unverified. See [the live validation notes](docs/research/amazon-live.md).
 
 ## Development
@@ -182,7 +183,7 @@ For hot-reloading UI work, run `make demo` in one terminal (or `go run ./cmd/fak
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the PR checklist, security expectations, and the opt-in live-account smoke workflow (secret setup, rotation, and failure handling).
 
-The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, pause/resume, stop/restart, checksum verification with and without remote MD5, manifest JSON/CSV export, archive verify/repair for missing/wrong-size/corrupted files, an abrupt SIGKILL/restart recovery test against the real server binary, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
+The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, folder/album/description/favorite capture, overlapping album memberships without duplicate downloads, album-filtered library queries, checksum verification with and without remote MD5, manifest JSON/CSV export, archive verify/repair for missing/wrong-size/corrupted files, an abrupt SIGKILL/restart recovery test against the real server binary, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
 
 ## Later phases
 
@@ -198,7 +199,7 @@ Planned after this initial local build:
 
 - **Docker image and Unraid template** — multi-stage build, one container, `/config` and `/photos` volumes, PUID/PGID friendly, healthcheck, amd64/arm64.
 - **Access control for container deployments** — a login or proxy-auth mode, trusted-proxy handling, and TLS guidance before binding beyond localhost.
-- **Richer manifest metadata** — album membership and optional sidecar metadata once album capture ships.
+- **Optional sidecar metadata** — write per-file JSON sidecars alongside originals if users want metadata next to files instead of only in the catalog and manifest.
 - **Release automation** — cross-platform binaries, checksums, signed images, and live-account smoke tests.
 - **Linux and Windows polish** — free-space reporting on Windows is currently unavailable.
 

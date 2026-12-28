@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -278,7 +279,101 @@ func buildCatalogItems(nodes []amazon.Node) []store.CatalogItem {
 			ContentDate: n.ContentProperties.ContentDate,
 			CreatedDate: n.CreatedDate,
 			LocalPath:   paths[i],
+			Description: n.Description,
+			Favorite:    n.Settings.Favorite,
+			ParentIDs:   append([]string(nil), n.Parents...),
 		}
 	}
 	return items
+}
+
+// buildCatalogMetadata converts Amazon folders and albums into the normalized
+// records stored alongside the active catalog.
+func buildCatalogMetadata(meta amazon.LibraryMetadata) store.CatalogMetadata {
+	out := store.CatalogMetadata{}
+	folderByID := make(map[string]amazon.Folder, len(meta.Folders))
+	for _, f := range meta.Folders {
+		if f.ID != "" {
+			folderByID[f.ID] = f
+		}
+	}
+	pathCache := make(map[string]string, len(folderByID))
+	var folderPath func(id string, visiting map[string]bool) string
+	folderPath = func(id string, visiting map[string]bool) string {
+		if p, ok := pathCache[id]; ok {
+			return p
+		}
+		f, ok := folderByID[id]
+		if !ok {
+			return ""
+		}
+		if visiting[id] {
+			return f.Name
+		}
+		visiting[id] = true
+		parentPath := ""
+		for _, parentID := range f.Parents {
+			if parentID == "" || parentID == id {
+				continue
+			}
+			if _, known := folderByID[parentID]; known {
+				parentPath = folderPath(parentID, visiting)
+				break
+			}
+		}
+		p := f.Name
+		if parentPath != "" {
+			p = parentPath + " / " + f.Name
+		}
+		pathCache[id] = p
+		return p
+	}
+	for _, f := range meta.Folders {
+		if f.ID == "" || folderByID[f.ID].ID == "" {
+			continue
+		}
+		parentID := ""
+		for _, candidate := range f.Parents {
+			if _, known := folderByID[candidate]; known {
+				parentID = candidate
+				break
+			}
+		}
+		out.Folders = append(out.Folders, store.FolderRecord{
+			ID:       f.ID,
+			ParentID: parentID,
+			Name:     f.Name,
+			Path:     folderPath(f.ID, map[string]bool{}),
+		})
+	}
+	sort.Slice(out.Folders, func(i, j int) bool {
+		if out.Folders[i].Path == out.Folders[j].Path {
+			return out.Folders[i].ID < out.Folders[j].ID
+		}
+		return out.Folders[i].Path < out.Folders[j].Path
+	})
+	albums := append([]amazon.Album(nil), meta.Albums...)
+	sort.Slice(albums, func(i, j int) bool {
+		ni, nj := strings.ToLower(albums[i].Name), strings.ToLower(albums[j].Name)
+		if ni == nj {
+			return albums[i].ID < albums[j].ID
+		}
+		return ni < nj
+	})
+	for _, a := range albums {
+		if a.ID == "" {
+			continue
+		}
+		out.Albums = append(out.Albums, store.AlbumRecord{
+			ID:           a.ID,
+			Name:         a.Name,
+			Description:  a.Description,
+			CreatedDate:  a.CreatedDate,
+			ModifiedDate: a.ModifiedDate,
+		})
+		for pos, itemID := range a.ItemIDs {
+			out.AlbumMembers = append(out.AlbumMembers, store.AlbumMember{AlbumID: a.ID, ItemID: itemID, Position: pos})
+		}
+	}
+	return out
 }

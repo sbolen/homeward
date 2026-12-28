@@ -205,9 +205,10 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 func (a *App) handleItems(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f := store.ItemFilter{
-		Query:  q.Get("q"),
-		Kind:   q.Get("kind"),
-		Status: q.Get("status"),
+		Query:   q.Get("q"),
+		Kind:    q.Get("kind"),
+		Status:  q.Get("status"),
+		AlbumID: q.Get("album"),
 	}
 	if v := q.Get("limit"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {

@@ -77,6 +77,91 @@ func TestResolveAndEnumerateWithDateWindowSplitting(t *testing.T) {
 	}
 }
 
+func TestLoadLibraryMetadata(t *testing.T) {
+	ctx := context.Background()
+	fake := fakeamazon.New(fakeamazon.Options{
+		Count: 12, Seed: 3, WithMetadata: true,
+		PhotoMin: 100, PhotoMax: 200, VideoMin: 100, VideoMax: 200,
+	})
+	client, _ := newTestClient(t, fake, amazon.Options{})
+	if err := client.Resolve(ctx); err != nil {
+		t.Fatalf("Resolve: %v", err)
+	}
+	meta, warnings, err := client.LoadLibraryMetadata(ctx)
+	if err != nil {
+		t.Fatalf("LoadLibraryMetadata: %v", err)
+	}
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if len(meta.Folders) != 3 {
+		t.Fatalf("folders = %d, want 3: %+v", len(meta.Folders), meta.Folders)
+	}
+	folders := map[string]amazon.Folder{}
+	for _, f := range meta.Folders {
+		folders[f.ID] = f
+	}
+	if folders["folder-trips"].Name != "Trips" || len(folders["folder-trips"].Parents) != 1 || folders["folder-trips"].Parents[0] != "root" {
+		t.Fatalf("unexpected Trips folder: %+v", folders["folder-trips"])
+	}
+	if folders["folder-italy"].Name != "Italy 2024" || folders["folder-italy"].Parents[0] != "folder-trips" {
+		t.Fatalf("unexpected Italy folder: %+v", folders["folder-italy"])
+	}
+	if folders["folder-family"].Name != "Family" {
+		t.Fatalf("unexpected Family folder: %+v", folders["folder-family"])
+	}
+
+	if len(meta.Albums) != 3 {
+		t.Fatalf("albums = %d, want 3: %+v", len(meta.Albums), meta.Albums)
+	}
+	albums := map[string]amazon.Album{}
+	for _, a := range meta.Albums {
+		albums[a.Name] = a
+	}
+	if a := albums["Best of 2024"]; a.Description != "Favorites from the year" || len(a.ItemIDs) != 5 {
+		t.Fatalf("unexpected Best of 2024: %+v", a)
+	}
+	if a := albums["Italy"]; len(a.ItemIDs) != 5 {
+		t.Fatalf("unexpected Italy album: %+v", a)
+	}
+	if a := albums["Family"]; len(a.ItemIDs) != 4 || a.Description != "Close to home" {
+		t.Fatalf("unexpected Family album: %+v", a)
+	}
+	foundExternal := false
+	for _, id := range albums["Family"].ItemIDs {
+		if id == "external-node" {
+			foundExternal = true
+		}
+	}
+	if !foundExternal {
+		t.Fatalf("Family album should keep the external member id: %+v", albums["Family"].ItemIDs)
+	}
+	// Two albums can share members.
+	best := map[string]bool{}
+	for _, id := range albums["Best of 2024"].ItemIDs {
+		best[id] = true
+	}
+	shared := 0
+	for _, id := range albums["Italy"].ItemIDs {
+		if best[id] {
+			shared++
+		}
+	}
+	if shared == 0 {
+		t.Fatal("expected overlapping members between Best of 2024 and Italy")
+	}
+
+	// Without metadata the same endpoints return empty collections cleanly.
+	plain, _ := newTestClient(t, fakeamazon.New(fakeamazon.Options{Count: 4, PhotoMin: 100, PhotoMax: 200, VideoMin: 100, VideoMax: 200}), amazon.Options{})
+	if err := plain.Resolve(ctx); err != nil {
+		t.Fatal(err)
+	}
+	emptyMeta, emptyWarnings, err := plain.LoadLibraryMetadata(ctx)
+	if err != nil || len(emptyWarnings) != 0 || len(emptyMeta.Folders) != 0 || len(emptyMeta.Albums) != 0 {
+		t.Fatalf("empty metadata: meta=%+v warnings=%v err=%v", emptyMeta, emptyWarnings, err)
+	}
+}
+
 func TestSearchAuthFailureIsRecognised(t *testing.T) {
 	fake := fakeamazon.New(fakeamazon.Options{Count: 4, PhotoMin: 100, PhotoMax: 200, VideoMin: 100, VideoMax: 200})
 	client, _ := newTestClient(t, fake, amazon.Options{})

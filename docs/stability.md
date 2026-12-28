@@ -33,7 +33,7 @@ The Amazon path is stable when all of the following are true for an authorized r
 ### 3. Correctness and honesty
 
 - [ ] Each item records its verification level (`size+md5` or `size-only`), and the UI shows checksum coverage without overclaiming.
-- [ ] Known limitations are stated in the README: owned active library only, no Family Vault or shared items, no album membership in the archive layout unless that feature has shipped, and marketplace support status.
+- [ ] Known limitations are stated in the README: owned active library only, no Family Vault or shared items, album/folder metadata stored in the catalog and manifest rather than mirrored as directories, and marketplace support status.
 - [ ] Unsupported or unclear Amazon responses fail with an actionable error rather than a silent short count.
 - [ ] Free-space checks stop a run before writing when the destination cannot hold the remaining queue.
 

@@ -27,6 +27,7 @@ export function Library({ state, openConnect }: PageProps) {
   const [debounced, setDebounced] = useState("");
   const [kind, setKind] = useState("all");
   const [status, setStatus] = useState("all");
+  const [album, setAlbum] = useState("all");
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<ItemsResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -49,7 +50,7 @@ export function Library({ state, openConnect }: PageProps) {
     setLoading(true);
     setError(null);
     api
-      .items({ q: debounced, kind, status, limit: PAGE_SIZE, offset })
+      .items({ q: debounced, kind, status, album: album === "all" ? undefined : album, limit: PAGE_SIZE, offset })
       .then((res) => {
         if (requestId.current !== id) return;
         setData(res);
@@ -64,13 +65,14 @@ export function Library({ state, openConnect }: PageProps) {
       // Invalidate the in-flight response when filters change.
       requestId.current++;
     };
-  }, [canBrowse, debounced, kind, status, offset, reloadKey, catalog.doneItems, catalog.failedItems, catalog.scannedAt]);
+  }, [canBrowse, debounced, kind, status, album, offset, reloadKey, catalog.doneItems, catalog.failedItems, catalog.scannedAt]);
 
   const resetFilters = () => {
     setQuery("");
     setDebounced("");
     setKind("all");
     setStatus("all");
+    setAlbum("all");
     setOffset(0);
   };
 
@@ -139,7 +141,7 @@ export function Library({ state, openConnect }: PageProps) {
   const total = data?.total ?? 0;
   const startIndex = total === 0 ? 0 : offset + 1;
   const endIndex = Math.min(offset + PAGE_SIZE, total);
-  const hasFilters = query.trim() !== "" || kind !== "all" || status !== "all";
+  const hasFilters = query.trim() !== "" || kind !== "all" || status !== "all" || album !== "all";
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pageNumber = Math.floor(offset / PAGE_SIZE) + 1;
 
@@ -151,9 +153,11 @@ export function Library({ state, openConnect }: PageProps) {
           <h1 className="display-title">Every file, accounted for.</h1>
           <p className="page-sub">
             {pluralize(catalog.total, "file")} in the current catalog — {formatNumber(catalog.photos)} photos, {formatNumber(catalog.videos)} videos, {formatBytes(catalog.totalBytes)} in total.
+            {catalog.albums.length > 0 && ` ${pluralize(catalog.albums.length, "album")} and ${pluralize(catalog.folders, "folder")} preserved as metadata.`}
           </p>
         </div>
         <div className="head-actions">
+          {catalog.albums.length > 0 && <Pill tone="info">{pluralize(catalog.albums.length, "album")}</Pill>}
           <Pill tone={catalog.complete ? "success" : "warn"} dot>
             {catalog.complete ? "Count matches Amazon" : "Count has notes"}
           </Pill>
@@ -239,6 +243,28 @@ export function Library({ state, openConnect }: PageProps) {
               </select>
               <ChevronDown size={15} aria-hidden="true" className="select-chevron" />
             </div>
+
+            {catalog.albums.length > 0 && (
+              <div className="select-wrap select-wrap--small select-wrap--album">
+                <select
+                  className="select select--small"
+                  value={album}
+                  aria-label="Filter by album"
+                  onChange={(event) => {
+                    setAlbum(event.target.value);
+                    setOffset(0);
+                  }}
+                >
+                  <option value="all">All albums</option>
+                  {catalog.albums.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} ({item.knownItems})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={15} aria-hidden="true" className="select-chevron" />
+              </div>
+            )}
           </div>
 
           {error && (
@@ -332,7 +358,12 @@ function LibraryRow({ item, active }: { item: Item; active: boolean }) {
             {kind === "video" ? <Film size={18} /> : kind === "photo" ? <ImageIcon size={18} /> : <File size={18} />}
           </span>
           <div className="file-text">
-            <span className="file-name" title={item.name}>
+            <span className="file-name" title={item.description ? `${item.name} — ${item.description}` : item.name}>
+              {item.favorite && (
+                <span className="favorite-mark" title="Favorite in Amazon Photos" aria-label="Favorite">
+                  ★
+                </span>
+              )}
               {item.name}
             </span>
             {item.status === "failed" && item.error ? (

@@ -861,3 +861,160 @@ func TestVerifyAndRepairArchive(t *testing.T) {
 		t.Fatalf("repair with no verify report status = %d, want 409", status)
 	}
 }
+
+func TestScanCapturesAmazonMetadata(t *testing.T) {
+	env := newTestEnv(t, fakeamazon.Options{Count: 12, Seed: 33, WithMetadata: true})
+	env.connect()
+	scanned := env.scanAndWait()
+	if !scanned.Catalog.Complete || len(scanned.Catalog.Warnings) != 0 {
+		t.Fatalf("scan should be complete without warnings: complete=%v warnings=%v", scanned.Catalog.Complete, scanned.Catalog.Warnings)
+	}
+	if scanned.Catalog.Folders != 3 {
+		t.Fatalf("folders = %d, want 3", scanned.Catalog.Folders)
+	}
+	if len(scanned.Catalog.Albums) != 3 {
+		t.Fatalf("albums = %+v, want 3", scanned.Catalog.Albums)
+	}
+	albums := map[string]store.AlbumSummary{}
+	for _, a := range scanned.Catalog.Albums {
+		albums[a.Name] = a
+	}
+	if a := albums["Best of 2024"]; a.KnownItems != 5 || a.TotalItems != 5 || a.Description != "Favorites from the year" {
+		t.Fatalf("Best of 2024 summary: %+v", a)
+	}
+	if a := albums["Italy"]; a.KnownItems != 5 || a.TotalItems != 5 {
+		t.Fatalf("Italy summary: %+v", a)
+	}
+	if a := albums["Family"]; a.KnownItems != 3 || a.TotalItems != 4 || a.Description != "Close to home" {
+		t.Fatalf("Family summary should keep the external member in total only: %+v", a)
+	}
+
+	items := env.allItems()
+	favorites, described := 0, 0
+	for _, it := range items {
+		if it.Favorite {
+			favorites++
+		}
+		if it.Description != "" {
+			described++
+		}
+	}
+	if len(items) != 12 || favorites != 3 || described != 4 {
+		t.Fatalf("item metadata counts: items=%d favorites=%d described=%d", len(items), favorites, described)
+	}
+
+	// Album filtering returns the known catalog members.
+	albumCounts := map[string]int{}
+	for _, albumID := range []string{"album-best-2024", "album-italy", "album-family"} {
+		status, raw := env.do(http.MethodGet, "/api/items?album="+albumID+"&limit=200", nil)
+		if status != http.StatusOK {
+			t.Fatalf("album filter %s: %d %s", albumID, status, raw)
+		}
+		var page struct {
+			Total int `json:"total"`
+		}
+		if err := json.Unmarshal(raw, &page); err != nil {
+			t.Fatal(err)
+		}
+		albumCounts[albumID] = page.Total
+	}
+	if albumCounts["album-best-2024"] != 5 || albumCounts["album-italy"] != 5 || albumCounts["album-family"] != 3 {
+		t.Fatalf("album filter counts: %+v", albumCounts)
+	}
+
+	// The manifest records album/folder membership, descriptions, and favorites.
+	status, _, manifestBody := env.doWithHeader(http.MethodGet, "/api/manifest?format=json")
+	if status != http.StatusOK {
+		t.Fatalf("manifest: %d %s", status, manifestBody)
+	}
+	var manifest app.Manifest
+	if err := json.Unmarshal(manifestBody, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	var bothAlbums, folderTrips, folderItaly, favoriteWithDescription int
+	totalAlbumLinks, favoriteCount, describedCount, folderedCount := 0, 0, 0, 0
+	for _, mi := range manifest.Items {
+		totalAlbumLinks += len(mi.Albums)
+		if mi.Favorite {
+			favoriteCount++
+		}
+		if mi.Description != "" {
+			describedCount++
+		}
+		if len(mi.Folders) > 0 {
+			folderedCount++
+		}
+		albumNames := map[string]bool{}
+		for _, a := range mi.Albums {
+			albumNames[a.Name] = true
+		}
+		folderNames := map[string]bool{}
+		for _, f := range mi.Folders {
+			folderNames[f] = true
+		}
+		if albumNames["Best of 2024"] && albumNames["Italy"] {
+			bothAlbums++
+			if mi.Favorite && mi.Description != "" {
+				favoriteWithDescription++
+			}
+		}
+		if folderNames["Trips"] {
+			folderTrips++
+		}
+		if folderNames["Trips / Italy 2024"] {
+			folderItaly++
+		}
+	}
+	if len(manifest.Items) != 12 || totalAlbumLinks != 13 {
+		t.Fatalf("manifest album links: items=%d links=%d", len(manifest.Items), totalAlbumLinks)
+	}
+	if bothAlbums != 3 || favoriteWithDescription == 0 {
+		t.Fatalf("expected overlapping album membership and a described favorite: both=%d favoriteWithDescription=%d", bothAlbums, favoriteWithDescription)
+	}
+	if favoriteCount != 3 || describedCount != 4 || folderedCount != 9 || folderTrips != 3 || folderItaly != 4 {
+		t.Fatalf("manifest metadata counts: favorites=%d described=%d foldered=%d trips=%d italy=%d", favoriteCount, describedCount, folderedCount, folderTrips, folderItaly)
+	}
+
+	status, _, csvBody := env.doWithHeader(http.MethodGet, "/api/manifest?format=csv")
+	if status != http.StatusOK {
+		t.Fatalf("manifest csv: %d %s", status, csvBody)
+	}
+	rows, err := csv.NewReader(bytes.NewReader(csvBody)).ReadAll()
+	if err != nil {
+		t.Fatalf("parse manifest csv: %v", err)
+	}
+	if len(rows) != 13 {
+		t.Fatalf("csv rows = %d, want 13", len(rows))
+	}
+	csvColumns := map[string]int{}
+	for i, name := range rows[0] {
+		csvColumns[name] = i
+	}
+	for _, col := range []string{"description", "favorite", "folders", "albums"} {
+		if _, ok := csvColumns[col]; !ok {
+			t.Fatalf("csv missing metadata column %q: %v", col, rows[0])
+		}
+	}
+
+	// Downloading creates one file per item even though albums overlap.
+	if status, raw := env.do(http.MethodPost, "/api/download/start", map[string]any{}); status != http.StatusOK {
+		t.Fatalf("download start: %d %s", status, raw)
+	}
+	env.waitFor("download with metadata", 25*time.Second, func(s app.StateResponse) bool {
+		return s.Download.Status == app.JobComplete && s.Download.DoneItems == 12 && s.Download.FailedItems == 0
+	})
+	env.verifyArchive(env.state())
+	if visible := countVisibleFiles(env.photosDir); visible != 12 {
+		t.Fatalf("visible files = %d, want 12; overlapping albums must not duplicate downloads", visible)
+	}
+
+	// A rescan keeps saved files, metadata, and non-duplicated memberships.
+	again := env.scanAndWait()
+	if again.Catalog.DoneItems != 12 || len(again.Catalog.Albums) != 3 || again.Catalog.Folders != 3 {
+		t.Fatalf("rescan lost state or metadata: done=%d albums=%d folders=%d", again.Catalog.DoneItems, len(again.Catalog.Albums), again.Catalog.Folders)
+	}
+	if visible := countVisibleFiles(env.photosDir); visible != 12 {
+		t.Fatalf("rescan duplicated files: %d", visible)
+	}
+	env.verifyArchive(env.state())
+}

@@ -36,11 +36,18 @@ type Options struct {
 	// NoMD5Every omits the remote MD5 digest for every Nth generated node
 	// (1-based). Zero keeps MD5 on every node.
 	NoMD5Every int
+	// WithMetadata adds synthetic folders, albums, descriptions, and favorites.
+	WithMetadata bool
 }
 
 type record struct {
 	node    amazon.Node
 	content []byte
+}
+
+type fakeAlbum struct {
+	node    amazon.Node
+	itemIDs []string
 }
 
 // Server serves the fake Amazon API and download endpoints.
@@ -54,6 +61,8 @@ type Server struct {
 	failStatus    int
 	downloadCalls int
 	unauthorized  bool
+	folders       []amazon.Node
+	albums        []fakeAlbum
 }
 
 // New builds a fake library.
@@ -180,12 +189,79 @@ func (s *Server) generate() {
 			lastPhoto = rec
 		}
 	}
+	generated := append([]*record(nil), s.ordered...)
+	if s.opts.WithMetadata {
+		s.generateMetadata(generated)
+	}
 	sort.Slice(s.ordered, func(i, j int) bool {
 		if s.ordered[i].node.CreatedDate == s.ordered[j].node.CreatedDate {
 			return s.ordered[i].node.ID < s.ordered[j].node.ID
 		}
 		return s.ordered[i].node.CreatedDate < s.ordered[j].node.CreatedDate
 	})
+}
+
+// generateMetadata attaches deterministic folders, albums, descriptions, and
+// favorites to the generated records.
+func (s *Server) generateMetadata(generated []*record) {
+	const rootID = "root"
+	const stamp = "2024-01-01T00:00:00.000Z"
+	folder := func(id, name, parent string) amazon.Node {
+		n := amazon.Node{ID: id, Name: name, Kind: "FOLDER", Status: "AVAILABLE", Parents: []string{parent}, CreatedDate: stamp, ModifiedDate: stamp}
+		return n
+	}
+	s.folders = []amazon.Node{
+		folder("folder-trips", "Trips", rootID),
+		folder("folder-italy", "Italy 2024", "folder-trips"),
+		folder("folder-family", "Family", rootID),
+	}
+	for i, rec := range generated {
+		parent := rootID
+		switch {
+		case i < 4:
+			parent = "folder-italy"
+		case i < 7:
+			parent = "folder-trips"
+		case i < 9:
+			parent = "folder-family"
+		}
+		rec.node.Parents = []string{parent}
+		if i%3 == 0 {
+			rec.node.Description = "Description for " + rec.node.Name
+		}
+		if i%4 == 0 {
+			rec.node.Settings.Favorite = true
+		}
+	}
+	if len(generated) == 0 {
+		return
+	}
+	pick := func(indexes ...int) []string {
+		var ids []string
+		for _, i := range indexes {
+			if i >= 0 && i < len(generated) {
+				ids = append(ids, generated[i].node.ID)
+			}
+		}
+		return ids
+	}
+	familyMembers := pick(7, 8, 9)
+	if len(generated) >= 10 {
+		// An album member that is not present in the catalog checks that
+		// memberships survive even when they point outside the active files.
+		familyMembers = append(familyMembers, "external-node")
+	}
+	album := func(id, name, description string, members []string) fakeAlbum {
+		return fakeAlbum{
+			node:    amazon.Node{ID: id, Name: name, Kind: "VISUAL_COLLECTION", Status: "AVAILABLE", Description: description, CreatedDate: stamp, ModifiedDate: stamp},
+			itemIDs: members,
+		}
+	}
+	s.albums = []fakeAlbum{
+		album("album-best-2024", "Best of 2024", "Favorites from the year", pick(0, 1, 4, 7, 9)),
+		album("album-italy", "Italy", "", pick(0, 1, 2, 3, 4)),
+		album("album-family", "Family", "Close to home", familyMembers),
+	}
 }
 
 func (r *record) contentDate() *time.Time {
@@ -259,7 +335,8 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /photos/share/x", s.handleShare)
 	mux.HandleFunc("GET /photos/all", s.handleAll)
-	mux.HandleFunc("GET /drive/v1/nodes", s.handleRoot)
+	mux.HandleFunc("GET /drive/v1/nodes", s.handleNodesList)
+	mux.HandleFunc("GET /drive/v1/nodes/{id}/children", s.handleNodeChildren)
 	mux.HandleFunc("GET /drive/v1/search", s.handleSearch)
 	mux.HandleFunc("GET /v2/download/signed/{id}", s.handleDownload)
 	return mux
@@ -292,11 +369,68 @@ func (s *Server) authorized(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
-func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleNodesList(w http.ResponseWriter, r *http.Request) {
 	if !s.authorized(w, r) {
 		return
 	}
-	writeJSON(w, map[string]any{"data": []map[string]any{{"id": "root", "ownerId": s.opts.OwnerID, "kind": "FOLDER", "isRoot": true}}})
+	filter := r.URL.Query().Get("filters")
+	switch {
+	case strings.Contains(filter, "isRoot:true"):
+		writeJSON(w, map[string]any{"data": []map[string]any{{"id": "root", "ownerId": s.opts.OwnerID, "kind": "FOLDER", "isRoot": true}}})
+	case strings.Contains(filter, "kind:FOLDER"):
+		serveNodePage(w, r, s.folders)
+	case strings.Contains(filter, "kind:VISUAL_COLLECTION"):
+		nodes := make([]amazon.Node, 0, len(s.albums))
+		for _, album := range s.albums {
+			nodes = append(nodes, album.node)
+		}
+		serveNodePage(w, r, nodes)
+	default:
+		serveNodePage(w, r, nil)
+	}
+}
+
+func (s *Server) handleNodeChildren(w http.ResponseWriter, r *http.Request) {
+	if !s.authorized(w, r) {
+		return
+	}
+	id := r.PathValue("id")
+	for _, album := range s.albums {
+		if album.node.ID != id {
+			continue
+		}
+		nodes := make([]amazon.Node, 0, len(album.itemIDs))
+		for _, itemID := range album.itemIDs {
+			if rec, ok := s.records[itemID]; ok {
+				nodes = append(nodes, rec.node)
+			} else {
+				nodes = append(nodes, amazon.Node{ID: itemID, Name: itemID, Kind: "FILE"})
+			}
+		}
+		serveNodePage(w, r, nodes)
+		return
+	}
+	http.NotFound(w, r)
+}
+
+func serveNodePage(w http.ResponseWriter, r *http.Request, nodes []amazon.Node) {
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	if limit <= 0 || limit > 200 {
+		limit = 200
+	}
+	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+	if offset < 0 {
+		offset = 0
+	}
+	total := len(nodes)
+	if offset > total {
+		offset = total
+	}
+	end := offset + limit
+	if end > total {
+		end = total
+	}
+	writeJSON(w, map[string]any{"count": total, "data": nodes[offset:end]})
 }
 
 var dateRangeRE = regexp.MustCompile(`createdDate:\[(?:"([^"]+)"|(\*)) TO (?:"([^"]+)"|(\*))\]`)

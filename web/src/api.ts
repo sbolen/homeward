@@ -48,6 +48,7 @@ export interface ItemsQuery {
   q?: string;
   kind?: string;
   status?: string;
+  album?: string;
   limit?: number;
   offset?: number;
 }
@@ -71,6 +72,7 @@ export const api = {
     if (query.q) params.set("q", query.q);
     if (query.kind && query.kind !== "all") params.set("kind", query.kind);
     if (query.status && query.status !== "all") params.set("status", query.status);
+    if (query.album && query.album !== "all") params.set("album", query.album);
     if (query.limit != null) params.set("limit", String(query.limit));
     if (query.offset != null) params.set("offset", String(query.offset));
     const qs = params.toString();
