@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   CircleAlert,
+  Download,
   FolderOpen,
   HardDrive,
   Info,
@@ -196,9 +197,29 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
               <dd>A short node id is added to both same-day duplicates</dd>
             </div>
           </dl>
+          <div className="manifest-block">
+            <div>
+              <strong>Archive manifest</strong>
+              <p>Versioned export of paths, checksums, verification levels, dates, and status. No credentials included.</p>
+            </div>
+            {catalog.scanned ? (
+              <div className="manifest-actions">
+                <a className="btn btn-outline btn-small" href="/api/manifest?format=json" download>
+                  <Download size={14} aria-hidden="true" /> JSON
+                </a>
+                <a className="btn btn-outline btn-small" href="/api/manifest?format=csv" download>
+                  <Download size={14} aria-hidden="true" /> CSV
+                </a>
+              </div>
+            ) : (
+              <span className="manifest-unavailable">Count the library first</span>
+            )}
+          </div>
           <p className="inline-note">
             <Info size={14} aria-hidden="true" />
-            Change the folder with <code>--photos</code> or <code>HOMEWARD_PHOTOS_DIR</code> when starting the server.
+            <span>
+              Change the folder with <code>--photos</code> or <code>HOMEWARD_PHOTOS_DIR</code> when starting the server.
+            </span>
           </p>
         </section>
 
@@ -209,7 +230,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             </span>
             <div>
               <h2 className="card-title">Verification & safety</h2>
-              <p className="settings-desc">Always on. There is nothing to configure.</p>
+              <p className="settings-desc">Always on. Each saved file records exactly how it was verified.</p>
             </div>
           </div>
           <ul className="check-list">
@@ -218,8 +239,8 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                 <Check size={13} aria-hidden="true" />
               </span>
               <div>
-                <strong>Size + MD5 before filing</strong>
-                <p>Files are streamed to a hidden <code>.part</code> file and only get their real name after verification.</p>
+                <strong>Size always; MD5 when reported</strong>
+                <p>Files stream to a hidden <code>.part</code> file and get their real name only after the byte count matches Amazon&rsquo;s metadata. When Amazon reports an MD5 digest it is checked too; files without one are recorded as size-only.</p>
               </div>
             </li>
             <li>

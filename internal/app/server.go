@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
@@ -34,6 +35,7 @@ func (a *App) Handler(assets fs.FS) http.Handler {
 	mux.HandleFunc("POST /api/download/stop", a.handleDownloadStop)
 	mux.HandleFunc("POST /api/settings", a.handleSettings)
 	mux.HandleFunc("GET /api/items", a.handleItems)
+	mux.HandleFunc("GET /api/manifest", a.handleManifest)
 
 	if assets != nil {
 		mux.Handle("/", spaHandler(assets))
@@ -228,6 +230,31 @@ func (a *App) handleItems(w http.ResponseWriter, r *http.Request) {
 		f.Limit = 200
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "limit": f.Limit, "offset": f.Offset})
+}
+
+func (a *App) handleManifest(w http.ResponseWriter, r *http.Request) {
+	format := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("format")))
+	if format == "" {
+		format = "json"
+	}
+	if format != "json" && format != "csv" {
+		a.writeAppError(w, errBadRequest("Unsupported manifest format. Use json or csv."))
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
+	defer cancel()
+	data, contentType, filename, err := a.ExportManifest(ctx, format)
+	if err != nil {
+		a.writeAppError(w, err)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
+	if r.Method != http.MethodHead {
+		_, _ = w.Write(data)
+	}
 }
 
 func (a *App) respondState(w http.ResponseWriter, r *http.Request) {

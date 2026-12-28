@@ -63,20 +63,22 @@ type ActiveDownload struct {
 
 // JobSnapshot is the browser-facing state of the downloader.
 type JobSnapshot struct {
-	Status       string           `json:"status"`
-	StartedAt    *time.Time       `json:"startedAt,omitempty"`
-	FinishedAt   *time.Time       `json:"finishedAt,omitempty"`
-	Error        string           `json:"error,omitempty"`
-	TotalItems   int              `json:"totalItems"`
-	DoneItems    int              `json:"doneItems"`
-	FailedItems  int              `json:"failedItems"`
-	PendingItems int              `json:"pendingItems"`
-	TotalBytes   int64            `json:"totalBytes"`
-	DoneBytes    int64            `json:"doneBytes"`
-	BytesThisRun int64            `json:"bytesThisRun"`
-	SpeedBPS     float64          `json:"speedBps"`
-	ETASeconds   *float64         `json:"etaSeconds"`
-	Active       []ActiveDownload `json:"active"`
+	Status           string           `json:"status"`
+	StartedAt        *time.Time       `json:"startedAt,omitempty"`
+	FinishedAt       *time.Time       `json:"finishedAt,omitempty"`
+	Error            string           `json:"error,omitempty"`
+	TotalItems       int              `json:"totalItems"`
+	DoneItems        int              `json:"doneItems"`
+	MD5VerifiedItems int              `json:"md5VerifiedItems"`
+	SizeOnlyItems    int              `json:"sizeOnlyItems"`
+	FailedItems      int              `json:"failedItems"`
+	PendingItems     int              `json:"pendingItems"`
+	TotalBytes       int64            `json:"totalBytes"`
+	DoneBytes        int64            `json:"doneBytes"`
+	BytesThisRun     int64            `json:"bytesThisRun"`
+	SpeedBPS         float64          `json:"speedBps"`
+	ETASeconds       *float64         `json:"etaSeconds"`
+	Active           []ActiveDownload `json:"active"`
 }
 
 type activeEntry struct {
@@ -102,6 +104,8 @@ type DownloadJob struct {
 
 	totalItems       int
 	doneItems        int
+	md5VerifiedItems int
+	sizeOnlyItems    int
 	failedItems      int
 	totalBytes       int64
 	doneBytesBase    int64
@@ -127,19 +131,21 @@ func newDownloadJob(app *App, runID int64, summary store.Summary, concurrency in
 	}
 	now := time.Now()
 	return &DownloadJob{
-		app:           app,
-		runID:         runID,
-		concurrency:   concurrency,
-		status:        JobDownloading,
-		startedAt:     now,
-		totalItems:    summary.Total,
-		doneItems:     summary.DoneItems,
-		totalBytes:    summary.TotalBytes,
-		doneBytesBase: summary.DoneBytes,
-		active:        make(map[string]*activeEntry),
-		resumeCh:      make(chan struct{}),
-		doneCh:        make(chan struct{}),
-		finishedAt:    time.Time{},
+		app:              app,
+		runID:            runID,
+		concurrency:      concurrency,
+		status:           JobDownloading,
+		startedAt:        now,
+		totalItems:       summary.Total,
+		doneItems:        summary.DoneItems,
+		md5VerifiedItems: summary.MD5VerifiedItems,
+		sizeOnlyItems:    summary.SizeOnlyItems,
+		totalBytes:       summary.TotalBytes,
+		doneBytesBase:    summary.DoneBytes,
+		active:           make(map[string]*activeEntry),
+		resumeCh:         make(chan struct{}),
+		doneCh:           make(chan struct{}),
+		finishedAt:       time.Time{},
 	}
 }
 
@@ -472,6 +478,11 @@ func (j *DownloadJob) itemDone(item *store.Item) {
 	j.mu.Lock()
 	delete(j.active, item.ID)
 	j.doneItems++
+	if item.MD5 != "" {
+		j.md5VerifiedItems++
+	} else {
+		j.sizeOnlyItems++
+	}
 	j.doneBytesThisRun += item.Size
 	j.mu.Unlock()
 	label := item.LocalPath
@@ -554,6 +565,8 @@ func (j *DownloadJob) finish() {
 	fatalErr := j.fatalErr
 	errMsg := j.errMsg
 	doneItems := j.doneItems
+	md5VerifiedItems := j.md5VerifiedItems
+	sizeOnlyItems := j.sizeOnlyItems
 	failedItems := j.failedItems
 	totalItems := j.totalItems
 	doneBytes := j.doneBytesBase + j.doneBytesThisRun
@@ -591,7 +604,11 @@ func (j *DownloadJob) finish() {
 		j.status = JobComplete
 		runStatus = "complete"
 		eventLevel = "success"
-		eventMsg = fmt.Sprintf("Library is home: %d files (%s) verified and saved.", doneItems, humanBytes(doneBytes))
+		if sizeOnlyItems > 0 {
+			eventMsg = fmt.Sprintf("Library is home: %d files (%s) saved — %d verified with size + MD5, %d by size only.", doneItems, humanBytes(doneBytes), md5VerifiedItems, sizeOnlyItems)
+		} else {
+			eventMsg = fmt.Sprintf("Library is home: %d files (%s) saved — all verified with size + MD5.", doneItems, humanBytes(doneBytes))
+		}
 	}
 	runID := j.runID
 	j.mu.Unlock()
@@ -606,15 +623,17 @@ func (j *DownloadJob) snapshot() JobSnapshot {
 	defer j.mu.Unlock()
 
 	out := JobSnapshot{
-		Status:       j.status,
-		Error:        j.errMsg,
-		TotalItems:   j.totalItems,
-		DoneItems:    j.doneItems,
-		FailedItems:  j.failedItems,
-		TotalBytes:   j.totalBytes,
-		DoneBytes:    j.doneBytesBase + j.doneBytesThisRun,
-		BytesThisRun: j.doneBytesThisRun,
-		Active:       []ActiveDownload{},
+		Status:           j.status,
+		Error:            j.errMsg,
+		TotalItems:       j.totalItems,
+		DoneItems:        j.doneItems,
+		MD5VerifiedItems: j.md5VerifiedItems,
+		SizeOnlyItems:    j.sizeOnlyItems,
+		FailedItems:      j.failedItems,
+		TotalBytes:       j.totalBytes,
+		DoneBytes:        j.doneBytesBase + j.doneBytesThisRun,
+		BytesThisRun:     j.doneBytesThisRun,
+		Active:           []ActiveDownload{},
 	}
 	if out.Status == JobIdle && out.TotalItems == 0 {
 		return out

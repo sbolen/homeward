@@ -47,6 +47,8 @@ export interface CatalogState {
   totalBytes: number;
   doneItems: number;
   doneBytes: number;
+  md5VerifiedItems: number;
+  sizeOnlyItems: number;
   pendingItems: number;
   failedItems: number;
   byYear: YearSummary[];
@@ -73,6 +75,8 @@ export interface JobSnapshot {
   error?: string;
   totalItems: number;
   doneItems: number;
+  md5VerifiedItems: number;
+  sizeOnlyItems: number;
   failedItems: number;
   pendingItems: number;
   totalBytes: number;
@@ -97,6 +101,8 @@ export interface RunRecord {
   status: string;
   totalItems: number;
   doneItems: number;
+  md5VerifiedItems: number;
+  sizeOnlyItems: number;
   failedItems: number;
   bytes: number;
   error?: string;
@@ -125,6 +131,7 @@ export interface Item {
   localPath: string;
   status: "pending" | "downloading" | "done" | "failed" | string;
   downloadedSize: number;
+  verificationLevel?: "size+md5" | "size-only" | "";
   error?: string;
   attempts: number;
   inCatalog: boolean;

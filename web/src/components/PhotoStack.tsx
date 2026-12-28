@@ -131,7 +131,7 @@ export function PhotoStack() {
         </span>
         <span>
           <strong>Checked on arrival</strong>
-          <small>size + MD5</small>
+          <small>size + MD5 when sent</small>
         </span>
       </div>
     </div>

@@ -79,7 +79,7 @@ This snapshot is informational; the checkboxes above are authoritative.
 | Live video Range requests (HTTP 206) | Passed (probe only) | [Live validation notes](research/amazon-live.md), issue #2 |
 | Full original video downloaded through the app | **Open** | Issue #2 |
 | Live 401 / reconnect / resume cycle | **Open** | Issues #2 and #4 |
-| Verification level per file and UI wording | **Open** | Issue #5 |
+| Verification level per file, UI wording, and manifest coverage | **Shipped** | Issue #5, [`docs/manifest.md`](manifest.md) |
 | Scale run: 5,000 files and 10 GB, or a full archive | **Open** | Current live run stopped at 365 files / 0.94 GB |
 | Abrupt restart recovery proof | **Open** | Issue #9 |
 | Live-account smoke workflow | **Open** | Issue #10 |

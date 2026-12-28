@@ -140,7 +140,7 @@ function activeTitle(state: StateResponse): string {
 function activeSubtitle(state: StateResponse): string {
   const { catalog, download } = state;
   if (download.status === "downloading") {
-    return "Every file is checked before it gets its final name. You can close this tab — the server keeps going, and progress will be here when you return.";
+    return "Every file is checked before it gets its final name — size always, and MD5 whenever Amazon reports it. You can close this tab; the server keeps going, and progress will be here when you return.";
   }
   if (download.status === "paused") return "Open transfers were closed cleanly and partial files are waiting. Resume whenever the connection is ready.";
   if (download.status === "auth_required") return "Amazon ended the session before the last files arrived. Reconnect with fresh cookies and finished files will be skipped.";
@@ -234,7 +234,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
               <span className="step-num">03</span>
             </div>
             <h3>Bring the originals home</h3>
-            <p>Photos and videos land in <code>year / month</code> folders under their original names. Every file is size- and checksum-checked, and an interrupted run picks up where it stopped.</p>
+            <p>Photos and videos land in <code>year / month</code> folders under their original names. Every file is size-checked, and MD5-checked when Amazon reports it. An interrupted run picks up where it stopped.</p>
           </article>
         </div>
       </section>
@@ -399,11 +399,14 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
   const authNeeded = download.status === "auth_required";
   const errored = download.status === "error";
 
-  const totalItems = activeJob || completed || authNeeded || errored ? download.totalItems || catalog.total : catalog.total;
-  const doneItems = activeJob || completed || authNeeded || errored ? download.doneItems : catalog.doneItems;
-  const totalBytes = activeJob || completed || authNeeded || errored ? download.totalBytes || catalog.totalBytes : catalog.totalBytes;
-  const savedBytes = activeJob || completed || authNeeded || errored ? download.doneBytes : catalog.doneBytes;
-  const failedItems = completed || errored || authNeeded || activeJob ? download.failedItems : catalog.failedItems;
+  const usingJob = activeJob || completed || authNeeded || errored;
+  const totalItems = usingJob ? download.totalItems || catalog.total : catalog.total;
+  const doneItems = usingJob ? download.doneItems : catalog.doneItems;
+  const totalBytes = usingJob ? download.totalBytes || catalog.totalBytes : catalog.totalBytes;
+  const savedBytes = usingJob ? download.doneBytes : catalog.doneBytes;
+  const failedItems = usingJob ? download.failedItems : catalog.failedItems;
+  const md5VerifiedItems = usingJob ? download.md5VerifiedItems : catalog.md5VerifiedItems;
+  const sizeOnlyItems = usingJob ? download.sizeOnlyItems : catalog.sizeOnlyItems;
 
   const activeBytes = activeJob ? download.active.reduce((sum, f) => sum + Math.min(f.bytesDone, f.size || f.bytesDone), 0) : 0;
   const pct = totalBytes > 0 ? percent(savedBytes + activeBytes, totalBytes) : percent(doneItems, totalItems);
@@ -423,7 +426,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <p className="section-copy">
               {paused
                 ? "The server has closed its open connections. Resume anywhere, anytime — partial files carry on from their last byte."
-                : `${pluralize(remainingItems, "file")} still to go. Each file is checked before it is filed away.`}
+                : `${pluralize(remainingItems, "file")} still to go. Each file is checked before it is filed away — size always, MD5 when Amazon reports it.`}
             </p>
           </div>
           <ProgressRing value={pct} tone={paused ? "warn" : "accent"} size={116} stroke={10}>
@@ -442,6 +445,8 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           <Metric label="Time left" value={paused ? "—" : formatDuration(download.etaSeconds)} />
           <Metric label="Data" value={`${formatBytes(savedBytes + activeBytes)} / ${formatBytes(totalBytes)}`} />
         </div>
+
+        <VerificationLine md5={download.md5VerifiedItems} sizeOnly={download.sizeOnlyItems} />
 
         <div className="active-files">
           <div className="active-files-head">
@@ -519,6 +524,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           <Metric label="Data" value={`${formatBytes(savedBytes)} / ${formatBytes(totalBytes)}`} />
           <Metric label="Failed" value={String(failedItems)} />
         </div>
+        <VerificationLine md5={download.md5VerifiedItems} sizeOnly={download.sizeOnlyItems} />
         <div className="archive-actions">
           <button type="button" className="btn btn-primary" onClick={openConnect}>
             Reconnect Amazon Photos <ArrowUpRight size={16} aria-hidden="true" />
@@ -554,6 +560,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <p>{download.error}</p>
           </div>
         )}
+        <VerificationLine md5={download.md5VerifiedItems} sizeOnly={download.sizeOnlyItems} />
         <div className="archive-actions">
           <button type="button" className="btn btn-primary" onClick={() => run("start", api.startDownload)} disabled={busy !== null}>
             {busy === "start" ? <Spinner /> : <RotateCcw size={16} aria-hidden="true" />} Try again
@@ -577,8 +584,8 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <h2 className="section-title">{hasFailures ? "Most of it made it home." : "Every file is home."}</h2>
             <p className="section-copy">
               {hasFailures
-                ? `${formatNumber(download.doneItems)} files are safely saved. ${pluralize(download.failedItems, "file")} could not be saved this time — retrying only touches those.`
-                : `${formatNumber(download.doneItems)} originals are safely in ${settings.destination}. Their names, sizes, and checksums were checked before filing.`}
+                ? `${formatNumber(download.doneItems)} files are safely saved. ${pluralize(download.failedItems, "file")} could not be saved this time — retrying only touches those. ${verificationSummary(download.md5VerifiedItems, download.sizeOnlyItems)}`
+                : `${formatNumber(download.doneItems)} originals are safely in ${settings.destination}. ${verificationSummary(download.md5VerifiedItems, download.sizeOnlyItems)}`}
             </p>
           </div>
           <ProgressRing value={hasFailures ? pct : 100} tone={hasFailures ? "warn" : "success"} size={116} stroke={10} ariaLabel={hasFailures ? `${Math.round(pct)} percent complete` : "Complete"}>
@@ -596,8 +603,16 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         <div className="metric-row">
           <Metric label="Saved" value={`${formatNumber(download.doneItems)} / ${formatNumber(download.totalItems)}`} />
           <Metric label="Data" value={formatBytes(download.doneBytes)} />
-          <Metric label="Failed" value={String(download.failedItems)} tone={hasFailures ? "warn" : undefined} />
-          <Metric label="Finished" value={download.finishedAt ? relativeTime(download.finishedAt) : "just now"} />
+          {hasFailures ? (
+            <Metric label="Failed" value={String(download.failedItems)} tone="warn" />
+          ) : (
+            <Metric label="MD5 verified" value={`${formatNumber(download.md5VerifiedItems)} / ${formatNumber(download.doneItems)}`} tone={download.sizeOnlyItems > 0 ? "warn" : undefined} />
+          )}
+          {hasFailures ? (
+            <Metric label="MD5 verified" value={`${formatNumber(download.md5VerifiedItems)} / ${formatNumber(download.doneItems)}`} tone={download.sizeOnlyItems > 0 ? "warn" : undefined} />
+          ) : (
+            <Metric label="Finished" value={download.finishedAt ? relativeTime(download.finishedAt) : "just now"} />
+          )}
         </div>
         <div className="archive-actions">
           {hasFailures ? (
@@ -630,7 +645,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             </Pill>
             <h2 className="section-title">Every file is home.</h2>
             <p className="section-copy">
-              {formatNumber(catalog.doneItems)} originals are safely in {settings.destination}. Count again whenever the Amazon library grows — finished files will be skipped.
+              {formatNumber(catalog.doneItems)} originals are safely in {settings.destination}. {verificationSummary(catalog.md5VerifiedItems, catalog.sizeOnlyItems)} Count again whenever the Amazon library grows — finished files will be skipped.
             </p>
           </div>
           <ProgressRing value={100} tone="success" size={116} stroke={10} ariaLabel="Complete">
@@ -640,8 +655,8 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         <div className="metric-row">
           <Metric label="Saved" value={`${formatNumber(catalog.doneItems)} / ${formatNumber(catalog.total)}`} />
           <Metric label="Data" value={formatBytes(catalog.doneBytes)} />
+          <Metric label="MD5 verified" value={`${formatNumber(catalog.md5VerifiedItems)} / ${formatNumber(catalog.doneItems)}`} tone={catalog.sizeOnlyItems > 0 ? "warn" : undefined} />
           <Metric label="Last counted" value={catalog.scannedAt ? relativeTime(catalog.scannedAt) : "—"} />
-          <Metric label="Photos" value={formatNumber(catalog.photos)} />
         </div>
         <div className="archive-actions">
           <button type="button" className="btn btn-primary" onClick={() => run("scan", api.scan)} disabled={busy !== null}>
@@ -697,7 +712,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           <p className="section-copy">
             {hasProgress
               ? `${pluralize(totalItems - doneItems, "file")} remain. Finished files are skipped and partial downloads pick up from their last byte.`
-              : `All ${formatNumber(totalItems)} files are counted and ready. Homeward will fetch originals at a gentle pace, verify each one, and file them into year and month folders.`}
+              : `All ${formatNumber(totalItems)} files are counted and ready. Homeward will fetch originals at a gentle pace, check each one's size (and MD5 when Amazon reports it), and file them into year and month folders.`}
           </p>
         </div>
         <ProgressRing value={pct} tone={hasProgress ? "forest" : "accent"} size={116} stroke={10}>
@@ -714,6 +729,14 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         <Metric label="Data left" value={formatBytes(remainingBytes)} />
         <Metric label="Free space" value={catalog.availableBytes != null ? formatBytes(catalog.availableBytes) : "—"} tone={insufficientSpace ? "warn" : undefined} />
       </div>
+      {hasProgress ? (
+        <VerificationLine md5={catalog.md5VerifiedItems} sizeOnly={catalog.sizeOnlyItems} />
+      ) : (
+        <p className="verify-hint">
+          <ShieldCheck size={14} aria-hidden="true" />
+          Size is checked for every file; MD5 is checked whenever Amazon reports it.
+        </p>
+      )}
       {insufficientSpace && (
         <div className="callout callout--warn">
           <CircleAlert size={17} aria-hidden="true" />
@@ -756,6 +779,29 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: "
       <span className="metric-label">{label}</span>
       <span className="metric-value">{value}</span>
     </div>
+  );
+}
+
+function verificationSummary(md5: number, sizeOnly: number): string {
+  const total = md5 + sizeOnly;
+  if (total === 0) return "";
+  if (sizeOnly === 0) {
+    return `All ${formatNumber(total)} were verified against Amazon's size and MD5.`;
+  }
+  return `${formatNumber(md5)} were verified against Amazon's size and MD5; ${formatNumber(sizeOnly)} ${sizeOnly === 1 ? "was" : "were"} verified by size only because Amazon did not report a digest.`;
+}
+
+function VerificationLine({ md5, sizeOnly }: { md5: number; sizeOnly: number }) {
+  const saved = md5 + sizeOnly;
+  if (saved === 0) return null;
+  return (
+    <p className="verify-line">
+      <ShieldCheck size={15} aria-hidden="true" />
+      <span>
+        <strong>{formatNumber(md5)}</strong> of {formatNumber(saved)} saved {saved === 1 ? "file" : "files"} verified with MD5
+        {sizeOnly > 0 ? ` · ${formatNumber(sizeOnly)} by size only` : ""}
+      </span>
+    </p>
   );
 }
 

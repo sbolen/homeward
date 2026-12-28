@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"net/url"
 	"path/filepath"
 	"testing"
 	"time"
@@ -22,6 +24,160 @@ func sampleCatalog() []CatalogItem {
 		{ID: "a", Name: "a.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 100, MD5: "aaa", ContentDate: "2024-05-01T00:00:00.000Z", CreatedDate: "2024-05-02T00:00:00.000Z", LocalPath: "2024/05/a.jpg"},
 		{ID: "b", Name: "b.mp4", ContentType: "video/mp4", MediaKind: "video", Size: 200, MD5: "bbb", ContentDate: "2023-01-01T00:00:00.000Z", CreatedDate: "2023-01-02T00:00:00.000Z", LocalPath: "2023/01/b.mp4"},
 		{ID: "c", Name: "c.png", ContentType: "image/png", MediaKind: "photo", Size: 300, MD5: "ccc", ContentDate: "", CreatedDate: "2025-02-03T00:00:00.000Z", LocalPath: "2025/02/c.png"},
+	}
+}
+
+func TestVerificationLevelsAcrossDoneRescanAndRuns(t *testing.T) {
+	ctx := context.Background()
+	s := openTestStore(t)
+
+	items := []CatalogItem{
+		{ID: "with-md5", Name: "with.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 100, MD5: "abc", ContentDate: "2024-01-01T00:00:00.000Z", CreatedDate: "2024-01-01T00:00:00.000Z", LocalPath: "2024/01/with.jpg"},
+		{ID: "no-md5", Name: "without.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 200, MD5: "", ContentDate: "2024-01-02T00:00:00.000Z", CreatedDate: "2024-01-02T00:00:00.000Z", LocalPath: "2024/01/without.jpg"},
+		{ID: "gains-md5", Name: "gains.jpg", ContentType: "image/jpeg", MediaKind: "photo", Size: 300, MD5: "", ContentDate: "2024-01-03T00:00:00.000Z", CreatedDate: "2024-01-03T00:00:00.000Z", LocalPath: "2024/01/gains.jpg"},
+	}
+	if err := s.ReplaceCatalog(ctx, items, CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatal(err)
+	}
+	_ = s.MarkDone(ctx, "with-md5", "2024/01/with.jpg", 100)
+	_ = s.MarkDone(ctx, "no-md5", "2024/01/without.jpg", 200)
+	_ = s.MarkDone(ctx, "gains-md5", "2024/01/gains.jpg", 300)
+
+	done, total, err := s.ListItems(ctx, ItemFilter{Status: "done"})
+	if err != nil || total != 3 {
+		t.Fatalf("ListItems: total=%d err=%v", total, err)
+	}
+	levels := map[string]string{}
+	for _, it := range done {
+		levels[it.ID] = it.VerificationLevel
+	}
+	if levels["with-md5"] != VerificationSizeAndMD5 {
+		t.Errorf("with-md5 level = %q, want %q", levels["with-md5"], VerificationSizeAndMD5)
+	}
+	if levels["no-md5"] != VerificationSizeOnly || levels["gains-md5"] != VerificationSizeOnly {
+		t.Errorf("size-only levels = %q / %q", levels["no-md5"], levels["gains-md5"])
+	}
+
+	sum, err := s.Summary(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.MD5VerifiedItems != 1 || sum.SizeOnlyItems != 2 || sum.DoneItems != 3 {
+		t.Fatalf("summary verification counts: %+v", sum)
+	}
+
+	runID, err := s.StartRun(ctx, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.FinishRun(ctx, runID, "stopped", 3, 0, 600, ""); err != nil {
+		t.Fatal(err)
+	}
+	runs, err := s.RecentRuns(ctx, 5)
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("runs: %+v err=%v", runs, err)
+	}
+	if runs[0].MD5VerifiedItems != 1 || runs[0].SizeOnlyItems != 2 {
+		t.Fatalf("run verification counts: %+v", runs[0])
+	}
+
+	// An unchanged rescan preserves the recorded verification levels.
+	if err := s.ReplaceCatalog(ctx, items, CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatal(err)
+	}
+	again, _, _ := s.ListItems(ctx, ItemFilter{})
+	for _, it := range again {
+		if it.Status != StatusDone || it.VerificationLevel != levels[it.ID] {
+			t.Fatalf("rescan changed verification state for %s: %+v", it.ID, it)
+		}
+	}
+
+	// If Amazon later supplies an MD5 for a previously size-only item, it
+	// returns to pending so the file can be verified against the digest.
+	updated := append([]CatalogItem(nil), items...)
+	updated[2].MD5 = "newdigest"
+	if err := s.ReplaceCatalog(ctx, updated, CatalogMeta{ScannedAt: time.Now(), AmazonTotal: 3, Found: 3, Complete: true}); err != nil {
+		t.Fatal(err)
+	}
+	recheck, _, _ := s.ListItems(ctx, ItemFilter{Query: "gains.jpg"})
+	if len(recheck) != 1 || recheck[0].Status != StatusPending || recheck[0].VerificationLevel != "" {
+		t.Fatalf("item gaining an MD5 was not reset: %+v", recheck)
+	}
+	sum, _ = s.Summary(ctx)
+	if sum.MD5VerifiedItems != 1 || sum.SizeOnlyItems != 1 || sum.DoneItems != 2 {
+		t.Fatalf("summary after MD5 gain: %+v", sum)
+	}
+}
+
+func TestOpenMigratesVerificationColumns(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "old.db")
+	u := &url.URL{Scheme: "file", Path: filepath.ToSlash(path)}
+	raw, err := sql.Open("sqlite", u.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldSchema := `
+	CREATE TABLE items (
+		id TEXT PRIMARY KEY, name TEXT NOT NULL, content_type TEXT NOT NULL DEFAULT '',
+		media_kind TEXT NOT NULL DEFAULT 'other', size INTEGER NOT NULL DEFAULT 0,
+		md5 TEXT NOT NULL DEFAULT '', content_date TEXT NOT NULL DEFAULT '',
+		created_date TEXT NOT NULL DEFAULT '', local_path TEXT NOT NULL DEFAULT '',
+		status TEXT NOT NULL DEFAULT 'pending', downloaded_size INTEGER NOT NULL DEFAULT 0,
+		error TEXT NOT NULL DEFAULT '', attempts INTEGER NOT NULL DEFAULT 0,
+		in_catalog INTEGER NOT NULL DEFAULT 1, completed_at TEXT NOT NULL DEFAULT ''
+	);
+	CREATE TABLE runs (
+		id INTEGER PRIMARY KEY AUTOINCREMENT, started_at TEXT NOT NULL,
+		finished_at TEXT NOT NULL DEFAULT '', status TEXT NOT NULL,
+		total_items INTEGER NOT NULL DEFAULT 0, done_items INTEGER NOT NULL DEFAULT 0,
+		failed_items INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0,
+		error TEXT NOT NULL DEFAULT ''
+	);
+	CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+	INSERT INTO settings (key, value) VALUES ('catalog_meta', '{"scannedAt":"2026-01-01T00:00:00Z","amazonTotal":3,"found":3,"complete":true}');
+	INSERT INTO items (id, name, size, md5, local_path, status, in_catalog, completed_at) VALUES
+		('old-md5', 'a.jpg', 10, 'abc', '2024/01/a.jpg', 'done', 1, '2026-01-01T00:00:00Z'),
+		('old-size', 'b.jpg', 20, '', '2024/01/b.jpg', 'done', 1, '2026-01-01T00:00:00Z'),
+		('old-pending', 'c.jpg', 30, 'def', '2024/01/c.jpg', 'pending', 1, '');
+	INSERT INTO runs (started_at, finished_at, status, total_items, done_items, bytes) VALUES
+		('2026-01-01T00:00:00Z', '2026-01-01T00:01:00Z', 'stopped', 3, 2, 30);
+	`
+	if _, err := raw.Exec(oldSchema); err != nil {
+		t.Fatal(err)
+	}
+	raw.Close()
+
+	s, err := Open(path)
+	if err != nil {
+		t.Fatalf("Open old database: %v", err)
+	}
+	defer s.Close()
+
+	items, _, err := s.ListItems(ctx, ItemFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, it := range items {
+		got[it.ID] = it.VerificationLevel
+	}
+	if got["old-md5"] != VerificationSizeAndMD5 || got["old-size"] != VerificationSizeOnly || got["old-pending"] != "" {
+		t.Fatalf("migrated verification levels: %+v", got)
+	}
+	sum, err := s.Summary(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum.DoneItems != 2 || sum.MD5VerifiedItems != 1 || sum.SizeOnlyItems != 1 || sum.PendingItems != 1 {
+		t.Fatalf("summary after migration: %+v", sum)
+	}
+	runs, err := s.RecentRuns(ctx, 5)
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("runs after migration: %+v err=%v", runs, err)
+	}
+	if runs[0].MD5VerifiedItems != 0 || runs[0].SizeOnlyItems != 0 {
+		t.Fatalf("old run columns not defaulted: %+v", runs[0])
 	}
 }
 

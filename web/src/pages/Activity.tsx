@@ -159,6 +159,12 @@ function RunItem({ run }: { run: RunRecord }) {
           <Download size={13} aria-hidden="true" /> {formatNumber(run.doneItems)} of {formatNumber(run.totalItems)} files
         </span>
         <span>{formatBytes(run.bytes)}</span>
+        {run.md5VerifiedItems + run.sizeOnlyItems > 0 && (
+          <span>
+            {formatNumber(run.md5VerifiedItems)} MD5 verified
+            {run.sizeOnlyItems > 0 ? ` · ${formatNumber(run.sizeOnlyItems)} size-only` : ""}
+          </span>
+        )}
         {run.failedItems > 0 && <span className="run-failed">{formatNumber(run.failedItems)} failed</span>}
       </div>
       {run.error && <p className="run-error">{run.error}</p>}

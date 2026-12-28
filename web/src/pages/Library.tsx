@@ -354,17 +354,24 @@ function LibraryRow({ item, active }: { item: Item; active: boolean }) {
         <span className="cell-muted cell-mono">{formatBytes(item.size)}</span>
       </td>
       <td data-label="Status">
-        {shownStatus === "done" ? (
-          <Pill tone="success">Saved</Pill>
-        ) : shownStatus === "downloading" ? (
-          <Pill tone="accent" dot>
-            Downloading
-          </Pill>
-        ) : shownStatus === "failed" ? (
-          <Pill tone="danger">Failed</Pill>
-        ) : (
-          <Pill tone="neutral">Queued</Pill>
-        )}
+        <div className="status-cell">
+          {shownStatus === "done" ? (
+            <Pill tone="success">Saved</Pill>
+          ) : shownStatus === "downloading" ? (
+            <Pill tone="accent" dot>
+              Downloading
+            </Pill>
+          ) : shownStatus === "failed" ? (
+            <Pill tone="danger">Failed</Pill>
+          ) : (
+            <Pill tone="neutral">Queued</Pill>
+          )}
+          {shownStatus === "done" && item.verificationLevel && (
+            <span className={`verify-tag ${item.verificationLevel === "size-only" ? "verify-tag--size" : ""}`}>
+              {item.verificationLevel === "size+md5" ? "size + MD5" : "size only"}
+            </span>
+          )}
+        </div>
       </td>
       <td data-label="Archive folder">
         <span className="folder-chip">{folder || "—"}</span>

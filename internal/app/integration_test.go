@@ -3,6 +3,7 @@ package app_test
 import (
 	"bytes"
 	"context"
+	"encoding/csv"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -126,6 +127,23 @@ func (e *testEnv) do(method, path string, body any, headers ...map[string]string
 	return resp.StatusCode, raw
 }
 
+// doWithHeader is like do but also returns response headers, for download
+// endpoints such as the manifest export.
+func (e *testEnv) doWithHeader(method, path string) (int, http.Header, []byte) {
+	e.t.Helper()
+	req, err := http.NewRequest(method, e.api.URL+path, nil)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	resp, err := e.client.Do(req)
+	if err != nil {
+		e.t.Fatalf("%s %s: %v", method, path, err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, resp.Header.Clone(), raw
+}
+
 func (e *testEnv) state() app.StateResponse {
 	e.t.Helper()
 	status, raw := e.do(http.MethodGet, "/api/state", nil)
@@ -220,9 +238,11 @@ func (e *testEnv) verifyArchive(state app.StateResponse) {
 		if st.Size() != it.Size {
 			e.t.Errorf("item %s size = %d, want %d", it.ID, st.Size(), it.Size)
 		}
-		sum, err := archive.MD5File(full)
-		if err != nil || !strings.EqualFold(sum, it.MD5) {
-			e.t.Errorf("item %s md5 = %q, want %q (err %v)", it.ID, sum, it.MD5, err)
+		if it.MD5 != "" {
+			sum, err := archive.MD5File(full)
+			if err != nil || !strings.EqualFold(sum, it.MD5) {
+				e.t.Errorf("item %s md5 = %q, want %q (err %v)", it.ID, sum, it.MD5, err)
+			}
 		}
 	}
 	parts, _ := filepath.Glob(filepath.Join(e.photosDir, ".homeward", "parts", "*.part"))
@@ -232,7 +252,9 @@ func (e *testEnv) verifyArchive(state app.StateResponse) {
 }
 
 func TestConnectScanDownloadAndVerify(t *testing.T) {
-	env := newTestEnv(t, fakeamazon.Options{Count: 36, Seed: 4})
+	// Every fourth synthetic node omits MD5 so both verification levels are
+	// exercised end to end: 27 nodes with MD5 and 9 size-only nodes.
+	env := newTestEnv(t, fakeamazon.Options{Count: 36, Seed: 4, NoMD5Every: 4})
 
 	initial := env.state()
 	if initial.Connection.Connected || initial.Catalog.Scanned {
@@ -264,6 +286,11 @@ func TestConnectScanDownloadAndVerify(t *testing.T) {
 		t.Fatal("state payload leaked cookie values")
 	}
 
+	// A manifest is only available once a catalog exists.
+	if status, raw := env.do(http.MethodGet, "/api/manifest?format=json", nil); status != http.StatusConflict {
+		t.Fatalf("manifest before scan: status=%d body=%s", status, raw)
+	}
+
 	scanned := env.scanAndWait()
 	if scanned.Catalog.Total != 36 || scanned.Catalog.Complete != true || len(scanned.Catalog.Warnings) != 0 {
 		t.Fatalf("unexpected catalog: %+v", scanned.Catalog)
@@ -288,7 +315,113 @@ func TestConnectScanDownloadAndVerify(t *testing.T) {
 	if done.Catalog.DoneItems != 36 || done.Catalog.FailedItems != 0 {
 		t.Fatalf("catalog after download: %+v", done.Catalog)
 	}
+	const wantMD5, wantSizeOnly = 27, 9
+	if done.Download.MD5VerifiedItems != wantMD5 || done.Download.SizeOnlyItems != wantSizeOnly {
+		t.Fatalf("job verification counts: md5=%d size-only=%d, want %d/%d", done.Download.MD5VerifiedItems, done.Download.SizeOnlyItems, wantMD5, wantSizeOnly)
+	}
+	if done.Catalog.MD5VerifiedItems != wantMD5 || done.Catalog.SizeOnlyItems != wantSizeOnly {
+		t.Fatalf("catalog verification counts: md5=%d size-only=%d, want %d/%d", done.Catalog.MD5VerifiedItems, done.Catalog.SizeOnlyItems, wantMD5, wantSizeOnly)
+	}
 	env.verifyArchive(done)
+
+	// Each item reports the verification level implied by its remote digest.
+	items := env.allItems()
+	md5Items, sizeOnlyItems := 0, 0
+	for _, it := range items {
+		switch {
+		case it.MD5 != "":
+			md5Items++
+			if it.Status != store.StatusDone || it.VerificationLevel != store.VerificationSizeAndMD5 {
+				t.Fatalf("item with MD5 has status=%s level=%q", it.Status, it.VerificationLevel)
+			}
+		default:
+			sizeOnlyItems++
+			if it.Status != store.StatusDone || it.VerificationLevel != store.VerificationSizeOnly {
+				t.Fatalf("item without MD5 has status=%s level=%q", it.Status, it.VerificationLevel)
+			}
+		}
+	}
+	if md5Items != wantMD5 || sizeOnlyItems != wantSizeOnly {
+		t.Fatalf("item digest coverage: md5=%d size-only=%d", md5Items, sizeOnlyItems)
+	}
+
+	// The manifest includes verification level, coverage, and no credentials.
+	status, headers, manifestBody := env.doWithHeader(http.MethodGet, "/api/manifest?format=json")
+	if status != http.StatusOK {
+		t.Fatalf("manifest json: status=%d body=%s", status, manifestBody)
+	}
+	if cd := headers.Get("Content-Disposition"); !strings.Contains(cd, `filename="homeward-manifest.json"`) {
+		t.Fatalf("manifest Content-Disposition = %q", cd)
+	}
+	if strings.Contains(string(manifestBody), "SUPERSECRET") {
+		t.Fatal("manifest leaked cookie values")
+	}
+	var manifest app.Manifest
+	if err := json.Unmarshal(manifestBody, &manifest); err != nil {
+		t.Fatalf("decode manifest: %v", err)
+	}
+	if manifest.SchemaVersion != app.ManifestSchemaVersion || manifest.Generator != "homeward" {
+		t.Fatalf("manifest header: %+v", manifest)
+	}
+	if manifest.Archive.SavedItems != 36 || manifest.Archive.MD5VerifiedItems != wantMD5 || manifest.Archive.SizeOnlyItems != wantSizeOnly {
+		t.Fatalf("manifest archive counts: %+v", manifest.Archive)
+	}
+	if len(manifest.Items) != 36 {
+		t.Fatalf("manifest items = %d, want 36", len(manifest.Items))
+	}
+	for _, mi := range manifest.Items {
+		if mi.Checksum != nil && mi.VerificationLevel != store.VerificationSizeAndMD5 {
+			t.Fatalf("manifest item with checksum has level %q", mi.VerificationLevel)
+		}
+		if mi.Checksum == nil && mi.VerificationLevel != store.VerificationSizeOnly {
+			t.Fatalf("manifest item without checksum has level %q", mi.VerificationLevel)
+		}
+	}
+	// Disconnecting later does not break manifest export, but here the
+	// marketplace is recorded while the account is connected.
+	if manifest.Source.Provider != "amazon" || manifest.Source.Marketplace != "amazon.com" {
+		t.Fatalf("manifest source: %+v", manifest.Source)
+	}
+	status, headers, csvBody := env.doWithHeader(http.MethodGet, "/api/manifest?format=csv")
+	if status != http.StatusOK {
+		t.Fatalf("manifest csv: status=%d body=%s", status, csvBody)
+	}
+	if ct := headers.Get("Content-Type"); !strings.HasPrefix(ct, "text/csv") {
+		t.Fatalf("manifest csv content type = %q", ct)
+	}
+	rows, err := csv.NewReader(bytes.NewReader(csvBody)).ReadAll()
+	if err != nil {
+		t.Fatalf("parse manifest csv: %v", err)
+	}
+	if len(rows) != 37 {
+		t.Fatalf("csv rows = %d, want 37 (header + 36 items)", len(rows))
+	}
+	headerIndex := map[string]int{}
+	for i, name := range rows[0] {
+		headerIndex[name] = i
+	}
+	for _, col := range []string{"verification_level", "checksum_algorithm", "checksum_value", "size_bytes", "status"} {
+		if _, ok := headerIndex[col]; !ok {
+			t.Fatalf("csv missing column %q: %v", col, rows[0])
+		}
+	}
+	csvMD5, csvSizeOnly := 0, 0
+	for _, row := range rows[1:] {
+		switch row[headerIndex["verification_level"]] {
+		case store.VerificationSizeAndMD5:
+			csvMD5++
+		case store.VerificationSizeOnly:
+			csvSizeOnly++
+		default:
+			t.Fatalf("csv row has unknown verification level %q", row[headerIndex["verification_level"]])
+		}
+	}
+	if csvMD5 != wantMD5 || csvSizeOnly != wantSizeOnly {
+		t.Fatalf("csv verification counts: md5=%d size-only=%d", csvMD5, csvSizeOnly)
+	}
+	if status, _ := env.do(http.MethodGet, "/api/manifest?format=xml", nil); status != http.StatusBadRequest {
+		t.Fatalf("unsupported manifest format status = %d, want 400", status)
+	}
 
 	entries, _ := os.ReadDir(env.photosDir)
 	visibleFiles := 0
@@ -314,6 +447,9 @@ func TestConnectScanDownloadAndVerify(t *testing.T) {
 	if len(done.Runs) != 1 || done.Runs[0].Status != "complete" || done.Runs[0].DoneItems != 36 {
 		t.Fatalf("unexpected runs: %+v", done.Runs)
 	}
+	if done.Runs[0].MD5VerifiedItems != wantMD5 || done.Runs[0].SizeOnlyItems != wantSizeOnly {
+		t.Fatalf("run verification counts: %+v", done.Runs[0])
+	}
 
 	// Starting again with nothing left must be refused cleanly.
 	status, raw = env.do(http.MethodPost, "/api/download/start", map[string]any{})
@@ -325,6 +461,9 @@ func TestConnectScanDownloadAndVerify(t *testing.T) {
 	again := env.scanAndWait()
 	if again.Catalog.DoneItems != 36 || again.Catalog.DoneBytes != again.Catalog.TotalBytes {
 		t.Fatalf("rescan lost saved state: %+v", again.Catalog)
+	}
+	if again.Catalog.MD5VerifiedItems != wantMD5 || again.Catalog.SizeOnlyItems != wantSizeOnly {
+		t.Fatalf("rescan changed verification coverage: %+v", again.Catalog)
 	}
 	env.verifyArchive(again)
 

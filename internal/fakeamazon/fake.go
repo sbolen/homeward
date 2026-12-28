@@ -33,6 +33,9 @@ type Options struct {
 	ChunkDelay   time.Duration
 	DownloadFail int // number of initial downloads that return FailStatus
 	FailStatus   int
+	// NoMD5Every omits the remote MD5 digest for every Nth generated node
+	// (1-based). Zero keeps MD5 on every node.
+	NoMD5Every int
 }
 
 type record struct {
@@ -165,7 +168,9 @@ func (s *Server) generate() {
 		n := amazon.Node{ID: id, Name: name, Kind: "FILE", CreatedDate: formatTS(created)}
 		n.ContentProperties.ContentType = contentType
 		n.ContentProperties.Size = int64(size)
-		n.ContentProperties.MD5 = hex.EncodeToString(sum[:])
+		if s.opts.NoMD5Every == 0 || (i+1)%s.opts.NoMD5Every != 0 {
+			n.ContentProperties.MD5 = hex.EncodeToString(sum[:])
+		}
 		n.ContentProperties.ContentDate = formatTS(taken)
 		n.ContentProperties.Extension = strings.TrimPrefix(strings.ToLower(name[strings.LastIndex(name, "."):]), ".")
 		rec := &record{node: n, content: content}

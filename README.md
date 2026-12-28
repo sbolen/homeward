@@ -17,6 +17,8 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 - **Downloads untouched originals.** Every photo and video is fetched to a hidden `.part` file, checked against Amazon's size and MD5 (when reported), and only then renamed into `YYYY/MM/original-name.ext`.
 - **Survives interruptions.** Pause, stop, lose Wi-Fi, or restart the server. Finished files are skipped, partial files resume with HTTP Range requests, and failed files can be retried without touching what is already safe.
 - **Never destructive.** Homeward only lists and downloads. It has no upload, delete, move, or rename calls. Existing local files are never overwritten; a numbered sibling is used instead.
+- **Precise verification records.** Every saved item records whether it was verified by `size+md5` or `size-only`. The overview, library table, run history, and manifest show checksum coverage instead of assuming every file had a digest.
+- **Portable manifest export.** Download a versioned JSON or CSV manifest of every active catalog item with archive path, size, source checksum, verification level, dates, and status. See [`docs/manifest.md`](docs/manifest.md).
 - **Looks after itself.** SQLite tracks the catalog, per-file state, run history, and a live activity feed. The overview shows free space, library shape by year, and anything needing attention before you start.
 - **One portable binary.** The React interface is embedded with `go:embed`, so production needs no Node.js or database server. That keeps the eventual Docker/Unraid image a single small container.
 
@@ -83,7 +85,7 @@ flowchart LR
   B --> C[(SQLite catalog)]
   C --> D[Bounded worker pool]
   D --> E[.homeward/parts/*.part]
-  E -->|size + MD5 verified| F[photos/YYYY/MM/original-name]
+  E -->|size verified; MD5 when reported| F[photos/YYYY/MM/original-name]
   D --> C
   F --> G[Embedded React UI]
   C --> G
@@ -93,8 +95,8 @@ flowchart LR
 2. **Count.** `/drive/v1/search` is queried with `type:(PHOTOS OR VIDEOS)`, sorted by upload date. A library covering many years starts as wide date windows; any window reporting more than 4,000 items is split in half recursively, down to one-minute windows, and very dense windows paginate. Everything is deduplicated by node id and the final total is checked against Amazon's own count.
 3. **Plan.** Paths are assigned deterministically as `YYYY/MM/<sanitized original name>`. Capture date wins over upload date, and undated files go to `unknown/`. Same-day duplicate names both receive a short node-id suffix instead of overwriting each other.
 4. **Download.** A small worker pool (3 by default, configurable 1–8) requests signed original downloads. Files stream into `<photos>/.homeward/parts/`. Interrupted files resume with `Range: bytes=N-`; servers that ignore Range restart cleanly. Retryable network, throttling, and server errors back off with jitter. Amazon 401s pause the run as `auth_required` instead of hammering the API.
-5. **Verify and file.** A file is renamed to its real name only after its byte count matches and, when Amazon provides one, its MD5 matches. MD5 mismatches discard the part and retry fresh. If a different file already occupies the destination, a numbered sibling such as `IMG (2).JPG` is chosen and the catalog is updated.
-6. **Record.** Every finished file, failure, milestone, and run is recorded. A rescan keeps completed items marked done as long as their remote size/checksum is unchanged; items that disappeared from Amazon stay on disk and in the database but leave the active catalog.
+5. **Verify and file.** A file is renamed to its real name only after its byte count matches and, when Amazon provides one, its MD5 matches. MD5 mismatches discard the part and retry fresh. Each saved item records its verification level: `size+md5` when a digest was checked, otherwise `size-only`. Missing digests never block a download. If a different file already occupies the destination, a numbered sibling such as `IMG (2).JPG` is chosen and the catalog is updated.
+6. **Record and export.** Every finished file, failure, milestone, and run is recorded with checksum coverage. A rescan keeps completed items marked done as long as their remote size/checksum is unchanged; items that disappeared from Amazon stay on disk and in the database but leave the active catalog. The current catalog can be exported as a versioned [manifest](docs/manifest.md) in JSON or CSV.
 
 ### Archive layout
 
@@ -138,7 +140,7 @@ Homeward is designed for a **single user on a private machine**. It is not ready
 - **Unofficial API.** Amazon has no public Photos API. Homeward uses the same private endpoints as the web app; Amazon can change, throttle, or block them without notice. The API layer is isolated in `internal/amazon` so it can be repaired in one place.
 - **Owned active library only.** Family Vault items and albums that are merely shared with another account are not listed. Trash is excluded. Photos and videos are included; other Drive documents are not.
 - **Session expiry.** Browser sessions can expire during a long archive. Homeward stops safely with a **Reconnect** prompt; reconnecting with fresh cookies from the same account lets the run resume.
-- **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, Homeward cannot claim hash verification for that file.
+- **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, the file is recorded as `size-only` and Homeward does not claim hash verification for it. The overview shows how many saved files have MD5 coverage.
 - **Date-based layout only.** Folder hierarchy, albums, and descriptions are not recreated in the archive.
 - **Live validation is partial.** Connection, full-library inventory, and a 365-file partial download have passed on `amazon.com`, with all 365 files matching Amazon's size and MD5. A full video download through the app, a live 401/reconnect cycle, and non-US marketplaces are still unverified. See [the live validation notes](docs/research/amazon-live.md).
 
@@ -176,7 +178,7 @@ make clean        # remove build output and demo state
 
 For hot-reloading UI work, run `make demo` in one terminal (or `go run ./cmd/fakeamazon` plus the server with the two base-URL overrides) and `make dev-ui` in another. Vite proxies `/api` to `127.0.0.1:8787`.
 
-The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, pause/resume, stop/restart, checksum verification, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
+The test suite includes an end-to-end flow over the HTTP API: connect, scan with adaptive date windows, pause/resume, stop/restart, checksum verification with and without remote MD5, manifest JSON/CSV export, non-destructive collision handling, session expiry, failed-file retry, account switching, CSRF rejection, and session-file permissions. None of it needs an Amazon account.
 
 ## Later phases
 
@@ -192,7 +194,7 @@ Planned after this initial local build:
 
 - **Docker image and Unraid template** — multi-stage build, one container, `/config` and `/photos` volumes, PUID/PGID friendly, healthcheck, amd64/arm64.
 - **Access control for container deployments** — a login or proxy-auth mode, trusted-proxy handling, and TLS guidance before binding beyond localhost.
-- **Manifest export** — JSON/CSV of node ids, paths, sizes, MD5s, and capture dates; optional sidecar metadata and album membership.
+- **Richer manifest metadata** — album membership and optional sidecar metadata once album capture ships.
 - **Release automation** — cross-platform binaries, checksums, signed images, and live-account smoke tests.
 - **Linux and Windows polish** — free-space reporting on Windows is currently unavailable.
 
