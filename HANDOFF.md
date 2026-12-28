@@ -444,7 +444,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
    - #14 reverse proxy/TLS docs + `HOMEWARD_PUBLIC_URL`; tested Caddy/nginx against published alpha.3.
    - #13 Unraid template/icon/PUID/PGID entrypoint/docs prepared; published alpha.4; local named-volume tests passed; real Unraid validation deferred by user while focusing on another photo download.
    - Real Unraid host validation completed: fresh install, WebUI/auth, 43,660-item count and small download sample, share/config ownership `99:100`, `session.json` 0600, restart persistence, settings persistence, healthcheck healthy, `docker diff` empty.
-   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status (deployment via `site/README.md` if not already live).
+   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Community Applications submission is still pending.
 
 ---
 
