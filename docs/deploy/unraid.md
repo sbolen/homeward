@@ -6,9 +6,9 @@ The template installs the multi-architecture image from GitHub Container Registr
 
 > **Current image pin:** the template's `<Repository>` tracks `ghcr.io/sbolen/homeward:latest`, which currently resolves to stable `0.3.0`. Pin an exact version tag instead if you want to control upgrades manually.
 
-## Install the template now
+## Install the template
 
-Until Homeward is listed in Community Applications, install the template directly from this repository.
+Homeward is listed in Community Applications; open **Apps** in Unraid, search for **Homeward**, and click **Install**. You can also install the template directly from this repository while waiting for the catalog refresh.
 
 ### Option A: Add the template file to Unraid
 
@@ -34,9 +34,9 @@ Until Homeward is listed in Community Applications, install the template directl
 
 The template includes `<ExtraParams>--user 0:0</ExtraParams>`. This starts the small entrypoint as root only long enough to set ownership on `/config` and `/photos`, then drops privileges to `PUID:PGID` before starting Homeward. The Homeward process itself never runs as root, and `PUID=0`/`PGID=0` are rejected.
 
-### Option B: Community Applications (after publication)
+### Option B: Community Applications
 
-Once the template is accepted into Community Applications and a stable image tag exists:
+Homeward was auto-approved for Community Applications on 2026-12-28; the listing appears after the next catalog build. Once visible:
 
 1. Open **Apps** in Unraid and search for **Homeward**.
 2. Click **Install** and review the same fields listed above.

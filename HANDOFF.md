@@ -20,7 +20,7 @@ This document is the operating manual for continuing the build from another codi
 - **#13 (Unraid template)** and **#33 (auth typography)** are closed; milestone 2 is closed. Real Unraid-host validation passed for fresh install, ownership, restart, image-update persistence, health, and Safari/Firefox auth typography.
 - `docs/stability.md` has the signed-off v0.3 gate and evidence; roadmap #31 is updated.
 - **v0.4 (Multi-source foundation, #15–#19)** may begin but has **not started**. Do not start v0.5 or later before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
-- Community Applications submission for the Unraid template was **submitted and received by the portal on 2026-12-28**, pending review. `ca_profile.xml` is committed and the submission steps/support-thread draft are in `docs/deploy/community-applications.md`. The forum support thread URL has not been added to `<Support>` / `<Forum>` yet; add it when available.
+- Community Applications submission for the Unraid template was **auto-approved on 2026-12-28** (`auto_approved`, Docker apps, non-duplicate); the listing appears after the next CA catalog build. `ca_profile.xml` is committed and the submission steps/support-thread draft are in `docs/deploy/community-applications.md`. The forum support thread URL has not been added to `<Support>` / `<Forum>` yet; `<Support>` points to GitHub issues. Add the forum thread URL when available.
 
 Local workspace notes:
 
@@ -275,11 +275,11 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 
 - `unraid/homeward.xml`: CA repository XML `<Container version="2">`; `<Repository>ghcr.io/sbolen/homeward:latest</Repository>` (currently stable `0.3.0`); bridge network; WebUI `http://[IP]:[PORT:8787]`; `/config` → `/mnt/user/appdata/homeward`; `/photos` → `/mnt/user/photos/homeward`; `<ExtraParams>--user 0:0</ExtraParams>`; config entries for port, paths, PUID 99, PGID 100, UMASK 022, Auth Mode password, Auth Password masked optional, Public URL, Session TTL, Request Delay, Timezone; Support/Project/TemplateURL/Icon/Screenshot raw GitHub URLs; Category `MediaApp:Photos Tools:Utilities`; changelog/date/license.
 - `unraid/icon.png`: 512×512 PNG rendered from the sacred geometry favicon; raw URL returns 200.
-- `docs/deploy/unraid.md`: install via template file or future CA; template reference; ownership; update/rollback; verified real-host checklist; troubleshooting; CA submission steps; states that issue #13 is closed.
+- `docs/deploy/unraid.md`: install via CA or template file; template reference; ownership; update/rollback; verified real-host checklist; troubleshooting; CA submission steps; states that issue #13 is closed.
 - Local validation: `--user 0:0 -e PUID=99 -e PGID=100` with published images and named volumes → PID 1 UID/GID 99:100, `/config` db/session/photos owned 99:100, `session.json` 0600; full synthetic flow (6 scan/download) success; recreate with same volumes preserved auth hash, Amazon connection, catalog, done count, concurrency setting, photos.
 - **Real Unraid host validation (2026-12-28):** user installed the template, completed first-run password setup, connected Amazon account, counted 43,660 items and downloaded a sample, verified files under `/mnt/user/photos/homeward/YYYY/MM/` and config files owned `99:100` with `session.json` mode `0600`, restarted and resumed, confirmed settings/connection persistence, updated to stable `0.3.0` with catalog/session/settings/archive intact, About/`/api/health` showing `0.3.0`, healthcheck `healthy`, `docker diff` empty. Auth typography rechecked on Safari and Firefox on macOS.
 - **macOS Docker Desktop gotcha:** bind-mount ownership showed 0:0 via `stat` depending on exec user in Docker Desktop virtualization; named volumes correctly showed 99:100. Don't treat that as an entrypoint bug; verify real Linux/Unraid behavior on the host.
-- **Community Applications submission:** submitted and received by the portal on 2026-12-28; pending review. Template has stable `latest` tag, validated XML, icon, changelog, and `ca_profile.xml` at root. `docs/deploy/community-applications.md` has the submission checklist, listing details, and support-thread draft. Add the forum thread URL to `<Support>`/`<Forum>` when available; do not announce a CA listing until accepted/published.
+- **Community Applications submission:** auto-approved on 2026-12-28 (`auto_approved`, Docker apps, non-duplicate); listing appears after the next CA catalog build. Template has stable `latest` tag, validated XML, icon, changelog, and `ca_profile.xml` at root. `docs/deploy/community-applications.md` has the submission checklist, listing details, and support-thread draft. Add a forum thread URL to `<Support>`/`<Forum>` when available; `<Support>` currently points to GitHub issues.
 
 ---
 
@@ -384,9 +384,9 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 ## 11. Known limitations / open items / gotchas
 
-1. **#13 and #33 are closed; v0.3 gate signed off** — stable `v0.3.0`/`latest` published, template tracks `latest`, real Unraid host validation and auth typography recheck passed. Community Applications submission received by the portal on 2026-12-28; awaiting review.
+1. **#13 and #33 are closed; v0.3 gate signed off** — stable `v0.3.0`/`latest` published, template tracks `latest`, real Unraid host validation and auth typography recheck passed. Community Applications submission was auto-approved on 2026-12-28; listing appears after the next catalog build.
 2. **v0.3 complete; v0.4 not started** — do not start v0.5+ before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
-3. **Unraid template pin / CA support field** — template intentionally tracks `latest` (currently `0.3.0`); `<Support>` still points to GitHub issues and may need an Unraid forum thread for Community Applications review.
+3. **Unraid template pin / CA support field** — template intentionally tracks `latest` (currently `0.3.0`); CA approved with `<Support>` pointing to GitHub issues. A forum support thread is optional; add its URL to `<Support>`/`<Forum>` when created.
 4. **Local old catalog references missing photos** — photos intentionally deleted; `data/homeward.db` remains. Connecting a different Amazon account clears prior catalog automatically. Do not delete `data/` without explicit user request. If user wants a clean start for their new library, ask/confirm first.
 5. **No `session.json`**; no Amazon account connected. Local binary loopback auth is off by default; container auth defaults password. On launch for user, paste cookies only into the UI.
 6. **OAuth callbacks not implemented yet** — `HOMEWARD_PUBLIC_URL` is validated/stored only; future milestones build provider OAuth callbacks from it.
@@ -445,7 +445,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
    - #14 reverse proxy/TLS docs + `HOMEWARD_PUBLIC_URL`; tested Caddy/nginx against published alpha.3.
    - #13 Unraid template/icon/PUID/PGID entrypoint/docs prepared; published alpha.4; local named-volume tests passed; real Unraid validation deferred by user while focusing on another photo download.
    - Real Unraid host validation completed: fresh install, WebUI/auth, 43,660-item count and small download sample, share/config ownership `99:100`, `session.json` 0600, restart persistence, settings persistence, healthcheck healthy, `docker diff` empty.
-   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Added `ca_profile.xml` and `docs/deploy/community-applications.md`; Community Applications submission received by the portal on 2026-12-28 (pending review).
+   - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Added `ca_profile.xml` and `docs/deploy/community-applications.md`; Community Applications submission auto-approved on 2026-12-28 (listing appears after next catalog build).
 
 ---
 
@@ -453,7 +453,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 1. Check `git status`, current branch, and recent commits. v0.3 is signed off and `v0.3.0` is the latest stable release.
 2. If the user is ready for the next milestone: v0.4 (`#15`–`#19`, multi-source foundation) may begin now; it has not started. Do not start v0.5+ before v0.4 sign-off.
-3. If the user wants to finish distributing the Unraid template: follow `docs/deploy/community-applications.md` — create the forum support thread, update `<Support>` and `<Forum>`, then submit the repository at `ca.unraid.net/submit/new`. Do not claim CA listing until accepted.
+3. Unraid template is auto-approved in Community Applications (2026-12-28); listing appears after the next catalog build. Optionally create the forum support thread later and update `<Support>`/`<Forum>`; do not claim forum support thread exists until created.
 4. If the user deploys website changes: follow `site/README.md` (`cf deploy .` from `site/` after dry run); do not add third-party scripts beyond the allowed Cloudflare Web Analytics beacon.
 5. If helping with a real Amazon download: start `./bin/homeward` (rebuild with `make build` if needed) on `127.0.0.1:8787`, let user paste cookies in the UI, and do not print/copy/request credentials. Respect the deleted `photos/` and retained `data/`; ask before deleting or replacing user data.
 6. Never mark issues/checklists complete without evidence; keep existing tests/race/vet/build passing; keep docs and GitHub issue/milestone state synchronized with repository changes.

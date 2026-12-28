@@ -1,6 +1,6 @@
 # Community Applications submission
 
-Homeward's Unraid template is validated on a real Unraid host and ready for submission to [Unraid Community Applications](https://ca.unraid.net/submit). Community Applications scans this public GitHub repository, parses the template XML and `ca_profile.xml`, checks for duplicate listings, and publishes approved Docker apps on the next catalog build.
+Homeward's Unraid template is validated on a real Unraid host and was **auto-approved for [Unraid Community Applications](https://ca.unraid.net/submit) on 2026-12-28**. Community Applications scans this public GitHub repository, parses the template XML and `ca_profile.xml`, checks for duplicate listings, and publishes approved Docker apps on the next catalog build.
 
 ## Submission details
 
@@ -134,5 +134,5 @@ If the scanner objects to unrelated XML files in this repository (for example `s
 
 - Template, icon, PUID/PGID entrypoint, and docs are committed and validated on a real Unraid host with stable `v0.3.0`.
 - `ca_profile.xml` is committed at the repository root.
-- Forum support thread: URL not added to `<Support>` / `<Forum>` yet; add it when available so reviewers and users have a forum support link.
-- Community Applications submission: **submitted and received by the portal on 2026-12-28**, pending review.
+- Forum support thread: URL not added to `<Support>` / `<Forum>` yet; add it when available so users have a forum support link.
+- Community Applications submission: **auto-approved on 2026-12-28** (`auto_approved`, Docker apps, non-duplicate); listing appears after the next catalog build. `<Support>` currently points to GitHub issues.
