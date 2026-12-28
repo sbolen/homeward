@@ -29,7 +29,7 @@ Homeward's Unraid template is validated on a real Unraid host and ready for subm
 Community Applications reviewers generally expect an Unraid forum support thread, and users look for one there.
 
 1. Sign in at [forums.unraid.net](https://forums.unraid.net) with the account you will use for Community Applications.
-2. Open **Application Support → Docker Containers** and start a new topic.
+2. Start a new topic in **Application Support → Docker Containers**. Only Community Developers can start new topics there; if you cannot post there yet, create the support topic in an available Unraid forum section (such as General Discussion or Community Applications), then report it or PM a moderator to move it to Docker Containers. The topic URL does not change when a moderator moves it.
 3. Title it: `[Support] Homeward — Amazon Photos library archiver`
 4. Paste the draft below and post it.
 5. Copy the resulting topic URL (for example `https://forums.unraid.net/topic/123456-support-homeward-amazon-photos-library-archiver/`).
