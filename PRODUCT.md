@@ -65,7 +65,7 @@ Known limits:
 - Unofficial; not affiliated with Amazon.
 - Open source under the MIT license, © 2026 Stephen Bolen; public repository at `github.com/sbolen/homeward`.
 - Current interface identity (Cool Ledger): neutral gray paper shaded from Open Color gray 0–9, deep blue structural bands and links shaded from Open Color blue, signal orange for primary actions and in-progress attention, lime reserved for verification/success accents, with single-use AA-extended end shades; Instrument Serif display and Manrope body; a sacred-geometry logo mark (regular hexagon with linked isometric rhombi, orange hearth dot on a gray tile with orange, blue, and lime face tints).
-- Voice: plain, careful, calm, precise about verification and limitations; no telemetry, no third-party network calls.
+- Voice: plain, careful, calm, precise about verification and limitations. The app has no telemetry or third-party network calls. The static website uses only Cloudflare Web Analytics, a cookieless beacon enabled at the Cloudflare zone.
 
 ## Evidence on Hand
 

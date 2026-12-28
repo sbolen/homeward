@@ -1,6 +1,6 @@
 # homeward.photos website
 
-Static website for Homeward at <https://homeward.photos> — landing page, install guide and documentation, running feature list, FAQ, and 404. Plain HTML/CSS/JS with self-hosted fonts and real app screenshots from the synthetic demo library. No build step, no third-party network calls.
+Static website for Homeward at <https://homeward.photos> — landing page, install guide and documentation, running feature list, FAQ, and 404. Plain HTML/CSS/JS with self-hosted fonts and real app screenshots from the synthetic demo library. No build step. The only third-party script is Cloudflare Web Analytics, enabled through the proxied zone and allowed by the CSP.
 
 ## Preview locally
 
@@ -66,10 +66,12 @@ Cloudflare creates/updates the Worker's DNS record and certificate for `homeward
 
 Note: missing paths currently return an empty HTTP 404 body from the assets-only Worker; `/404.html` is present in the uploaded assets. A configured `not_found_handling: "404-page"` (via Wrangler) would serve it automatically, but `cf deploy` assets-only output does not currently set that option.
 
+Cloudflare Web Analytics is enabled for the zone with automatic setup. Cloudflare injects its cookieless beacon into HTML; no analytics snippet is checked into `site/`. The CSP in `_headers` allows the beacon script, and beacons go to same-origin `/cdn-cgi/rum`.
+
 ## Design and Impeccable
 
 - `PRODUCT.md` records product truth.
 - `DESIGN.md` + `.impeccable/design.json` record the Homeward design system and website extensions (archive ledger, receipt card, photo prints, status pills, code blocks).
 - `.impeccable/config.json` enables the design hook for this project; `config.local.json` and `.impeccable/review/` are local runtime state and stay uncommitted (the review folder ignores itself).
 - The site inherits the app's Cool Ledger identity (neutral gray paper, navy structure, signal orange action, lime verification accents; Open Color–shaded tokens; Instrument Serif + Manrope) and its sacred-geometry mark.
-- Do not add third-party fonts, analytics, or scripts; `_headers` enforces a self-only CSP.
+- Do not add third-party fonts, other analytics, or scripts. `_headers` enforces a self-only CSP with one exception for the Cloudflare Web Analytics beacon (`https://static.cloudflareinsights.com/beacon.min.js`). Beacons post to same-origin `/cdn-cgi/rum`; `connect-src 'self'` covers that.

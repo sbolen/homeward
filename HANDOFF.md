@@ -53,7 +53,7 @@ v0.3 is **not signed off**:
 - **Single Go binary** with embedded React/TypeScript UI; no npm runtime in production.
 - **MIT license, public repo, open source.**
 - **Amazon first; Flickr and other providers are backlogged** until Amazon is stable. Docker/Unraid comes before multi-source/Flickr.
-- **No telemetry, no third-party network calls.** Fonts/icons bundled locally.
+- **No telemetry, no third-party network calls in the app.** Fonts and icons are bundled locally. The static website uses only Cloudflare Web Analytics (cookieless beacon, auto-installed by the proxied zone; CSP allows `https://static.cloudflareinsights.com/beacon.min.js`).
 - **Never print, commit, or ask for cookies/session headers in chat.** The user validates against their own account by pasting cookies into the local UI. Sanitize all validation notes to aggregate data only.
 - Validation intentionally does **not** need a full archive. The Amazon stability gate was satisfied by a continuous 5,000-file / 10 GB run. Do not assume the remaining queue must be downloaded.
 - Keep archive behavior **read-only toward Amazon**: no delete, upload, move, rename, or trash calls. Existing local files are never overwritten.
