@@ -8,6 +8,7 @@ import {
   HardDrive,
   Info,
   LockKeyhole,
+  LogOut,
   Minus,
   Plus,
   RefreshCw,
@@ -20,8 +21,9 @@ import { formatBytes, formatDate, formatNumber, pluralize } from "../format";
 import type { PageProps } from "../props";
 
 export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
-  const { connection, settings, catalog, download, verify } = state;
+  const { auth, connection, settings, catalog, download, verify } = state;
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const jobActive = download.status === "downloading" || download.status === "paused";
   const scanActive = catalog.scanning;
   const verifyRunning = verify.status === "running";
@@ -49,6 +51,17 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
     if (ok) {
       setConfirmDisconnect(false);
       notify("Disconnected. The saved Amazon session was removed from this server.", "success");
+    }
+  };
+
+  const signOut = async () => {
+    setSigningOut(true);
+    try {
+      await api.logout();
+      window.location.reload();
+    } catch (err) {
+      setSigningOut(false);
+      notify(err instanceof Error ? err.message : "Could not sign out. Please try again.", "error");
     }
   };
 
@@ -147,6 +160,45 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             </p>
           </div>
         </section>
+
+        {auth.mode !== "none" && (
+          <section className="card settings-card settings-card--wide">
+            <div className="settings-head">
+              <span className="settings-icon settings-icon--sage">
+                <ShieldCheck size={19} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="card-title">Browser access</h2>
+                <p className="settings-desc">
+                  {auth.mode === "proxy"
+                    ? "Access is controlled by your trusted reverse proxy."
+                    : "This server is protected by a password. Browser sessions expire automatically."}
+                </p>
+              </div>
+            </div>
+            <div className="connection-panel">
+              <div className="connection-main">
+                <div className="connection-host-row">
+                  <span className="status-dot status-dot--large is-on" aria-hidden="true" />
+                  <span className="connection-host">{auth.mode === "proxy" ? "Reverse proxy sign-in" : "Password protected"}</span>
+                  <Pill tone="success">Signed in</Pill>
+                </div>
+                <p className="connection-meta">
+                  {auth.mode === "proxy"
+                    ? "Homeward accepts the identity header only from configured proxy addresses."
+                    : "Session cookies are HttpOnly and SameSite=Lax. Signing out clears this browser session."}
+                </p>
+              </div>
+              {auth.mode === "password" && (
+                <div className="connection-actions">
+                  <button type="button" className="btn btn-outline btn-small" onClick={signOut} disabled={signingOut}>
+                    {signingOut ? <Spinner /> : <LogOut size={14} aria-hidden="true" />} {signingOut ? "Signing out…" : "Sign out"}
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         <section className="card settings-card">
           <div className="settings-head">

@@ -83,10 +83,14 @@ Demo state lands in `.demo/` and is gitignored.
 | `--data` | `HOMEWARD_DATA_DIR` | `./data` | SQLite database and saved Amazon session |
 | `--photos` | `HOMEWARD_PHOTOS_DIR` | `./photos` | Destination for the archive |
 | `--request-delay` | `HOMEWARD_REQUEST_DELAY` | `120ms` | Pause between Amazon catalog requests |
+| `--auth-mode` | `HOMEWARD_AUTH_MODE` | `none` | Browser authentication: `none` on loopback, `password`, or `proxy`. Non-loopback binds require `password` or `proxy`. |
+| `--trusted-proxies` | `HOMEWARD_TRUSTED_PROXIES` | *(empty)* | Comma-separated IPs/CIDRs allowed to supply proxy auth and forwarded headers |
+| `--proxy-user-header` | `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Header carrying the signed-in user in proxy mode |
+| `--session-ttl` | `HOMEWARD_SESSION_TTL` | `168h` | Browser session lifetime in password mode |
 | `--amazon-api-base` | `HOMEWARD_AMAZON_API_BASE` | *(production hosts)* | Development override for the Amazon API base |
 | `--download-base` | `HOMEWARD_DOWNLOAD_BASE` | *(production hosts)* | Development override for the download host |
 
-`--request-delay` accepts a Go duration (`120ms`, `1s`) or a number of milliseconds.
+`--request-delay` accepts a Go duration (`120ms`, `1s`) or a number of milliseconds. The optional `HOMEWARD_AUTH_PASSWORD` environment variable sets or rotates the password in password mode; it is hashed before being stored. See [`docs/deploy/authentication.md`](docs/deploy/authentication.md) for password and trusted-proxy setups.
 
 ## Docker
 
@@ -102,7 +106,7 @@ Or use the included [`docker-compose.yml`](docker-compose.yml):
 docker compose up -d
 ```
 
-Open <http://127.0.0.1:8787>. The Compose example binds to loopback only and uses named volumes.
+Open <http://127.0.0.1:8787>. On the first visit, create the password for the web interface. The Compose example binds to loopback only, uses named volumes, and enables password authentication by default.
 
 | Image tag | Meaning |
 | --- | --- |
@@ -123,12 +127,17 @@ The container runs as **UID/GID `1000:1000`**, listens on `0.0.0.0:8787`, includ
 | `HOMEWARD_ADDR` | `0.0.0.0:8787` | Listen address inside the container |
 | `HOMEWARD_DATA_DIR` | `/config` | State directory |
 | `HOMEWARD_PHOTOS_DIR` | `/photos` | Archive directory |
+| `HOMEWARD_AUTH_MODE` | `password` | Browser auth: `password`, `proxy`, or `none` (container binding `0.0.0.0` requires `password` or `proxy`) |
+| `HOMEWARD_AUTH_PASSWORD` | *(unset)* | Optional initial or rotating password, at least 10 characters; hashed at rest |
+| `HOMEWARD_SESSION_TTL` | `168h` | Browser session lifetime in password mode |
+| `HOMEWARD_TRUSTED_PROXIES` | *(unset)* | Required for `proxy` mode; comma-separated proxy IPs/CIDRs |
+| `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Identity header trusted from configured proxies |
 | `HOMEWARD_REQUEST_DELAY` | `120ms` | Delay between Amazon catalog requests |
 | `TZ` | `UTC` | Timezone for logs and timestamps |
 
-To upgrade, back up `/config/homeward.db`, set the desired version tag, then run `docker compose pull && docker compose up -d`. The catalog, session, settings, and photos live in `/config` and `/photos`, so they survive image updates. Database migrations run automatically at startup.
+To upgrade, back up `/config/homeward.db`, set the desired version tag, then run `docker compose pull && docker compose up -d`. The catalog, Amazon session, settings, and photos live in `/config` and `/photos`, so they survive image updates. Browser sessions are held in memory, so you will sign in again after replacing the container. Database migrations run automatically at startup.
 
-**Before exposing Homeward beyond loopback:** built-in authentication is not available yet, so keep the host port on `127.0.0.1` or put it behind an authenticated reverse proxy. Do not publish port `8787` directly to the internet.
+**Exposing beyond loopback:** the container enables password authentication by default and asks you to create a password on first visit. Use HTTPS and keep the host port bound to `127.0.0.1` until authentication and TLS are configured; never publish port `8787` directly to the internet without them. For SSO or an existing auth gateway, use `HOMEWARD_AUTH_MODE=proxy` with explicit `HOMEWARD_TRUSTED_PROXIES` and see [`docs/deploy/authentication.md`](docs/deploy/authentication.md).
 
 See [`docs/deploy/docker.md`](docs/deploy/docker.md) for bind-mount permissions, backups, local builds, multi-architecture builds, and troubleshooting.
 
@@ -180,9 +189,12 @@ data/
 
 ## Security and privacy
 
-Homeward is designed for a **single user on a private machine**. It is not ready to expose to the public internet yet.
+Homeward is designed for a **single user on a private machine**. Password or trusted-proxy authentication can protect it on a LAN or behind a reverse proxy, but keep it on loopback until you configure authentication and TLS. See [`docs/deploy/authentication.md`](docs/deploy/authentication.md).
 
-- The server binds `127.0.0.1:8787` by default and logs a warning if bound to another interface.
+- The server binds `127.0.0.1:8787` by default and runs without browser authentication only on loopback. Binding to any other address requires `HOMEWARD_AUTH_MODE=password` or `HOMEWARD_AUTH_MODE=proxy`; startup fails otherwise.
+- Password mode hashes the password with PBKDF2-HMAC-SHA256 and a random salt before saving it in SQLite. Browser cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS. Failed logins are throttled.
+- Proxy mode trusts the configured identity header only from explicitly listed proxy IPs/CIDRs; missing or untrusted headers receive `401`. `X-Forwarded-*` headers are honored only from trusted proxies.
+- Application pages, static assets, API routes, and manifest downloads require authentication in password or proxy mode. `/api/health` stays public for container healthchecks.
 - Amazon session cookies are stored only in `<data>/session.json` with owner-only permissions. They are never included in API responses, events, or logs.
 - Cookies are sent only to the connected Amazon domain. Redirects to download CDNs strip `Cookie`, `x-amzn-sessionid`, `x-amz-clouddrive-appid`, and `x-requested-with`.
 - State-changing API calls reject cross-origin `Origin` headers and `Sec-Fetch-Site: cross-site`.

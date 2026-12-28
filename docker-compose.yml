@@ -9,6 +9,7 @@ services:
       HOMEWARD_ADDR: "0.0.0.0:8787"
       HOMEWARD_DATA_DIR: "/config"
       HOMEWARD_PHOTOS_DIR: "/photos"
+      HOMEWARD_AUTH_MODE: "password"
       HOMEWARD_REQUEST_DELAY: "120ms"
       TZ: "UTC"
     volumes:

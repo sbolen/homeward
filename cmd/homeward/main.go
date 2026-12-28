@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -32,14 +33,39 @@ func main() {
 	apiBase := flag.String("amazon-api-base", envOr("HOMEWARD_AMAZON_API_BASE", ""), "development override for Amazon's API base URL")
 	downloadBase := flag.String("download-base", envOr("HOMEWARD_DOWNLOAD_BASE", ""), "development override for Amazon's download base URL")
 	delay := flag.Duration("request-delay", envDurationOr("HOMEWARD_REQUEST_DELAY", 120*time.Millisecond), "pause between Amazon API requests")
+	authMode := flag.String("auth-mode", envOr("HOMEWARD_AUTH_MODE", app.AuthModeNone), "web authentication mode: none, password, or proxy")
+	trustedProxies := flag.String("trusted-proxies", envOr("HOMEWARD_TRUSTED_PROXIES", ""), "comma-separated IPs or CIDRs allowed to supply proxy auth and forwarded headers")
+	proxyUserHeader := flag.String("proxy-user-header", envOr("HOMEWARD_PROXY_USER_HEADER", "X-Forwarded-User"), "header carrying the signed-in user in proxy auth mode")
+	sessionTTL := flag.Duration("session-ttl", envDurationOr("HOMEWARD_SESSION_TTL", 7*24*time.Hour), "browser session lifetime in password auth mode")
 	flag.Parse()
 
-	if err := run(*addr, *dataDir, *photosDir, *apiBase, *downloadBase, *delay); err != nil {
+	authCfg := app.AuthConfig{
+		Mode:            *authMode,
+		Password:        os.Getenv("HOMEWARD_AUTH_PASSWORD"),
+		SessionTTL:      *sessionTTL,
+		TrustedProxies:  *trustedProxies,
+		ProxyUserHeader: *proxyUserHeader,
+	}
+	if err := run(*addr, *dataDir, *photosDir, *apiBase, *downloadBase, *delay, authCfg); err != nil {
 		log.Fatalf("homeward: %v", err)
 	}
 }
 
-func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Duration) error {
+func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Duration, authCfg app.AuthConfig) error {
+	mode := strings.ToLower(strings.TrimSpace(authCfg.Mode))
+	if mode == "" {
+		mode = app.AuthModeNone
+	}
+	switch mode {
+	case app.AuthModeNone, app.AuthModePassword, app.AuthModeProxy:
+	default:
+		return fmt.Errorf("unsupported HOMEWARD_AUTH_MODE %q; use none, password, or proxy", authCfg.Mode)
+	}
+	if mode == app.AuthModeNone && !isLoopbackAddr(addr) {
+		return errors.New("authentication is required when listening beyond loopback; set HOMEWARD_AUTH_MODE=password or HOMEWARD_AUTH_MODE=proxy")
+	}
+	authCfg.Mode = mode
+
 	absData, err := filepath.Abs(dataDir)
 	if err != nil {
 		return err
@@ -60,6 +86,7 @@ func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Dura
 		AmazonAPIBase: apiBase,
 		DownloadBase:  downloadBase,
 		RequestDelay:  delay,
+		Auth:          authCfg,
 	}, st)
 	if err != nil {
 		st.Close()
@@ -72,8 +99,8 @@ func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Dura
 		return err
 	}
 	host, _, _ := net.SplitHostPort(addr)
-	if host != "127.0.0.1" && host != "localhost" && host != "::1" {
-		log.Printf("homeward: warning: the web interface has no login yet; only expose it on a trusted network or behind an authenticated proxy")
+	if mode != app.AuthModeNone {
+		log.Printf("homeward: browser authentication: %s", mode)
 	}
 
 	srv := &http.Server{
@@ -115,6 +142,18 @@ func run(addr, dataDir, photosDir, apiBase, downloadBase string, delay time.Dura
 	_ = srv.Shutdown(shutdownCtx)
 	_ = application.Close(shutdownCtx)
 	return nil
+}
+
+func isLoopbackAddr(addr string) bool {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return false
+	}
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(strings.Trim(host, "[]"))
+	return ip != nil && ip.IsLoopback()
 }
 
 func envOr(key, fallback string) string {

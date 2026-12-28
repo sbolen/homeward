@@ -28,7 +28,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Open <http://127.0.0.1:8787>.
+Open <http://127.0.0.1:8787>. On the first visit, Homeward asks you to create the password that protects the web interface. Password mode is enabled by default in the image.
 
 Useful checks:
 
@@ -43,7 +43,7 @@ docker compose logs -f homeward
 docker compose down
 ```
 
-> **Security note:** Homeward does not have built-in authentication yet. The example publishes the port on `127.0.0.1` only. Keep it loopback-only or put it behind an authenticated reverse proxy until authentication ships; never expose port `8787` directly to the internet.
+> **Security note:** The container enables password authentication by default, but the example publishes the port on `127.0.0.1` only. Keep it loopback-only until you finish first-run setup and put HTTPS in front of it; never expose port `8787` directly to the internet. See [`authentication.md`](authentication.md) for password recovery and trusted reverse-proxy mode.
 
 ## Volumes and permissions
 
@@ -82,9 +82,14 @@ Do not run the archive as root just to avoid permissions; fix the ownership of t
 
 | Variable | Default in image | Purpose |
 | --- | --- | --- |
-| `HOMEWARD_ADDR` | `0.0.0.0:8787` | Listen address inside the container. Keep the host port mapped to loopback until auth is configured. |
+| `HOMEWARD_ADDR` | `0.0.0.0:8787` | Listen address inside the container. Binding beyond loopback requires `password` or `proxy` auth mode. |
 | `HOMEWARD_DATA_DIR` | `/config` | SQLite database, settings, and saved session |
 | `HOMEWARD_PHOTOS_DIR` | `/photos` | Photo archive destination |
+| `HOMEWARD_AUTH_MODE` | `password` | Browser authentication: `password`, `proxy`, or `none` (non-loopback binds reject `none`) |
+| `HOMEWARD_AUTH_PASSWORD` | *(unset)* | Optional initial or rotating password (at least 10 characters); only its hash is stored |
+| `HOMEWARD_SESSION_TTL` | `168h` | Browser session lifetime in password mode |
+| `HOMEWARD_TRUSTED_PROXIES` | *(unset)* | Required for `proxy` mode; comma-separated proxy IPs/CIDRs |
+| `HOMEWARD_PROXY_USER_HEADER` | `X-Forwarded-User` | Identity header trusted only from configured proxies |
 | `HOMEWARD_REQUEST_DELAY` | `120ms` | Pause between Amazon catalog requests; accepts a duration (`250ms`, `1s`) or milliseconds |
 | `TZ` | `UTC` | Timezone for container logs and timestamps |
 
@@ -110,7 +115,7 @@ The image includes a `HEALTHCHECK` that requests `http://127.0.0.1:8787/api/heal
    ```
 
 4. Confirm the healthcheck, then check **Settings** in the UI. The version badge should match the image tag without the leading `v` (image tag `0.3.0` shows as `v0.3.0`).
-5. Existing catalog, saved session, settings, and photos are preserved because they live in `/config` and `/photos`.
+5. Existing catalog, saved Amazon session, settings, and photos are preserved because they live in `/config` and `/photos`. Browser login sessions are held in memory, so sign in again after the container is replaced.
 
 Database migrations run automatically at startup. To roll back, stop the container, restore the `/config/homeward.db` copy from before the upgrade if needed, set the previous image tag, and run `docker compose up -d`. Do not delete `/photos` during an upgrade or rollback.
 

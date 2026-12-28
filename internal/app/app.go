@@ -25,6 +25,7 @@ type Config struct {
 	AmazonAPIBase string
 	DownloadBase  string
 	RequestDelay  time.Duration
+	Auth          AuthConfig
 }
 
 const (
@@ -44,6 +45,7 @@ type App struct {
 	mu          sync.RWMutex
 	session     *persistedSession
 	client      *amazon.Client
+	auth        *authManager
 	scan        *ScanState
 	job         *DownloadJob
 	verify      *VerifyState
@@ -63,7 +65,11 @@ func New(cfg Config, st *store.Store) (*App, error) {
 	if err := os.MkdirAll(cfg.PhotosDir, 0o755); err != nil {
 		return nil, fmt.Errorf("create archive directory: %w", err)
 	}
-	a := &App{cfg: cfg, store: st, concurrency: defaultConcurrency}
+	auth, err := newAuthManager(cfg.Auth, st)
+	if err != nil {
+		return nil, err
+	}
+	a := &App{cfg: cfg, store: st, auth: auth, concurrency: defaultConcurrency}
 	interrupted, err := st.ResetInterrupted(context.Background())
 	if err != nil {
 		return nil, fmt.Errorf("recover interrupted state: %w", err)

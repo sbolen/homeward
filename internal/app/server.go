@@ -24,6 +24,10 @@ const contentSecurityPolicy = "default-src 'self'; img-src 'self' data:; style-s
 func (a *App) Handler(assets fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", a.handleHealth)
+	mux.HandleFunc("GET /api/auth/state", a.handleAuthState)
+	mux.HandleFunc("POST /api/auth/login", a.handleAuthLogin)
+	mux.HandleFunc("POST /api/auth/setup", a.handleAuthSetup)
+	mux.HandleFunc("POST /api/auth/logout", a.handleAuthLogout)
 	mux.HandleFunc("GET /api/state", a.handleState)
 	mux.HandleFunc("POST /api/connection", a.handleConnect)
 	mux.HandleFunc("DELETE /api/connection", a.handleDisconnect)
@@ -47,7 +51,7 @@ func (a *App) Handler(assets fs.FS) http.Handler {
 			http.Error(w, "The web interface has not been built. Run `make web` first.", http.StatusServiceUnavailable)
 		})
 	}
-	return securityHeaders(originGuard(mux))
+	return securityHeaders(originGuard(a.authMiddleware(mux)))
 }
 
 func securityHeaders(next http.Handler) http.Handler {

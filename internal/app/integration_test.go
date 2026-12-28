@@ -38,6 +38,11 @@ type testEnv struct {
 
 func newTestEnv(t *testing.T, fakeOpts fakeamazon.Options) *testEnv {
 	t.Helper()
+	return newTestEnvWithConfig(t, fakeOpts, nil)
+}
+
+func newTestEnvWithConfig(t *testing.T, fakeOpts fakeamazon.Options, configure func(*app.Config)) *testEnv {
+	t.Helper()
 	if fakeOpts.PhotoMax == 0 && fakeOpts.PhotoMin == 0 {
 		fakeOpts.PhotoMin, fakeOpts.PhotoMax = 150, 500
 	}
@@ -59,14 +64,18 @@ func newTestEnv(t *testing.T, fakeOpts fakeamazon.Options) *testEnv {
 	if err != nil {
 		t.Fatalf("open store: %v", err)
 	}
-	application, err := app.New(app.Config{
+	cfg := app.Config{
 		DataDir:       dataDir,
 		PhotosDir:     photosDir,
 		Version:       "test",
 		AmazonAPIBase: fakeSrv.URL,
 		DownloadBase:  fakeSrv.URL,
 		RequestDelay:  0,
-	}, st)
+	}
+	if configure != nil {
+		configure(&cfg)
+	}
+	application, err := app.New(cfg, st)
 	if err != nil {
 		st.Close()
 		t.Fatalf("new app: %v", err)

@@ -40,6 +40,7 @@ COPY --from=go-build /out/homeward /usr/local/bin/homeward
 ENV HOMEWARD_ADDR=0.0.0.0:8787 \
     HOMEWARD_DATA_DIR=/config \
     HOMEWARD_PHOTOS_DIR=/photos \
+    HOMEWARD_AUTH_MODE=password \
     HOME=/config \
     TZ=UTC
 EXPOSE 8787

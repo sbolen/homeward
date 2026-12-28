@@ -1,4 +1,4 @@
-import type { ItemsResponse, StateResponse } from "./types";
+import type { AuthInfo, ItemsResponse, StateResponse } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -55,6 +55,7 @@ export interface ItemsQuery {
 
 export const api = {
   state: () => request<StateResponse>("/api/state"),
+  logout: () => post<AuthInfo>("/api/auth/logout"),
   connect: (site: string, cookies: string) => post<StateResponse>("/api/connection", { site, cookies }),
   disconnect: () => request<StateResponse>("/api/connection", { method: "DELETE" }),
   scan: () => post<StateResponse>("/api/scan"),

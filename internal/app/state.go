@@ -45,6 +45,7 @@ type SiteOption struct {
 // StateResponse is the single polling payload used by the web interface.
 type StateResponse struct {
 	Version    string         `json:"version"`
+	Auth       AuthInfo       `json:"auth"`
 	Connection ConnectionInfo `json:"connection"`
 	Settings   SettingsInfo   `json:"settings"`
 	Catalog    CatalogState   `json:"catalog"`
@@ -87,6 +88,7 @@ func (a *App) State(ctx context.Context) (StateResponse, error) {
 	}
 	out := StateResponse{
 		Version: a.cfg.Version,
+		Auth:    a.auth.stateInfo(),
 		Settings: SettingsInfo{
 			Concurrency:       concurrency,
 			Destination:       a.cfg.PhotosDir,

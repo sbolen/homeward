@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleAlert, Info, X } from "lucide-react";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import { ConnectDialog } from "./components/ConnectDialog";
 import { Wordmark } from "./components/Logo";
 import { Sidebar } from "./components/Sidebar";
@@ -27,6 +27,7 @@ interface Toast {
 export function App() {
   const [state, setState] = useState<StateResponse | null>(null);
   const [offline, setOffline] = useState<string | null>(null);
+  const [authExpired, setAuthExpired] = useState(false);
   const [page, setPage] = useState<PageKey>(() => pageFromHash());
   const [busy, setBusy] = useState<string | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
@@ -57,6 +58,12 @@ export function App() {
         timer = window.setTimeout(loop, active ? 700 : 2200);
       } catch (err) {
         if (canceled) return;
+        if (err instanceof ApiError && err.status === 401) {
+          setAuthExpired(true);
+          setState(null);
+          setOffline(null);
+          return;
+        }
         setOffline(err instanceof Error ? err.message : "Cannot reach the Homeward server.");
         timer = window.setTimeout(loop, 3000);
       }
@@ -117,7 +124,7 @@ export function App() {
   );
 
   if (!state) {
-    return <BootScreen error={offline} />;
+    return <BootScreen error={offline} authExpired={authExpired} />;
   }
 
   const pageProps = {
@@ -193,12 +200,20 @@ export function App() {
   );
 }
 
-function BootScreen({ error }: { error: string | null }) {
+function BootScreen({ error, authExpired = false }: { error: string | null; authExpired?: boolean }) {
   return (
     <div className="boot-screen">
       <div className="boot-card">
         <Wordmark />
-        {error ? (
+        {authExpired ? (
+          <>
+            <h1 className="boot-title">Please sign in again.</h1>
+            <p className="boot-copy">Your browser session ended or authentication is required.</p>
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+              Sign in
+            </button>
+          </>
+        ) : error ? (
           <>
             <h1 className="boot-title">The archive door is stuck.</h1>
             <p className="boot-copy">{error}</p>

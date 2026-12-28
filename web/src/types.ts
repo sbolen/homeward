@@ -145,8 +145,15 @@ export interface VerifyState {
   error?: string;
 }
 
+export interface AuthInfo {
+  mode: "none" | "password" | "proxy" | string;
+  authenticated: boolean;
+  setupRequired: boolean;
+}
+
 export interface StateResponse {
   version: string;
+  auth: AuthInfo;
   connection: ConnectionInfo;
   settings: SettingsInfo;
   catalog: CatalogState;
