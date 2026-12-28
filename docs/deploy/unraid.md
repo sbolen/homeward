@@ -4,7 +4,7 @@ Homeward ships an Unraid Docker template in [`unraid/homeward.xml`](../../unraid
 
 The template installs the multi-architecture image from GitHub Container Registry, maps `/config` and `/photos`, opens the web interface on port `8787`, and runs the Homeward process as the Unraid `nobody:users` (`99:100`) user by default.
 
-> **Current image pin:** the template's `<Repository>` currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.5`, the current pre-release image while v0.3 is being validated on Unraid. Once the stable `v0.3.0` image is published (or before Community Applications submission), change it to `ghcr.io/sbolen/homeward:latest` or the exact stable version.
+> **Current image pin:** the template's `<Repository>` tracks `ghcr.io/sbolen/homeward:latest`, which currently resolves to stable `0.3.0`. Pin an exact version tag instead if you want to control upgrades manually.
 
 ## Install the template now
 
@@ -46,7 +46,7 @@ Once the template is accepted into Community Applications and a stable image tag
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Repository | `ghcr.io/sbolen/homeward:0.3.0-alpha.5` | Update to a stable tag or `latest` when v0.3.0 ships |
+| Repository | `ghcr.io/sbolen/homeward:latest` | Currently stable `0.3.0`; pin an exact version tag to control upgrades |
 | Network | `bridge` | Publish only the WebUI port; use HTTPS/reverse proxy for remote access |
 | WebUI | `http://[IP]:[PORT:8787]` | Port `8787` inside the container |
 | Config path | `/mnt/user/appdata/homeward` → `/config` | SQLite catalog, settings, password hash, and saved Amazon session. Back up privately; `session.json` contains cookies. |
@@ -118,8 +118,8 @@ Use this checklist for a fresh install and again after an image update:
 
 Community Applications requires a stable, publicly pullable image and a valid repository XML template. Before submitting:
 
-1. Publish a stable release tag so `ghcr.io/sbolen/homeward:latest` exists; update `<Repository>` in `unraid/homeward.xml` to `ghcr.io/sbolen/homeward:latest` (or the stable tag).
-2. Update `<Date>`, `<Changelog>`, and any changed fields, and confirm the icon/screenshot raw GitHub URLs are public.
+1. Confirm stable `v0.3.0` is published and `ghcr.io/sbolen/homeward:latest` exists; `unraid/homeward.xml` now tracks `latest`.
+2. Keep `<Date>`, `<Changelog>`, and changed fields current, and confirm the icon/screenshot raw GitHub URLs are public.
 3. Validate the XML and test fresh install, update, restart, and persistence on a real Unraid server.
 4. Submit the template through the current Unraid Community Applications submission process (`ca.unraid.net/submit`) and create a support thread if required; update `<Support>` if CA reviewers require a forum topic instead of GitHub issues.
 
@@ -127,4 +127,4 @@ The template follows the Community Applications repository XML format with one `
 
 ### Local template validation status
 
-The template XML and icon are committed in this repository. Local validation covers XML syntax, template fields, container startup as `99:100` with the entrypoint ownership switch, and local restart/persistence behavior; **real Unraid host validation is still required before closing issue #13**.
+The template XML and icon are committed in this repository. Local validation covers XML syntax, template fields, container startup as `99:100` with the entrypoint ownership switch, and local restart/persistence behavior. Real Unraid host validation passed for fresh install, ownership, restart, and settings/catalog persistence; the image-update persistence recheck is pending on the stable `v0.3.0` image before closing issue #13.
