@@ -317,7 +317,7 @@ func (m *authManager) setupRequiredNow() bool {
 
 func (m *authManager) setupPassword(password string) error {
 	if len([]rune(password)) < authPasswordMinLength {
-		return errBadRequest("Use at least %d characters for the password.", authPasswordMinLength)
+		return errBadRequest("Use at least %d characters.", authPasswordMinLength)
 	}
 	m.hashMu.Lock()
 	defer m.hashMu.Unlock()

@@ -16,7 +16,7 @@ func ParseAndPrepareCookies(site Site, input string) (map[string]string, error) 
 		return nil, err
 	}
 	if len(all) == 0 {
-		return nil, fmt.Errorf("no cookies found — paste the full Cookie request header from a signed-in Amazon Photos request")
+		return nil, fmt.Errorf("no cookies found. Paste the full Cookie request header from a signed-in Amazon Photos request.")
 	}
 
 	// US cookie names migrated from underscores to hyphens. Accept both and
@@ -39,7 +39,7 @@ func ParseAndPrepareCookies(site Site, input string) (map[string]string, error) 
 		out[name] = v
 	}
 	if len(missing) > 0 {
-		return nil, fmt.Errorf("this %s session is missing %s — expected cookies named %s", site.Host(), strings.Join(missing, ", "), site.DescribeCookies())
+		return nil, fmt.Errorf("this %s session is missing %s. Expected cookies named %s.", site.Host(), strings.Join(missing, ", "), site.DescribeCookies())
 	}
 	return out, nil
 }
@@ -56,7 +56,7 @@ func parseCookieInput(input string) (map[string]string, error) {
 	case '{':
 		var obj map[string]any
 		if err := json.Unmarshal([]byte(raw), &obj); err != nil {
-			return nil, fmt.Errorf("that looks like JSON, but it could not be parsed as a cookie object")
+			return nil, fmt.Errorf("that input looks like JSON, but it could not be parsed as a cookie object")
 		}
 		out := make(map[string]string, len(obj))
 		for k, v := range obj {
@@ -71,7 +71,7 @@ func parseCookieInput(input string) (map[string]string, error) {
 			Value string `json:"value"`
 		}
 		if err := json.Unmarshal([]byte(raw), &arr); err != nil {
-			return nil, fmt.Errorf("that looks like a browser cookie export, but it could not be parsed")
+			return nil, fmt.Errorf("that input looks like a browser cookie export, but it could not be parsed")
 		}
 		out := make(map[string]string, len(arr))
 		for _, c := range arr {

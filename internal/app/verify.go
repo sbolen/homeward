@@ -191,7 +191,7 @@ func (a *App) StartVerify(ctx context.Context) error {
 	}
 	if a.scan != nil && a.scan.Active() {
 		a.mu.Unlock()
-		return errConflict("A library scan is running. Wait for it to finish before verifying the archive.")
+		return errConflict("A library count is running. Wait for it to finish before verifying the archive.")
 	}
 	summary, err := a.store.Summary(ctx)
 	if err != nil {
@@ -272,7 +272,7 @@ func (a *App) RepairArchive(ctx context.Context) (int, error) {
 		return 0, errConflict("The affected files are no longer saved. Run verification again.")
 	}
 	a.verify = nil
-	a.event("info", fmt.Sprintf("Requeued %d file(s) for repair after archive verification.", n))
+	a.event("info", fmt.Sprintf("Requeued %d files for repair after archive verification.", n))
 	return n, nil
 }
 
@@ -331,7 +331,7 @@ func (a *App) runVerify(ctx context.Context, st *VerifyState, items []store.Item
 	snap := st.snapshot()
 	issues := snap.Missing + snap.WrongSize + snap.ChecksumMismatch
 	if issues > 0 {
-		a.event("warn", fmt.Sprintf("Archive verification found %d file(s) needing repair: %d missing, %d wrong size, %d checksum mismatch.", issues, snap.Missing, snap.WrongSize, snap.ChecksumMismatch))
+		a.event("warn", fmt.Sprintf("Archive verification found %d needing repair: %d missing, %d wrong size, and %d checksum mismatch.", issues, snap.Missing, snap.WrongSize, snap.ChecksumMismatch))
 		return
 	}
 	a.event("success", fmt.Sprintf("Archive verified: %d healthy, %d size-only, no problems found.", snap.Healthy, snap.SizeOnly))

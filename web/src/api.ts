@@ -34,7 +34,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const message =
       payload && typeof payload === "object" && "error" in payload && typeof (payload as { error: unknown }).error === "string"
         ? (payload as { error: string }).error
-        : `Request failed (${response.status}).`;
+        : `Request failed with status ${response.status}.`;
     throw new ApiError(message, response.status);
   }
   return payload as T;

@@ -67,7 +67,7 @@ func authPageHTML(mode string, setup bool) string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Authentication required — Homeward</title>
+  <title>Authentication required | Homeward</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/auth.css">
 </head>
@@ -81,19 +81,19 @@ func authPageHTML(mode string, setup bool) string {
       </div>
     </div>
     <section class="auth-card">
-      <span class="auth-eyebrow">Protected by your proxy</span>
-      <h1 class="auth-title">Authentication required.</h1>
-      <p class="auth-copy">Sign in through your reverse proxy to continue to this Homeward server. Homeward only accepts the configured identity header from trusted proxy addresses.</p>
+      <span class="auth-eyebrow">Proxy authentication</span>
+      <h1 class="auth-title">Sign in through your proxy.</h1>
+      <p class="auth-copy">Your reverse proxy controls access to this Homeward server. Homeward accepts the identity header only from configured proxy addresses.</p>
     </section>
-    <p class="auth-foot">Private by design. Your archive stays on this server.</p>
+    <p class="auth-foot">Your archive stays on this server.</p>
   </main>
 </body>
 </html>`
 	}
 
-	title := "Welcome home."
-	eyebrow := "Private by design"
-	copyText := "Sign in to continue to your archive."
+	title := "Sign in to Homeward."
+	eyebrow := "Browser access"
+	copyText := "Enter the password for this Homeward server to view your archive."
 	submit := "Sign in"
 	autocomplete := "current-password"
 	confirmField := ""
@@ -101,7 +101,7 @@ func authPageHTML(mode string, setup bool) string {
 	if setup {
 		title = "Set up Homeward."
 		eyebrow = "First-run setup"
-		copyText = "Choose a password to protect this server. It is hashed before it is saved and never stored in plain text."
+		copyText = "Choose a password to protect this server. Homeward hashes it before saving and never stores the plain text."
 		submit = "Set password"
 		autocomplete = "new-password"
 		confirmField = `
@@ -120,7 +120,7 @@ func authPageHTML(mode string, setup bool) string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>` + title + ` — Homeward</title>
+  <title>` + title + ` | Homeward</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/auth.css">
 </head>
@@ -148,7 +148,7 @@ func authPageHTML(mode string, setup bool) string {
       </form>
       <p class="auth-hint">` + authHint(setup) + `</p>
     </section>
-    <p class="auth-foot">Private by design. Your archive stays on this server.</p>
+    <p class="auth-foot">Your archive stays on this server.</p>
   </main>
   ` + script + `
 </body>
@@ -157,7 +157,7 @@ func authPageHTML(mode string, setup bool) string {
 
 func authHint(setup bool) string {
 	if setup {
-		return "Use at least 10 characters. You can reset the password later with HOMEWARD_AUTH_PASSWORD."
+		return "Use at least 10 characters. You can reset it later with HOMEWARD_AUTH_PASSWORD."
 	}
 	return "Sessions expire automatically. Sign in again if this browser is closed or the session times out."
 }

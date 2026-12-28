@@ -63,7 +63,7 @@ export function Sidebar({ page, state, onConnect }: { page: PageKey; state: Stat
             </>
           ) : (
             <>
-              <p className="sidebar-copy">Sign in once with your Amazon session and bring every original home.</p>
+              <p className="sidebar-copy">Connect your Amazon session to count and download the library.</p>
               <button type="button" className="btn btn-sidebar" onClick={onConnect}>
                 Connect Amazon Photos
               </button>
@@ -72,7 +72,7 @@ export function Sidebar({ page, state, onConnect }: { page: PageKey; state: Stat
         </div>
         <p className="privacy-note">
           <LockKeyhole size={13} aria-hidden="true" />
-          Private by design. Your session never leaves this server.
+          Session cookies stay on this server and go only to Amazon.
         </p>
       </div>
     </aside>

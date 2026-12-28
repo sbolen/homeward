@@ -122,7 +122,7 @@ export function PhotoStack() {
         </span>
         <span>
           <strong>Original bytes</strong>
-          <small>no recompression</small>
+          <small>No recompression</small>
         </span>
       </div>
       <div className="float-chip float-chip--bottom">
@@ -130,8 +130,8 @@ export function PhotoStack() {
           <Check size={17} strokeWidth={2.4} />
         </span>
         <span>
-          <strong>Checked on arrival</strong>
-          <small>size + MD5 when sent</small>
+          <strong>Checked before naming</strong>
+          <small>Size and MD5 when reported</small>
         </span>
       </div>
     </div>

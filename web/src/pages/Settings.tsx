@@ -43,7 +43,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
   const changeConcurrency = async (next: number) => {
     if (next < 1 || next > 8 || next === settings.concurrency) return;
     const ok = await run("concurrency", () => api.setConcurrency(next));
-    if (ok) notify(`Concurrency set to ${next}.`, "success");
+    if (ok) notify(`Parallel downloads set to ${next}.`, "success");
   };
 
   const disconnect = async () => {
@@ -61,7 +61,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
       window.location.reload();
     } catch (err) {
       setSigningOut(false);
-      notify(err instanceof Error ? err.message : "Could not sign out. Please try again.", "error");
+      notify(err instanceof Error ? err.message : "Sign out failed. Try again.", "error");
     }
   };
 
@@ -70,8 +70,8 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
       <header className="page-head">
         <div>
           <span className="eyebrow">Settings</span>
-          <h1 className="display-title">Make it yours.</h1>
-          <p className="page-sub">A few quiet controls for the connection, the archive, and how hard Homeward works.</p>
+          <h1 className="display-title">Connection and archive.</h1>
+          <p className="page-sub">Control the Amazon connection, archive verification, download concurrency, and browser access.</p>
         </div>
       </header>
 
@@ -116,7 +116,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                   {verifyRunning
                     ? "Archive verification is running. Wait for it to finish before changing the connection."
                     : scanActive
-                      ? "A library scan is running. Wait for it to finish before changing the connection."
+                      ? "A library count is running. Wait for it to finish before changing the connection."
                       : "A download is running. Stop it before changing the connection."}
                 </p>
               )}
@@ -125,7 +125,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                 <div className="confirm-panel" role="alertdialog" aria-labelledby="disconnect-title">
                   <div>
                     <strong id="disconnect-title">Disconnect this Amazon account?</strong>
-                    <p>The saved session will be removed from this server. Your archive files and catalog stay put, so reconnecting the same account picks up where it left off.</p>
+                    <p>Homeward will delete the saved session from this server. Archive files and the catalog stay on disk, so reconnecting the same account resumes from where it stopped.</p>
                   </div>
                   <div className="confirm-actions">
                     <button type="button" className="btn btn-outline btn-small" onClick={() => setConfirmDisconnect(false)} disabled={busy === "disconnect"}>
@@ -207,14 +207,14 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             </span>
             <div>
               <h2 className="card-title">Download behavior</h2>
-              <p className="settings-desc">How many files Homeward fetches at the same time.</p>
+              <p className="settings-desc">Number of files Homeward downloads at the same time.</p>
             </div>
           </div>
 
           <div className="stepper-row">
             <div>
               <span className="field-label">Parallel downloads</span>
-              <p className="settings-desc">Gentle is good. Raise this only if Amazon isn't throttling; lower it if you see slowdowns.</p>
+              <p className="settings-desc">Lets 1 to 8 files download in parallel. Lower this if Amazon throttles requests; raise it if downloads stay reliable.</p>
             </div>
             <div className="stepper" role="group" aria-label="Parallel downloads">
               <button type="button" className="stepper-btn" aria-label="Decrease parallel downloads" onClick={() => changeConcurrency(settings.concurrency - 1)} disabled={settings.concurrency <= 1 || busy !== null}>
@@ -230,7 +230,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
           </div>
           <p className="inline-note">
             <Info size={14} aria-hidden="true" />
-            {jobActive ? "A download is running — this applies to the next run." : "Saved immediately and applied to the next run."}
+            {jobActive ? "A download is running. This change applies to the next run." : "Saved immediately and applied to the next run."}
           </p>
         </section>
 
@@ -258,7 +258,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             </div>
             <div>
               <dt>Existing files</dt>
-              <dd>Never overwritten — a numbered sibling is used instead</dd>
+              <dd>Never overwritten; a numbered sibling is used instead</dd>
             </div>
             <div>
               <dt>Name collisions</dt>
@@ -306,7 +306,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             </span>
             <div>
               <h2 className="card-title">Verification & safety</h2>
-              <p className="settings-desc">Always on. Each saved file records exactly how it was verified.</p>
+              <p className="settings-desc">Always on. Every saved file records which checks ran.</p>
             </div>
           </div>
           <ul className="check-list">
@@ -316,7 +316,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
               </span>
               <div>
                 <strong>Size always; MD5 when reported</strong>
-                <p>Files stream to a hidden <code>.part</code> file and get their real name only after the byte count matches Amazon&rsquo;s metadata. When Amazon reports an MD5 digest it is checked too; files without one are recorded as size-only.</p>
+                <p>Files stream to a hidden <code>.part</code> file and get their final name only after the byte count matches Amazon&rsquo;s metadata. When Amazon reports an MD5 digest, Homeward checks it too; files without one are recorded as size-only.</p>
               </div>
             </li>
             <li>
@@ -333,8 +333,8 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                 <Check size={13} aria-hidden="true" />
               </span>
               <div>
-                <strong>Read-only by design</strong>
-                <p>Homeward only calls Amazon's list and download endpoints. It has no delete or upload code at all.</p>
+                <strong>Read-only toward Amazon</strong>
+                <p>Homeward only calls Amazon's list and download endpoints. It contains no delete, move, rename, or upload code.</p>
               </div>
             </li>
           </ul>
@@ -347,7 +347,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             </span>
             <div>
               <h2 className="card-title">Archive integrity</h2>
-              <p className="settings-desc">Walk every saved file on disk and compare its size and MD5 (when Amazon reported one) with the catalog. Nothing is uploaded, deleted, or overwritten.</p>
+              <p className="settings-desc">Compares every saved file on disk with the catalog by size and, when Amazon reported one, MD5. It does not upload, delete, or overwrite files.</p>
             </div>
           </div>
 
@@ -385,12 +385,12 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                 <div className="integrity-stat integrity-stat--healthy">
                   <span>Healthy</span>
                   <strong>{formatNumber(verify.healthy)}</strong>
-                  <small>size + MD5 matched</small>
+                  <small>size+md5 matched</small>
                 </div>
                 <div className="integrity-stat integrity-stat--size-only">
                   <span>Size only</span>
                   <strong>{formatNumber(verify.sizeOnly)}</strong>
-                  <small>no digest to compare</small>
+                  <small>size-only, no digest</small>
                 </div>
                 <div className={`integrity-stat ${verify.missing > 0 ? "integrity-stat--issue" : ""}`}>
                   <span>Missing</span>
@@ -433,7 +433,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                   <div className="callout callout--warn">
                     <CircleAlert size={17} aria-hidden="true" />
                     <p>
-                      <strong>{formatNumber(verifyIssues)} {verifyIssues === 1 ? "file needs" : "files need"} repair.</strong> Requeue them and start a download; healthy files are never touched.
+                      <strong>{formatNumber(verifyIssues)} {verifyIssues === 1 ? "file needs" : "files need"} repair.</strong> Requeue them and start a download. Healthy files are never touched.
                     </p>
                   </div>
                   <ul className="integrity-issues">
@@ -498,7 +498,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
             )}
             {verify.status === "idle" && catalog.scanned && catalog.doneItems > 0 && (jobActive || scanActive) && (
               <span className="archive-hint">
-                {jobActive ? "Pause or stop the download before verifying the archive." : "Wait for the library scan to finish before verifying."}
+                {jobActive ? "Pause or stop the download before verifying the archive." : "Wait for the library count to finish before verifying."}
               </span>
             )}
           </div>
@@ -508,7 +508,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
           <div className="about-brand">
             <span className="eyebrow">About</span>
             <h2 className="card-title">Homeward <span className="version-tag">v{state.version}</span></h2>
-            <p className="settings-desc">A small, self-hosted way to bring an Amazon Photos library home. Unofficial and not affiliated with Amazon. Built to run in one container on a machine you own.</p>
+            <p className="settings-desc">Self-hosted app that copies an Amazon Photos library to folders you control. Unofficial and not affiliated with Amazon. Runs as one binary or one container on a machine you own.</p>
           </div>
           <div className="about-points">
             <div className="about-point">

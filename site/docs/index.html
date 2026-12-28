@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Install &amp; documentation — Homeward</title>
+  <title>Install &amp; documentation | Homeward</title>
   <meta name="description" content="Homeward install guide and documentation: build from source, Docker, Unraid, connecting Amazon Photos, verification, recovery, manifest export, configuration, authentication, and troubleshooting.">
   <link rel="canonical" href="https://homeward.photos/docs/">
   <meta name="theme-color" content="#f8f9fa">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Homeward">
-  <meta property="og:title" content="Install &amp; documentation — Homeward">
+  <meta property="og:title" content="Install &amp; documentation | Homeward">
   <meta property="og:description" content="Install, configure, and operate Homeward: build from source, Docker, Unraid, Amazon connection, verification, recovery, manifest export, and security.">
   <meta property="og:url" content="https://homeward.photos/docs/">
   <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
@@ -169,7 +169,7 @@
 
           <div class="code-block">
             <div class="code-block__head">
-              <span>Terminal — build and run</span>
+              <span>Terminal: build and run</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
 <pre tabindex="0"><code>git clone https://github.com/sbolen/homeward.git
@@ -220,7 +220,7 @@ make clean        <span class="c"># remove build output and demo state</span></c
 
           <div class="code-block">
             <div class="code-block__head">
-              <span>Terminal — run the published image</span>
+              <span>Terminal: run the published image</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
 <pre tabindex="0"><code>docker pull ghcr.io/sbolen/homeward:0.3.0-alpha.5
@@ -297,7 +297,7 @@ volumes:
 
           <div class="code-block">
             <div class="code-block__head">
-              <span>Terminal — bind-mount ownership</span>
+              <span>Terminal: bind-mount ownership</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
 <pre tabindex="0"><code>mkdir -p ./homeward/config ./homeward/photos
@@ -340,7 +340,7 @@ sudo chown -R 1000:1000 ./homeward/config ./homeward/photos</code></pre>
 
           <div class="code-block">
             <div class="code-block__head">
-              <span>Terminal — demo mode</span>
+              <span>Terminal: demo mode</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
 <pre tabindex="0"><code>make demo</code></pre>
@@ -433,7 +433,7 @@ data/
 
           <div class="code-block">
             <div class="code-block__head">
-              <span>Terminal — download a manifest</span>
+              <span>Terminal: download a manifest</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
 <pre tabindex="0"><code>curl -fsS -o homeward-manifest.json "http://127.0.0.1:8787/api/manifest?format=json"
@@ -504,7 +504,7 @@ jq -r '.items[]
 
           <div class="code-block">
             <div class="code-block__head">
-              <span>Environment — proxy mode</span>
+              <span>Environment: proxy mode</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
 <pre tabindex="0"><code>HOMEWARD_AUTH_MODE=proxy

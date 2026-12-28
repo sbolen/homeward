@@ -13,8 +13,8 @@ export function Activity({ state }: PageProps) {
       <header className="page-head">
         <div>
           <span className="eyebrow">Activity</span>
-          <h1 className="display-title">A quiet record of the journey home.</h1>
-          <p className="page-sub">Connections, counts, and every file saved — written down on this server, newest first.</p>
+          <h1 className="display-title">Activity log.</h1>
+          <p className="page-sub">Connections, counts, saved files, and errors recorded on this server, newest first.</p>
         </div>
         {live && (
           <Pill tone="accent" dot>
@@ -28,8 +28,8 @@ export function Activity({ state }: PageProps) {
           <div className="empty-icon">
             <ActivityIcon size={28} aria-hidden="true" />
           </div>
-          <h2 className="section-title">Nothing to report just yet.</h2>
-          <p className="section-copy">Connect Amazon Photos and count the library. Milestones, saved files, and anything that needs attention will collect here.</p>
+          <h2 className="section-title">No activity yet.</h2>
+          <p className="section-copy">Connect Amazon Photos and count the library. Connection, count, download, and verification events will appear here.</p>
           <div className="empty-action">
             <a className="btn btn-outline" href="#/overview">
               Go to overview
@@ -41,13 +41,13 @@ export function Activity({ state }: PageProps) {
           <section className="card feed-card">
             <div className="card-heading">
               <div>
-                <span className="eyebrow">The log</span>
-                <h2 className="card-title">Live feed</h2>
+                <span className="eyebrow">Activity</span>
+                <h2 className="card-title">All events</h2>
               </div>
-              <span className="feed-count">{pluralize(events.length, "note")}</span>
+              <span className="feed-count">{pluralize(events.length, "event")}</span>
             </div>
             {events.length === 0 ? (
-              <p className="activity-empty">No notes yet. New activity will appear here as it happens.</p>
+              <p className="activity-empty">No events yet. New activity will appear here.</p>
             ) : (
               <ol className="feed-list" tabIndex={0}>
                 {events.map((event) => (
@@ -61,12 +61,12 @@ export function Activity({ state }: PageProps) {
             <section className="card runs-card">
               <div className="card-heading">
                 <div>
-                  <span className="eyebrow">Sessions</span>
+                  <span className="eyebrow">Runs</span>
                   <h2 className="card-title">Download runs</h2>
                 </div>
               </div>
               {runs.length === 0 ? (
-                <p className="activity-empty">No download sessions yet. The first run will be listed here with its final count.</p>
+                <p className="activity-empty">No download runs yet. The first run will appear here with its final count and verification totals.</p>
               ) : (
                 <ul className="run-list">
                   {runs.map((run) => (
@@ -82,7 +82,7 @@ export function Activity({ state }: PageProps) {
               </span>
               <div>
                 <h3 className="mini-title">How runs work</h3>
-                <p className="mini-copy">Each run skips files that are already saved, retries anything that failed before, and can be paused or stopped at any moment. If the server restarts mid-run, unfinished files return to the queue automatically.</p>
+                <p className="mini-copy">Each run skips saved files and retries items that failed earlier. Pause or stop a run at any time. If the server restarts mid-run, unfinished files return to the queue automatically.</p>
               </div>
             </section>
           </div>
@@ -128,7 +128,7 @@ function runPresentation(run: RunRecord): { tone: PillTone; label: string } {
     case "auth_required":
       return { tone: "danger", label: "Session expired" };
     case "error":
-      return { tone: "danger", label: "Stopped on error" };
+      return { tone: "danger", label: "Stopped with error" };
     case "stopped":
       return { tone: "neutral", label: "Stopped" };
     case "interrupted":

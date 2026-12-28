@@ -164,7 +164,7 @@ func (a *App) StartDownload(ctx context.Context) error {
 	}
 	if a.scan != nil && a.scan.Active() {
 		a.mu.Unlock()
-		return errConflict("A library scan is running. Wait for it to finish before downloading.")
+		return errConflict("A library count is running. Wait for it to finish before downloading.")
 	}
 	if a.job != nil && a.job.Active() {
 		a.mu.Unlock()
@@ -190,7 +190,7 @@ func (a *App) StartDownload(ctx context.Context) error {
 	remainingItems := summary.Total - summary.DoneItems
 	if remainingItems <= 0 {
 		a.mu.Unlock()
-		return errConflict("Everything in this catalog is already saved. Scan again to look for new photos.")
+		return errConflict("Everything in this catalog is already saved. Count again to look for new files.")
 	}
 	remainingBytes := summary.TotalBytes - summary.DoneBytes
 	if free, ferr := freeDiskBytes(a.cfg.PhotosDir); ferr == nil && free >= 0 {
@@ -213,7 +213,7 @@ func (a *App) StartDownload(ctx context.Context) error {
 	a.wg.Add(1)
 	a.mu.Unlock()
 
-	a.event("info", fmt.Sprintf("Download started: %d files left to bring home (%s).", remainingItems, humanBytes(remainingBytes)))
+	a.event("info", fmt.Sprintf("Download started: %d files remaining (%s).", remainingItems, humanBytes(remainingBytes)))
 	go func() {
 		defer a.wg.Done()
 		job.coordinate()
@@ -284,7 +284,7 @@ func (j *DownloadJob) Pause() error {
 	if cancel != nil {
 		cancel()
 	}
-	j.app.event("info", "Download paused. Finished files are safe and partial files will resume.")
+	j.app.event("info", "Download paused. Saved files are safe and partial files will resume.")
 	return nil
 }
 
@@ -592,7 +592,7 @@ func (j *DownloadJob) finish() {
 		j.errMsg = errMsg
 		runStatus = "auth_required"
 		eventLevel = "error"
-		eventMsg = "The Amazon session expired during the download. Reconnect, then resume — finished files will be skipped."
+		eventMsg = "The Amazon session expired during the download. Reconnect, then resume. Saved files will be skipped."
 	case fatalErr != nil:
 		j.status = JobError
 		errMsg = shortError(fatalErr, 300)
@@ -604,15 +604,15 @@ func (j *DownloadJob) finish() {
 		j.status = JobComplete
 		runStatus = "partial"
 		eventLevel = "warn"
-		eventMsg = fmt.Sprintf("Download finished: %d of %d files are saved, with %d needing attention.", doneItems, totalItems, failedItems)
+		eventMsg = fmt.Sprintf("Download finished with errors: %d of %d files saved, %d failed.", doneItems, totalItems, failedItems)
 	default:
 		j.status = JobComplete
 		runStatus = "complete"
 		eventLevel = "success"
 		if sizeOnlyItems > 0 {
-			eventMsg = fmt.Sprintf("Library is home: %d files (%s) saved — %d verified with size + MD5, %d by size only.", doneItems, humanBytes(doneBytes), md5VerifiedItems, sizeOnlyItems)
+			eventMsg = fmt.Sprintf("Download complete: %d files (%s) saved. %d verified with size+md5, %d by size-only.", doneItems, humanBytes(doneBytes), md5VerifiedItems, sizeOnlyItems)
 		} else {
-			eventMsg = fmt.Sprintf("Library is home: %d files (%s) saved — all verified with size + MD5.", doneItems, humanBytes(doneBytes))
+			eventMsg = fmt.Sprintf("Download complete: %d files (%s) saved, all verified with size+md5.", doneItems, humanBytes(doneBytes))
 		}
 	}
 	runID := j.runID

@@ -101,7 +101,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
     try {
       await onConnect(site, cookies);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not connect. Please try again.");
+      setError(err instanceof Error ? err.message : "Could not connect. Try again.");
       setSubmitting(false);
     }
   };
@@ -120,12 +120,12 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
         </button>
 
         <div className="modal-head">
-          <span className="eyebrow">One-time connection</span>
+          <span className="eyebrow">Amazon Photos connection</span>
           <h2 id="connect-title" className="modal-title">
             Connect Amazon Photos
           </h2>
           <p className="modal-copy">
-            Homeward borrows a signed-in browser session to count and download the library. It never sees your Amazon password.
+            Homeward uses a signed-in browser session to count and download the library. It never sees your Amazon password.
           </p>
         </div>
 
@@ -138,14 +138,14 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
               <select id="connect-site" className="field-input select" value={site} onChange={(event) => setSite(event.target.value)} disabled={submitting}>
                 {sites.map((s) => (
                   <option key={s.key} value={s.key}>
-                    {s.label} — {s.host}
+                    {s.label} ({s.host})
                   </option>
                 ))}
               </select>
               <ChevronDown size={16} aria-hidden="true" className="select-chevron" />
             </div>
             <p className="field-hint">
-              Use the store where the library lives, not necessarily where you live. Not sure?{" "}
+              Choose the marketplace that holds the library, which may differ from where you live.{" "}
               <a href="https://www.amazon.com/photos" target="_blank" rel="noreferrer" className="text-link">
                 Open Amazon Photos <ExternalLink size={12} aria-hidden="true" />
               </a>
@@ -209,7 +209,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
               <Check size={15} aria-hidden="true" />
             </div>
             <p>
-              <strong>Use the account that owns the library.</strong> Family Vault items and albums that are merely shared with another account are not part of the library Homeward can read.
+              <strong>Use the account that owns the library.</strong> Homeward cannot read Family Vault items or albums shared from another account.
             </p>
           </div>
 
@@ -223,7 +223,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
           <div className="modal-actions">
             <p className="modal-privacy">
               <LockKeyhole size={13} aria-hidden="true" />
-              Stored only on this server, never shown again, and never sent anywhere except Amazon.
+              Stored only on this server, never shown again, and sent only to Amazon.
             </p>
             <div className="modal-buttons">
               <button type="button" className="btn btn-ghost" onClick={onClose} disabled={submitting}>
@@ -236,7 +236,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
                   </>
                 ) : (
                   <>
-                    Connect securely <ArrowUpRight size={16} aria-hidden="true" />
+                    Connect <ArrowUpRight size={16} aria-hidden="true" />
                   </>
                 )}
               </button>

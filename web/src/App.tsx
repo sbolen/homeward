@@ -97,7 +97,7 @@ export function App() {
         setState(next);
         return true;
       } catch (err) {
-        notify(err instanceof Error ? err.message : "Something went wrong. Please try again.", "error");
+        notify(err instanceof Error ? err.message : "The request failed. Try again.", "error");
         return false;
       } finally {
         busyRef.current = null;
@@ -115,7 +115,7 @@ export function App() {
       setState(next);
       setOffline(null);
       setConnectOpen(false);
-      notify("Connected. The session is stored only on this server.", "success");
+      notify("Connected. The session is saved on this server.", "success");
       if (window.location.hash !== "#/overview") {
         window.location.hash = "#/overview";
       }
@@ -207,15 +207,15 @@ function BootScreen({ error, authExpired = false }: { error: string | null; auth
         <Wordmark />
         {authExpired ? (
           <>
-            <h1 className="boot-title">Please sign in again.</h1>
-            <p className="boot-copy">Your browser session ended or authentication is required.</p>
+            <h1 className="boot-title">Sign in again.</h1>
+            <p className="boot-copy">Your session ended or this server requires authentication.</p>
             <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
               Sign in
             </button>
           </>
         ) : error ? (
           <>
-            <h1 className="boot-title">The archive door is stuck.</h1>
+            <h1 className="boot-title">Cannot reach the server.</h1>
             <p className="boot-copy">{error}</p>
             <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
               Try again
@@ -228,7 +228,7 @@ function BootScreen({ error, authExpired = false }: { error: string | null; auth
               <span />
               <span />
             </div>
-            <p className="boot-copy">Opening the archive…</p>
+            <p className="boot-copy">Loading Homeward…</p>
           </>
         )}
       </div>

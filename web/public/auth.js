@@ -24,12 +24,12 @@
     clearError();
     const value = password.value;
     if (value.length < 10) {
-      showError("Use at least 10 characters for your password.");
+      showError("Use at least 10 characters.");
       password.focus();
       return;
     }
     if (setup && confirmInput && value !== confirmInput.value) {
-      showError("The passwords do not match.");
+      showError("Passwords do not match.");
       confirmInput.focus();
       return;
     }
@@ -51,7 +51,7 @@
         const message =
           payload && typeof payload.error === "string" && payload.error
             ? payload.error
-            : `Request failed (${response.status}).`;
+            : `Request failed with status ${response.status}.`;
         showError(message);
         submit.disabled = false;
         submit.textContent = defaultLabel;
@@ -60,7 +60,7 @@
       }
       window.location.reload();
     } catch {
-      showError("Cannot reach the Homeward server. Check that it is still running.");
+      showError("Cannot reach the Homeward server. Check that it is running.");
       submit.disabled = false;
       submit.textContent = defaultLabel;
     }

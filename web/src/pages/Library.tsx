@@ -82,14 +82,14 @@ export function Library({ state, openConnect }: PageProps) {
         <header className="page-head">
           <div>
             <span className="eyebrow">Library</span>
-            <h1 className="display-title">Every file, accounted for.</h1>
-            <p className="page-sub">Once connected, the whole catalog lives here — searchable by name, kind, and download status.</p>
+            <h1 className="display-title">Library catalog.</h1>
+            <p className="page-sub">After you connect, the full catalog appears here. Search by filename, filter by kind or status, and check each file's verification level.</p>
           </div>
         </header>
         <EmptyStage
           icon={<ImageIcon size={28} aria-hidden="true" />}
-          title="Connect to meet the library."
-          copy="Homeward needs a session from the account that owns the Amazon Photos library before it can count anything."
+          title="Connect Amazon Photos to browse the library."
+          copy="Homeward needs a browser session from the account that owns the library before it can count files."
           action={
             <button type="button" className="btn btn-primary btn-lg" onClick={openConnect}>
               Connect Amazon Photos <ArrowUpRight size={17} aria-hidden="true" />
@@ -106,21 +106,21 @@ export function Library({ state, openConnect }: PageProps) {
         <header className="page-head">
           <div>
             <span className="eyebrow">Library</span>
-            <h1 className="display-title">{catalog.scanning ? "Counting every memory." : "The shelves are still empty."}</h1>
+            <h1 className="display-title">{catalog.scanning ? "Counting the library." : "Library not counted yet."}</h1>
             <p className="page-sub">
               {catalog.scanning
-                ? "Files will appear here as soon as the count finishes. Nothing is being downloaded yet."
-                : "Count the Amazon Photos library first and every file will be listed here."}
+                ? "Files appear here when the count finishes. Nothing is being downloaded yet."
+                : "Count the Amazon Photos library first. Files appear here afterward."}
             </p>
           </div>
         </header>
         <EmptyStage
           icon={catalog.scanning ? <LoaderCircle size={28} className="spin" aria-hidden="true" /> : <Search size={28} aria-hidden="true" />}
-          title={catalog.scanning ? `${formatNumber(catalog.scan.found)} found so far` : "Nothing counted yet."}
+          title={catalog.scanning ? `${formatNumber(catalog.scan.found)} found so far` : "No count yet."}
           copy={
             catalog.scanning
-              ? catalog.scan.note || "Walking the library by upload date."
-              : "Counting is read-only and only needs to happen once before the first download."
+              ? catalog.scan.note || "Reading the library by upload date."
+              : "Counting is read-only and runs once before the first download."
           }
           action={
             catalog.scanning ? (
@@ -150,16 +150,16 @@ export function Library({ state, openConnect }: PageProps) {
       <header className="page-head">
         <div>
           <span className="eyebrow">Library</span>
-          <h1 className="display-title">Every file, accounted for.</h1>
+          <h1 className="display-title">Library files.</h1>
           <p className="page-sub">
-            {pluralize(catalog.total, "file")} in the current catalog — {formatNumber(catalog.photos)} photos, {formatNumber(catalog.videos)} videos, {formatBytes(catalog.totalBytes)} in total.
-            {catalog.albums.length > 0 && ` ${pluralize(catalog.albums.length, "album")} and ${pluralize(catalog.folders, "folder")} preserved as metadata.`}
+            {pluralize(catalog.total, "file")} in the current catalog: {formatNumber(catalog.photos)} photos, {formatNumber(catalog.videos)} videos, {formatBytes(catalog.totalBytes)} in total.
+            {catalog.albums.length > 0 && ` ${pluralize(catalog.albums.length, "album")} and ${pluralize(catalog.folders, "folder")} stored as metadata.`}
           </p>
         </div>
         <div className="head-actions">
           {catalog.albums.length > 0 && <Pill tone="info">{pluralize(catalog.albums.length, "album")}</Pill>}
           <Pill tone={catalog.complete ? "success" : "warn"} dot>
-            {catalog.complete ? "Count matches Amazon" : "Count has notes"}
+            {catalog.complete ? "Count matches Amazon" : "Count has warnings"}
           </Pill>
         </div>
       </header>
@@ -239,7 +239,7 @@ export function Library({ state, openConnect }: PageProps) {
                 <option value="all">All statuses</option>
                 <option value="pending">Queued</option>
                 <option value="done">Saved</option>
-                <option value="failed">Needs attention</option>
+                <option value="failed">Failed</option>
               </select>
               <ChevronDown size={15} aria-hidden="true" className="select-chevron" />
             </div>
@@ -319,7 +319,7 @@ export function Library({ state, openConnect }: PageProps) {
 
           <div className="table-footer">
             <span className="table-count">
-              {total === 0 ? "No files" : `Showing ${formatNumber(startIndex)}–${formatNumber(endIndex)} of ${formatNumber(total)}`}
+              {total === 0 ? "No files" : `Showing ${formatNumber(startIndex)} to ${formatNumber(endIndex)} of ${formatNumber(total)}`}
               {loading && data ? <LoaderCircle size={13} className="spin table-spin" aria-hidden="true" /> : null}
             </span>
             <div className="pager">
@@ -358,7 +358,7 @@ function LibraryRow({ item, active }: { item: Item; active: boolean }) {
             {kind === "video" ? <Film size={18} /> : kind === "photo" ? <ImageIcon size={18} /> : <File size={18} />}
           </span>
           <div className="file-text">
-            <span className="file-name" title={item.description ? `${item.name} — ${item.description}` : item.name}>
+            <span className="file-name" title={item.description ? `${item.name}: ${item.description}` : item.name}>
               {item.favorite && (
                 <span className="favorite-mark" title="Favorite in Amazon Photos" aria-label="Favorite">
                   ★
@@ -399,7 +399,7 @@ function LibraryRow({ item, active }: { item: Item; active: boolean }) {
           )}
           {shownStatus === "done" && item.verificationLevel && (
             <span className={`verify-tag ${item.verificationLevel === "size-only" ? "verify-tag--size" : ""}`}>
-              {item.verificationLevel === "size+md5" ? "size + MD5" : "size only"}
+              {item.verificationLevel === "size+md5" ? "size+md5" : "size-only"}
             </span>
           )}
         </div>

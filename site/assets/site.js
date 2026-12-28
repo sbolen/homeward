@@ -1,4 +1,4 @@
-/* Homeward website — progressive enhancements only. */
+/* Homeward website: progressive enhancements only. */
 (function () {
   "use strict";
 

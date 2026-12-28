@@ -76,7 +76,7 @@ func New(cfg Config, st *store.Store) (*App, error) {
 		return nil, fmt.Errorf("recover interrupted state: %w", err)
 	}
 	if interrupted > 0 {
-		a.event("warn", fmt.Sprintf("Homeward restarted after an interrupted run (%d run(s)). Unfinished files were returned to the queue.", interrupted))
+		a.event("warn", "Homeward restarted after an interrupted run. Unfinished files returned to the queue.")
 	}
 	if raw, err := st.GetSetting(context.Background(), settingConcurrency); err == nil && raw != "" {
 		if n, err := strconv.Atoi(raw); err == nil && n >= minConcurrency && n <= maxConcurrency {
@@ -118,10 +118,10 @@ func (a *App) Connect(ctx context.Context, siteKey, rawCookies string) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.scan != nil && a.scan.Active() {
-		return errConflict("A library scan is running. Wait for it to finish before changing connections.")
+		return errConflict("A library count is running. Wait for it to finish before changing connections.")
 	}
 	if a.job != nil && a.job.Active() {
-		return errConflict("A download is running. Pause and stop it before changing connections.")
+		return errConflict("A download is running. Pause or stop it before changing connections.")
 	}
 	if a.verify != nil && a.verify.running() {
 		return errConflict("Archive verification is running. Wait for it to finish before changing connections.")
@@ -163,14 +163,14 @@ func (a *App) Connect(ctx context.Context, siteKey, rawCookies string) error {
 	if accountChanged {
 		a.event("info", fmt.Sprintf("Connected to a different Amazon account on %s. The previous catalog was cleared; local files were left untouched.", site.Host()))
 	} else {
-		a.event("success", fmt.Sprintf("Connected to %s. The session is stored only on this server.", site.Host()))
+		a.event("success", fmt.Sprintf("Connected to %s. The session is saved on this server.", site.Host()))
 	}
 	return nil
 }
 
 func connectError(err error) error {
 	if amazon.IsAuthError(err) {
-		return errBadRequest("Amazon rejected this session. Make sure you copied the full Cookie header from the signed-in account that owns the library, then try again.")
+		return errBadRequest("Amazon rejected this session. Copy the full Cookie header from the signed-in account that owns the library, then try again.")
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return errBadRequest("Amazon took too long to respond. Check the connection and try again.")
@@ -187,7 +187,7 @@ func (a *App) Disconnect(ctx context.Context) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.scan != nil && a.scan.Active() {
-		return errConflict("A library scan is running. Wait for it to finish or cancel it before disconnecting.")
+		return errConflict("A library count is running. Wait for it to finish or cancel it before disconnecting.")
 	}
 	if a.job != nil && a.job.Active() {
 		return errConflict("A download is running. Stop it before disconnecting.")
@@ -209,14 +209,14 @@ func (a *App) Disconnect(ctx context.Context) error {
 	a.job = nil
 	a.scan = nil
 	a.verify = nil
-	a.event("info", fmt.Sprintf("Disconnected from %s. The saved session was removed from this server.", host))
+	a.event("info", fmt.Sprintf("Disconnected from %s. The saved session was deleted from this server.", host))
 	return nil
 }
 
 // SetConcurrency changes the number of parallel downloads for future runs.
 func (a *App) SetConcurrency(ctx context.Context, n int) error {
 	if n < minConcurrency || n > maxConcurrency {
-		return errBadRequest("Concurrency must be between %d and %d.", minConcurrency, maxConcurrency)
+		return errBadRequest("Parallel downloads must be between %d and %d.", minConcurrency, maxConcurrency)
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()

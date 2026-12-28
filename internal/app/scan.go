@@ -94,10 +94,10 @@ func (s *ScanState) fail(err error, canceled bool) {
 	s.cancel = nil
 	if canceled {
 		s.lastErr = ""
-		s.note = "Scan canceled"
+		s.note = "Count canceled"
 	} else {
 		s.lastErr = shortError(err, 300)
-		s.note = "Scan failed"
+		s.note = "Count failed"
 	}
 	s.mu.Unlock()
 }
@@ -107,19 +107,19 @@ func (a *App) StartScan(ctx context.Context) error {
 	a.mu.Lock()
 	if a.session == nil || a.client == nil {
 		a.mu.Unlock()
-		return errConflict("Connect Amazon Photos before scanning the library.")
+		return errConflict("Connect Amazon Photos before counting the library.")
 	}
 	if a.scan != nil && a.scan.Active() {
 		a.mu.Unlock()
-		return errConflict("A library scan is already running.")
+		return errConflict("A library count is already running.")
 	}
 	if a.job != nil && a.job.Active() {
 		a.mu.Unlock()
-		return errConflict("A download is running. Pause and stop it before rescanning the library.")
+		return errConflict("A download is running. Pause or stop it before counting the library again.")
 	}
 	if a.verify != nil && a.verify.running() {
 		a.mu.Unlock()
-		return errConflict("Archive verification is running. Wait for it to finish before rescanning the library.")
+		return errConflict("Archive verification is running. Wait for it to finish before counting the library again.")
 	}
 	scanCtx, cancel := context.WithCancel(context.Background())
 	st := &ScanState{active: true, startedAt: time.Now(), note: "Counting the library", cancel: cancel}
@@ -130,7 +130,7 @@ func (a *App) StartScan(ctx context.Context) error {
 	a.wg.Add(1)
 	a.mu.Unlock()
 
-	a.event("info", "Counting the library. Date windows keep very large libraries reliable.")
+	a.event("info", "Counting the library in adaptive date windows. Nothing is being downloaded.")
 	go func() {
 		defer a.wg.Done()
 		defer cancel()
@@ -145,7 +145,7 @@ func (a *App) CancelScan() error {
 	scan := a.scan
 	a.mu.RUnlock()
 	if scan == nil || !scan.Active() {
-		return errConflict("No library scan is running.")
+		return errConflict("No library count is running.")
 	}
 	scan.Cancel()
 	return nil
@@ -156,20 +156,20 @@ func (a *App) runScan(ctx context.Context, st *ScanState, client *amazon.Client)
 	if err != nil {
 		if errors.Is(err, context.Canceled) && ctx.Err() != nil {
 			st.fail(err, true)
-			a.event("info", "Library scan canceled. Nothing was changed.")
+			a.event("info", "Count canceled. Nothing changed.")
 			return
 		}
 		st.fail(err, false)
 		if amazon.IsAuthError(err) {
-			a.event("error", "The Amazon session expired while scanning. Reconnect to continue.")
+			a.event("error", "The Amazon session expired during the count. Reconnect to continue.")
 		} else {
-			a.event("error", "Library scan failed: "+shortError(err, 240))
+			a.event("error", "Count failed: "+shortError(err, 240))
 		}
 		return
 	}
 	if err := ctx.Err(); err != nil {
 		st.fail(err, true)
-		a.event("info", "Library scan canceled. Nothing was changed.")
+		a.event("info", "Count canceled. Nothing changed.")
 		return
 	}
 
@@ -178,20 +178,20 @@ func (a *App) runScan(ctx context.Context, st *ScanState, client *amazon.Client)
 	if err != nil {
 		if errors.Is(err, context.Canceled) && ctx.Err() != nil {
 			st.fail(err, true)
-			a.event("info", "Library scan canceled. Nothing was changed.")
+			a.event("info", "Count canceled. Nothing changed.")
 			return
 		}
 		st.fail(err, false)
 		if amazon.IsAuthError(err) {
-			a.event("error", "The Amazon session expired while scanning. Reconnect to continue.")
+			a.event("error", "The Amazon session expired during the count. Reconnect to continue.")
 		} else {
-			a.event("error", "Library scan failed while reading folders and albums: "+shortError(err, 240))
+			a.event("error", "Count failed while reading folders and albums: "+shortError(err, 240))
 		}
 		return
 	}
 	if err := ctx.Err(); err != nil {
 		st.fail(err, true)
-		a.event("info", "Library scan canceled. Nothing was changed.")
+		a.event("info", "Count canceled. Nothing changed.")
 		return
 	}
 
@@ -216,9 +216,9 @@ func (a *App) runScan(ctx context.Context, st *ScanState, client *amazon.Client)
 
 	st.finish(len(items), "Library counted")
 	if len(warnings) > 0 {
-		a.event("warn", fmt.Sprintf("Library counted: %d items (%s), with %d warning(s). Metadata: %d albums, %d folders.", len(items), humanBytes(totalBytes), len(warnings), len(libraryMetadata.Albums), len(libraryMetadata.Folders)))
+		a.event("warn", fmt.Sprintf("Count complete: %d items (%s), warnings: %d. Metadata: %d albums, %d folders.", len(items), humanBytes(totalBytes), len(warnings), len(libraryMetadata.Albums), len(libraryMetadata.Folders)))
 	} else {
-		a.event("success", fmt.Sprintf("Library counted: %d items (%s), matching Amazon's total. Metadata: %d albums, %d folders.", len(items), humanBytes(totalBytes), len(libraryMetadata.Albums), len(libraryMetadata.Folders)))
+		a.event("success", fmt.Sprintf("Count complete: %d items (%s), matching Amazon's total. Metadata: %d albums, %d folders.", len(items), humanBytes(totalBytes), len(libraryMetadata.Albums), len(libraryMetadata.Folders)))
 	}
 }
 

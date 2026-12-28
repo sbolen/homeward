@@ -201,7 +201,7 @@ func TestPasswordAuthSetupLoginLogoutAndProtection(t *testing.T) {
 
 	// After logout, the page is a login page again and wrong/right passwords work.
 	status, _, page = authDo(t, anon, http.MethodGet, env.api.URL+"/", nil, map[string]string{"Accept": "text/html"})
-	if status != http.StatusOK || !strings.Contains(string(page), "Welcome home.") || strings.Contains(string(page), `id="password-confirm"`) {
+	if status != http.StatusOK || !strings.Contains(string(page), "Sign in to Homeward.") || strings.Contains(string(page), `id="password-confirm"`) {
 		t.Fatalf("login page: status=%d body=%s", status, page)
 	}
 	if status, _, raw = authDo(t, anon, http.MethodPost, env.api.URL+"/api/auth/login", map[string]string{"password": "wrong-password"}, nil); status != http.StatusUnauthorized {
@@ -297,7 +297,7 @@ func TestPasswordAuthLoginPageDoesNotLeakPassword(t *testing.T) {
 	})
 	anon := &http.Client{Timeout: 15 * time.Second}
 	status, _, page := authDo(t, anon, http.MethodGet, env.api.URL+"/", nil, map[string]string{"Accept": "text/html"})
-	if status != http.StatusOK || !strings.Contains(string(page), "Welcome home.") || strings.Contains(string(page), `id="password-confirm"`) {
+	if status != http.StatusOK || !strings.Contains(string(page), "Sign in to Homeward.") || strings.Contains(string(page), `id="password-confirm"`) {
 		t.Fatalf("login page: %d %s", status, page)
 	}
 	if strings.Contains(string(page), "correct-horse-battery") {

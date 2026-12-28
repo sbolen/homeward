@@ -59,7 +59,7 @@ export function Overview({ state, busy, run, openConnect, notify }: PageProps) {
   const title = activeTitle(state);
   const subtitle = activeSubtitle(state);
   const years = catalog.byYear.filter((y) => y.year !== "Unknown");
-  const range = years.length > 0 ? `${years[years.length - 1].year} – ${years[0].year}` : "—";
+  const range = years.length > 0 ? `${years[years.length - 1].year} to ${years[0].year}` : "—";
 
   return (
     <div className="page">
@@ -76,7 +76,7 @@ export function Overview({ state, busy, run, openConnect, notify }: PageProps) {
         <div className="callout callout--warn callout--wide" role="status">
           <CircleAlert size={18} aria-hidden="true" />
           <div>
-            <strong>The count needs a second look.</strong>
+            <strong>The count has warnings.</strong>
             <ul className="warning-list">
               {catalog.warnings.map((w, i) => (
                 <li key={i}>{w}</li>
@@ -92,14 +92,14 @@ export function Overview({ state, busy, run, openConnect, notify }: PageProps) {
       )}
 
       <div className="stat-strip">
-        <StatCard icon={<Image size={19} />} tone="accent" label="Photos" value={formatNumber(catalog.photos)} note="Originals, untouched" />
-        <StatCard icon={<Film size={19} />} tone="blue" label="Videos" value={formatNumber(catalog.videos)} note="Included in full" />
+        <StatCard icon={<Image size={19} />} tone="accent" label="Photos" value={formatNumber(catalog.photos)} note="Original files, unmodified" />
+        <StatCard icon={<Film size={19} />} tone="blue" label="Videos" value={formatNumber(catalog.videos)} note="Included in this catalog" />
         <StatCard
           icon={<HardDrive size={19} />}
           tone="lime"
           label="Library size"
           value={formatBytes(catalog.totalBytes)}
-          note={savedBytes >= catalog.totalBytes && catalog.totalBytes > 0 ? "Fully on this server" : `${formatBytes(savedBytes)} saved so far`}
+          note={savedBytes >= catalog.totalBytes && catalog.totalBytes > 0 ? "All on this server" : `${formatBytes(savedBytes)} saved so far`}
         />
         <StatCard icon={<Calendar size={19} />} tone="gray" label="Years" value={years.length > 0 ? String(years.length) : "—"} note={range} />
       </div>
@@ -123,38 +123,38 @@ export function Overview({ state, busy, run, openConnect, notify }: PageProps) {
 
 function activeTitle(state: StateResponse): string {
   const { catalog, download } = state;
-  if (download.status === "downloading") return "Bringing the library home.";
-  if (download.status === "paused") return "Paused, right where you left off.";
-  if (download.status === "auth_required") return "The session needs a refresh.";
-  if (download.status === "error") return "A small detour on the way home.";
+  if (download.status === "downloading") return "Downloading the library.";
+  if (download.status === "paused") return "Download paused.";
+  if (download.status === "auth_required") return "Reconnect Amazon Photos.";
+  if (download.status === "error") return "Download stopped.";
   if (download.status === "complete") {
-    return download.failedItems > 0 ? "Almost everything is home." : "Welcome home.";
+    return download.failedItems > 0 ? "Download finished with errors." : "Library download complete.";
   }
-  if (!catalog.scanned) return "Let's see what's in the library.";
-  if (catalog.total === 0) return "A clean, empty library.";
-  if (catalog.doneItems === catalog.total) return "Everything is home.";
-  if (catalog.doneItems > 0) return "Pick up where you left off.";
-  return "Ready when you are.";
+  if (!catalog.scanned) return "Library not counted yet.";
+  if (catalog.total === 0) return "Library is empty.";
+  if (catalog.doneItems === catalog.total) return "All files are saved.";
+  if (catalog.doneItems > 0) return "Continue the download.";
+  return "Ready to download.";
 }
 
 function activeSubtitle(state: StateResponse): string {
   const { catalog, download } = state;
   if (download.status === "downloading") {
-    return "Every file is checked before it gets its final name — size always, and MD5 whenever Amazon reports it. You can close this tab; the server keeps going, and progress will be here when you return.";
+    return "Each file is checked before it gets its final name: byte count always, and MD5 when Amazon reports it. You can close this tab; the server continues the download, and progress appears here when you return.";
   }
-  if (download.status === "paused") return "Open transfers were closed cleanly and partial files are waiting. Resume whenever the connection is ready.";
-  if (download.status === "auth_required") return "Amazon ended the session before the last files arrived. Reconnect with fresh cookies and finished files will be skipped.";
-  if (download.status === "error") return "The run stopped before finishing. Finished files are safe; the details are below.";
+  if (download.status === "paused") return "Open connections are closed and partial files are kept. Resume when you are ready.";
+  if (download.status === "auth_required") return "Amazon ended the session before the remaining files were downloaded. Reconnect with fresh cookies; files already saved will be skipped.";
+  if (download.status === "error") return "The download stopped before finishing. Saved files are safe; error details are below.";
   if (download.status === "complete") {
     return download.failedItems > 0
-      ? "Most of the library made it. A few files need another try — everything already saved is safe."
-      : "Every file that could be saved is on this server, in folders that make sense. Come back and count again whenever the library grows.";
+      ? "Most files were saved. Retry the failed items; files that already passed verification are left alone."
+      : "Every file in this catalog is saved on this server. Count again when the Amazon library changes.";
   }
-  if (!catalog.scanned) return "Connected. Counting the library is the next step, and it downloads nothing.";
-  if (catalog.total === 0) return "Amazon returned no photos or videos for this account. If you expected some, check the marketplace and reconnect.";
-  if (catalog.doneItems === catalog.total) return "This catalog is complete. Count again to pick up anything new in Amazon Photos.";
-  if (catalog.doneItems > 0) return "Finished files are skipped and partial downloads pick up from their last byte. Nothing is ever overwritten.";
-  return "The library is counted and nothing has been downloaded yet. Start whenever you like — Homeward will pace itself.";
+  if (!catalog.scanned) return "Connected. Count the library next; counting downloads nothing.";
+  if (catalog.total === 0) return "Amazon returned no photos or videos for this account. If you expected files, check the marketplace and reconnect.";
+  if (catalog.doneItems === catalog.total) return "Every file in this catalog is saved. Count again to pick up new items in Amazon Photos.";
+  if (catalog.doneItems > 0) return "Saved files are skipped and partial downloads resume from the last byte. Existing files are never overwritten.";
+  return "The library is counted and nothing has been downloaded yet. Review the total and free space, then start the download.";
 }
 
 /* ------------------------------------------------------------------ */
@@ -166,12 +166,12 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
     <div className="page welcome">
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow">Amazon Photos · brought home</span>
+          <span className="eyebrow">Amazon Photos archive</span>
           <h1 className="hero-title">
-            A safe way <em>home</em> for the photos you love.
+            Your Amazon Photos library, <em>on your own disk.</em>
           </h1>
           <p className="hero-sub">
-            Homeward counts every photo and video in an Amazon Photos library, then brings the untouched originals to folders you control — resumable, checked, and never in a hurry.
+            Homeward counts every photo and video in an Amazon Photos library, downloads the original files to folders you choose, and verifies each one before naming it. It never changes anything in Amazon Photos.
           </p>
           <div className="hero-actions">
             <button type="button" className="btn btn-primary btn-lg" onClick={onConnect}>
@@ -193,7 +193,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
               <Server size={16} aria-hidden="true" /> Runs on this server
             </li>
             <li>
-              <LockKeyhole size={16} aria-hidden="true" /> Nothing leaves it
+              <LockKeyhole size={16} aria-hidden="true" /> Talks only to Amazon
             </li>
           </ul>
         </div>
@@ -202,8 +202,8 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
 
       <section className="steps-section" id="how-it-works">
         <div className="section-heading">
-          <span className="eyebrow">Three quiet steps</span>
-          <h2>From cloud to keepsake, without the busywork.</h2>
+          <span className="eyebrow">Three steps</span>
+          <h2>Connect, count, download, and verify.</h2>
         </div>
         <div className="steps-grid">
           <article className="step-card">
@@ -213,8 +213,8 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
               </span>
               <span className="step-num">01</span>
             </div>
-            <h3>Connect the owner's session</h3>
-            <p>Sign in to Amazon Photos in your browser and paste the session header once. Your password never touches Homeward, and the session never leaves this server.</p>
+            <h3>Connect your Amazon session</h3>
+            <p>Sign in to Amazon Photos in your browser and paste the session header once. Homeward never receives your Amazon password, and the session is stored on this server and sent only to Amazon.</p>
           </article>
           <article className="step-card">
             <div className="step-top">
@@ -224,7 +224,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
               <span className="step-num">02</span>
             </div>
             <h3>Count the whole library</h3>
-            <p>Homeward walks every upload year in adaptive date windows, so even very large libraries are listed without missing a corner. Then it checks its count against Amazon's total.</p>
+            <p>Homeward reads every upload year in adaptive date windows, so large libraries are counted completely. It then compares its total with Amazon's own count.</p>
           </article>
           <article className="step-card">
             <div className="step-top">
@@ -233,8 +233,8 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
               </span>
               <span className="step-num">03</span>
             </div>
-            <h3>Bring the originals home</h3>
-            <p>Photos and videos land in <code>year / month</code> folders under their original names. Every file is size-checked, and MD5-checked when Amazon reports it. An interrupted run picks up where it stopped.</p>
+            <h3>Download and verify originals</h3>
+            <p>Photos and videos go into <code>year / month</code> folders under their original names. Homeward checks byte count for every file and MD5 when Amazon reports it. Interrupted downloads resume with HTTP Range requests.</p>
           </article>
         </div>
       </section>
@@ -245,8 +245,8 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
             <ShieldCheck size={18} aria-hidden="true" />
           </span>
           <div>
-            <strong>Read-only by design</strong>
-            <p>Homeward only ever lists and downloads. It cannot delete, move, or upload a single photo.</p>
+            <strong>Read-only toward Amazon</strong>
+            <p>Homeward only lists and downloads. It has no upload, delete, move, or rename calls.</p>
           </div>
         </div>
         <div className="promise-item">
@@ -254,8 +254,8 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
             <LockKeyhole size={18} aria-hidden="true" />
           </span>
           <div>
-            <strong>Yours alone</strong>
-            <p>No accounts, no analytics, no third-party servers. Your library travels only between Amazon and this machine.</p>
+            <strong>No account or telemetry</strong>
+            <p>Homeward has no account system, analytics, or third-party servers. Your library moves only between Amazon and this machine.</p>
           </div>
         </div>
         <div className="promise-item">
@@ -263,8 +263,8 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
             <RefreshCw size={18} aria-hidden="true" />
           </span>
           <div>
-            <strong>Built to be interrupted</strong>
-            <p>Pause, stop, or lose Wi-Fi. Finished files are skipped, partial ones resume, and existing files are never overwritten.</p>
+            <strong>Resumes after interruptions</strong>
+            <p>Pause, stop, or lose connectivity. Saved files are skipped, partial files resume, and existing files are never overwritten.</p>
           </div>
         </div>
       </section>
@@ -287,11 +287,11 @@ function ScanStage({ state, busy, run, openConnect }: PageProps) {
       <header className="page-head">
         <div>
           <span className="eyebrow">Overview</span>
-          <h1 className="display-title">{scanning ? "Counting every memory." : scanError ? "The count didn't finish." : "Let's see what's in the library."}</h1>
+          <h1 className="display-title">{scanning ? "Counting the library." : scanError ? "The count stopped." : "Count the library."}</h1>
           <p className="page-sub">
             {scanning
-              ? "Homeward is walking the library in date windows, checking its count against Amazon's total. Nothing is being downloaded yet."
-              : "Connected and ready. Counting is read-only, gentle on Amazon, and usually takes a minute or two."}
+              ? "Homeward is reading the library in date windows and comparing its total with Amazon's count. Nothing is being downloaded yet."
+              : "Connected. Counting reads library metadata and compares the total with Amazon's count. It downloads nothing."}
           </p>
         </div>
         <span className="page-date">{prettyDate(new Date().toISOString())}</span>
@@ -309,11 +309,11 @@ function ScanStage({ state, busy, run, openConnect }: PageProps) {
                   <Search size={26} />
                 </span>
               </div>
-              <span className="eyebrow">Scanning Amazon Photos</span>
+              <span className="eyebrow">Counting the library</span>
               <div className="scan-count">
                 {formatNumber(catalog.scan.found)} <small>found so far</small>
               </div>
-              <p className="scan-note">{catalog.scan.note || "Walking the library by upload date"}</p>
+              <p className="scan-note">{catalog.scan.note || "Reading the library by upload date"}</p>
               <div className="scan-progress" role="progressbar" aria-label="Scanning library">
                 <span />
               </div>
@@ -332,10 +332,10 @@ function ScanStage({ state, busy, run, openConnect }: PageProps) {
               <div className="ready-scan-icon">
                 <Search size={26} aria-hidden="true" />
               </div>
-              <span className="eyebrow">Step one of two</span>
-              <h2 className="section-title">See how much is waiting.</h2>
+              <span className="eyebrow">Step 1 of 2</span>
+              <h2 className="section-title">Count the library before downloading.</h2>
               <p className="section-copy">
-                Homeward will list every photo and video in the library and save a catalog on this server. You will see the count, the total size, and a year-by-year map before a single byte is downloaded.
+                Homeward lists every photo and video, saves a catalog on this server, and shows the count, total size, and year-by-year breakdown before any file is downloaded.
               </p>
               <div className="ready-scan-actions">
                 <button type="button" className="btn btn-primary btn-lg" onClick={() => run("scan", api.scan)} disabled={busy !== null}>
@@ -343,18 +343,18 @@ function ScanStage({ state, busy, run, openConnect }: PageProps) {
                   {scanError ? "Try counting again" : "Count the library"}
                 </button>
                 <span className="ready-scan-meta">
-                  <LockKeyhole size={13} aria-hidden="true" /> Read-only · downloads nothing
+                  <LockKeyhole size={13} aria-hidden="true" /> Read-only. Downloads nothing.
                 </span>
               </div>
               <ul className="mini-facts">
                 <li>
-                  <Check size={15} aria-hidden="true" /> Adaptive date windows keep libraries of any size complete
+                  <Check size={15} aria-hidden="true" /> Adaptive date windows keep large libraries complete
                 </li>
                 <li>
-                  <Check size={15} aria-hidden="true" /> The final count is compared with Amazon's own total
+                  <Check size={15} aria-hidden="true" /> The final count must match Amazon's total
                 </li>
                 <li>
-                  <Check size={15} aria-hidden="true" /> Counting again later never loses downloaded files
+                  <Check size={15} aria-hidden="true" /> Counting again later keeps downloaded files
                 </li>
               </ul>
             </div>
@@ -371,9 +371,9 @@ function ScanStage({ state, busy, run, openConnect }: PageProps) {
             {connection.siteLabel} · session saved {connectedDate ?? "just now"}
           </p>
           <div className="connected-divider" />
-          <h3 className="mini-title">Using the right account?</h3>
+          <h3 className="mini-title">Connected account</h3>
           <p className="mini-copy">
-            Homeward reads the library owned by this session. Family Vault items and albums merely shared with another account are not included.
+            Homeward reads the library owned by this session. It excludes Family Vault items and albums shared from another account.
           </p>
           <button type="button" className="btn btn-outline btn-block" onClick={openConnect} disabled={scanning || busy !== null}>
             Change connection
@@ -422,11 +422,11 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <Pill tone={paused ? "warn" : "accent"} dot>
               {paused ? "Paused" : "Downloading"}
             </Pill>
-            <h2 className="section-title">{paused ? "Everything is holding steady." : "Files are coming home."}</h2>
+            <h2 className="section-title">{paused ? "Partial files are saved." : "Downloading original files."}</h2>
             <p className="section-copy">
               {paused
-                ? "The server has closed its open connections. Resume anywhere, anytime — partial files carry on from their last byte."
-                : `${pluralize(remainingItems, "file")} still to go. Each file is checked before it is filed away — size always, MD5 when Amazon reports it.`}
+                ? "Open connections are closed. Resume when you are ready; partial files continue from their last byte."
+                : `${pluralize(remainingItems, "file")} remaining. Each file is checked before naming: byte count always, MD5 when Amazon reports it.`}
             </p>
           </div>
           <ProgressRing value={pct} tone={paused ? "warn" : "accent"} size={116} stroke={10}>
@@ -453,12 +453,12 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <span className="field-label">In progress</span>
             {failedItems > 0 && (
               <span className="inline-warn">
-                <CircleAlert size={13} aria-hidden="true" /> {pluralize(failedItems, "file")} didn't make it
+                <CircleAlert size={13} aria-hidden="true" /> {pluralize(failedItems, "file")} failed
               </span>
             )}
           </div>
           {download.active.length === 0 ? (
-            <p className="active-empty">{paused ? "No open transfers. Resume to continue." : "Lining up the next file…"}</p>
+            <p className="active-empty">{paused ? "No active transfers. Resume to continue." : "Preparing the next file…"}</p>
           ) : (
             download.active.slice(0, 3).map((file) => {
               const fpct = file.size > 0 ? percent(file.bytesDone, file.size) : 0;
@@ -492,7 +492,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           <button type="button" className="btn btn-quiet" onClick={() => run("stop", api.stopDownload)} disabled={busy !== null}>
             {busy === "stop" ? <Spinner /> : <Square size={14} aria-hidden="true" />} Stop run
           </button>
-          <span className="archive-hint">Stopping keeps every finished file and leaves the rest queued.</span>
+          <span className="archive-hint">Stopping keeps finished files and leaves the rest queued.</span>
         </div>
       </div>
     );
@@ -507,8 +507,8 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <Pill tone="danger" dot>
               Session expired
             </Pill>
-            <h2 className="section-title">Reconnect to finish the last stretch.</h2>
-            <p className="section-copy">Amazon stopped accepting the saved session. Fresh cookies are all it takes — saved files stay saved, and the queue picks up where it left off.</p>
+            <h2 className="section-title">Reconnect to finish the download.</h2>
+            <p className="section-copy">Amazon stopped accepting the saved session. Paste fresh cookies for the same account, then resume. Saved files stay on disk and the queue continues from where it stopped.</p>
           </div>
           <ProgressRing value={pct} tone="warn" size={116} stroke={10}>
             <span className="ring-percent">
@@ -542,10 +542,10 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         <div className="archive-top">
           <div>
             <Pill tone="danger" dot>
-              Interrupted
+              Stopped
             </Pill>
-            <h2 className="section-title">The run stopped before the end.</h2>
-            <p className="section-copy">Finished files are safe on the destination. Starting again retries whatever is still queued.</p>
+            <h2 className="section-title">Download stopped before finishing.</h2>
+            <p className="section-copy">Saved files are safe at the destination. Starting again retries queued and failed items.</p>
           </div>
           <ProgressRing value={pct} tone="warn" size={116} stroke={10}>
             <span className="ring-percent">
@@ -565,7 +565,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           <button type="button" className="btn btn-primary" onClick={() => run("start", api.startDownload)} disabled={busy !== null}>
             {busy === "start" ? <Spinner /> : <RotateCcw size={16} aria-hidden="true" />} Try again
           </button>
-          <span className="archive-hint">Already-saved files are skipped.</span>
+          <span className="archive-hint">Files already saved are skipped.</span>
         </div>
       </div>
     );
@@ -579,13 +579,13 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         <div className="archive-top">
           <div>
             <Pill tone={hasFailures ? "warn" : "success"} dot>
-              {hasFailures ? "Needs another look" : "Complete"}
+              {hasFailures ? "Needs attention" : "Complete"}
             </Pill>
-            <h2 className="section-title">{hasFailures ? "Most of it made it home." : "Every file is home."}</h2>
+            <h2 className="section-title">{hasFailures ? "Download finished with errors." : "Library download complete."}</h2>
             <p className="section-copy">
               {hasFailures
-                ? `${formatNumber(download.doneItems)} files are safely saved. ${pluralize(download.failedItems, "file")} could not be saved this time — retrying only touches those. ${verificationSummary(download.md5VerifiedItems, download.sizeOnlyItems)}`
-                : `${formatNumber(download.doneItems)} originals are safely in ${settings.destination}. ${verificationSummary(download.md5VerifiedItems, download.sizeOnlyItems)}`}
+                ? `${formatNumber(download.doneItems)} files are saved. ${pluralize(download.failedItems, "file")} failed and can be retried without touching saved files. ${verificationSummary(download.md5VerifiedItems, download.sizeOnlyItems)}`
+                : `${formatNumber(download.doneItems)} originals are saved in ${settings.destination}. ${verificationSummary(download.md5VerifiedItems, download.sizeOnlyItems)}`}
             </p>
           </div>
           <ProgressRing value={hasFailures ? pct : 100} tone={hasFailures ? "warn" : "success"} size={116} stroke={10} ariaLabel={hasFailures ? `${Math.round(pct)} percent complete` : "Complete"}>
@@ -621,12 +621,12 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => run("scan", api.scan)} disabled={busy !== null}>
-              {busy === "scan" ? <Spinner /> : <RefreshCw size={16} aria-hidden="true" />} Count again for new photos
+              {busy === "scan" ? <Spinner /> : <RefreshCw size={16} aria-hidden="true" />} Count again for new files
             </button>
           )}
           {hasFailures && (
             <button type="button" className="btn btn-quiet" onClick={() => run("scan", api.scan)} disabled={busy !== null}>
-              {busy === "scan" ? <Spinner /> : <RefreshCw size={15} aria-hidden="true" />} Recount library instead
+              {busy === "scan" ? <Spinner /> : <RefreshCw size={15} aria-hidden="true" />} Count the library again instead
             </button>
           )}
         </div>
@@ -643,9 +643,9 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             <Pill tone="success" dot>
               Complete
             </Pill>
-            <h2 className="section-title">Every file is home.</h2>
+            <h2 className="section-title">All files are saved.</h2>
             <p className="section-copy">
-              {formatNumber(catalog.doneItems)} originals are safely in {settings.destination}. {verificationSummary(catalog.md5VerifiedItems, catalog.sizeOnlyItems)} Count again whenever the Amazon library grows — finished files will be skipped.
+              {formatNumber(catalog.doneItems)} originals are saved in {settings.destination}. {verificationSummary(catalog.md5VerifiedItems, catalog.sizeOnlyItems)} Count again when the Amazon library changes; saved files will be skipped.
             </p>
           </div>
           <ProgressRing value={100} tone="success" size={116} stroke={10} ariaLabel="Complete">
@@ -660,7 +660,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         </div>
         <div className="archive-actions">
           <button type="button" className="btn btn-primary" onClick={() => run("scan", api.scan)} disabled={busy !== null}>
-            {busy === "scan" ? <Spinner /> : <RefreshCw size={16} aria-hidden="true" />} Count again for new photos
+            {busy === "scan" ? <Spinner /> : <RefreshCw size={16} aria-hidden="true" />} Count again for new files
           </button>
         </div>
       </div>
@@ -674,11 +674,11 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
         <div className="archive-top">
           <div>
             <Pill tone="neutral" dot>
-              Nothing to archive
+              Empty library
             </Pill>
-            <h2 className="section-title">The library came back empty.</h2>
+            <h2 className="section-title">Amazon returned no files.</h2>
             <p className="section-copy">
-              Amazon returned no photos or videos for this session. Double-check that you chose the marketplace where the library lives and that the cookies came from the account that owns it.
+              Amazon returned no photos or videos for this session. Check that you chose the marketplace where the library lives and that the cookies came from the account that owns it.
             </p>
           </div>
           <ProgressRing value={0} tone="navy" size={116} stroke={10}>
@@ -708,11 +708,11 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           <Pill tone={hasProgress ? "navy" : "accent"} dot>
             {hasProgress ? "Ready to resume" : "Ready to download"}
           </Pill>
-          <h2 className="section-title">{hasProgress ? "The rest of the library is waiting." : "Bring the originals home."}</h2>
+          <h2 className="section-title">{hasProgress ? "Remaining files are queued." : "Ready to download."}</h2>
           <p className="section-copy">
             {hasProgress
-              ? `${pluralize(totalItems - doneItems, "file")} remain. Finished files are skipped and partial downloads pick up from their last byte.`
-              : `All ${formatNumber(totalItems)} files are counted and ready. Homeward will fetch originals at a gentle pace, check each one's size (and MD5 when Amazon reports it), and file them into year and month folders.`}
+              ? `${pluralize(totalItems - doneItems, "file")} remaining. Saved files are skipped and partial downloads resume from their last byte.`
+              : `All ${formatNumber(totalItems)} files are counted. Homeward downloads each original, checks its byte count and MD5 when Amazon reports one, and files it under year and month folders.`}
           </p>
         </div>
         <ProgressRing value={pct} tone={hasProgress ? "navy" : "accent"} size={116} stroke={10}>
@@ -749,7 +749,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           {hasProgress ? `Resume download · ${pluralize(totalItems - doneItems, "file")} left` : `Start download · ${formatBytes(remainingBytes)}`}
         </button>
         <span className="archive-hint">
-          Original names, year / month folders. Existing files are never overwritten.
+          Original names in year and month folders. Existing files are never overwritten.
         </span>
       </div>
     </div>
@@ -814,11 +814,11 @@ function YearChart({ state }: { state: StateResponse }) {
       <>
         <div className="card-heading">
           <div>
-            <span className="eyebrow">The shape of it</span>
-            <h2 className="card-title">By year</h2>
+            <span className="eyebrow">Year breakdown</span>
+            <h2 className="card-title">Files by year</h2>
           </div>
         </div>
-        <p className="chart-empty">Years will appear here once the library is counted.</p>
+        <p className="chart-empty">Year totals appear after the library is counted.</p>
       </>
     );
   }
@@ -827,8 +827,8 @@ function YearChart({ state }: { state: StateResponse }) {
     <>
       <div className="card-heading">
         <div>
-          <span className="eyebrow">The shape of it</span>
-          <h2 className="card-title">By year</h2>
+          <span className="eyebrow">Year breakdown</span>
+          <h2 className="card-title">Files by year</h2>
         </div>
         <Pill tone="neutral">{pluralize(known, "year")}</Pill>
       </div>
@@ -857,7 +857,7 @@ function YearChart({ state }: { state: StateResponse }) {
           <i className="legend-dot legend-dot--done" /> On this server
         </span>
         <span>
-          <i className="legend-dot legend-dot--waiting" /> Still in the cloud
+          <i className="legend-dot legend-dot--waiting" /> Only in Amazon Photos
         </span>
       </div>
     </>
@@ -870,15 +870,15 @@ function RecentActivity({ state }: { state: StateResponse }) {
     <section className="card activity-preview">
       <div className="card-heading">
         <div>
-          <span className="eyebrow">Latest notes</span>
+          <span className="eyebrow">Latest events</span>
           <h2 className="card-title">Recent activity</h2>
         </div>
         <a className="text-link" href="#/activity">
-          View everything <ArrowRight size={14} aria-hidden="true" />
+          View all activity <ArrowRight size={14} aria-hidden="true" />
         </a>
       </div>
       {events.length === 0 ? (
-        <p className="activity-empty">No notes yet. Connection, scan, and download milestones will show up here.</p>
+        <p className="activity-empty">No events yet. Connection, count, and download events will appear here.</p>
       ) : (
         <ul className="activity-list">
           {events.map((event) => (
