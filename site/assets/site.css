@@ -2413,6 +2413,10 @@ details.qa[open] summary .qa__icon {
   text-decoration: none;
 }
 
+.privacy-layout {
+  padding-block: clamp(40px, 5vw, 64px) var(--section-y);
+}
+
 .prose {
   max-width: 78ch;
   min-width: 0;
