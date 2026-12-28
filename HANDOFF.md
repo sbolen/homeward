@@ -39,7 +39,7 @@ v0.3 is **not signed off**:
 
 - **#11, #12, #14 are closed.**
 - **#13 (Unraid template) is open** only because real-Unraid-host validation is pending. The user has an Unraid server but explicitly chose to wait on doing that validation while focusing on the photo download.
-- No stable `v0.3.0` tag has been created. The container template currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.4`.
+- No stable `v0.3.0` tag has been created. The container template currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.5`.
 - Do **not** start v0.4, v0.5, or any later milestone. Milestones are sequential and gated by `docs/stability.md`.
 
 ---
@@ -104,14 +104,15 @@ v0.3 is **not signed off**:
 
 ### Published tags / GHCR images
 
-All four tags are public multi-architecture (`linux/amd64`, `linux/arm64`) images at `ghcr.io/sbolen/homeward`:
+All five tags are public multi-architecture (`linux/amd64`, `linux/arm64`) images at `ghcr.io/sbolen/homeward`:
 
 | Tag | Contents |
 | --- | --- |
 | `v0.3.0-alpha.1` | Container image, GHCR publish workflow |
 | `v0.3.0-alpha.2` | Password/trusted-proxy authentication |
 | `v0.3.0-alpha.3` | Reverse proxy/TLS docs + `HOMEWARD_PUBLIC_URL` support |
-| `v0.3.0-alpha.4` | Unraid template + PUID/PGID entrypoint; current template pin |
+| `v0.3.0-alpha.4` | Unraid template + PUID/PGID entrypoint |
+| `v0.3.0-alpha.5` | Cool Ledger palette across app, site, auth, and icons; WCAG 2.2 AA updates; current template pin |
 
 - **No `latest` tag exists yet.** The workflow uses `docker/metadata-action` with `type=semver`; prerelease tags produced version + `sha-<short>` tags only. Once stable `v0.3.0` is tagged, verify the workflow creates the expected `0.3.0`, `0.3`, `latest`, and `sha-...` tags.
 - Images were built by `.github/workflows/publish-image.yml` on `push` of `v*` tags. Recent successful publish runs:
@@ -268,7 +269,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 
 ### Unraid (#13, open)
 
-- `unraid/homeward.xml`: CA repository XML `<Container version="2">`; `<Repository>ghcr.io/sbolen/homeward:0.3.0-alpha.4</Repository>` (pinned prerelease until stable `v0.3.0`/`latest` exists); bridge network; WebUI `http://[IP]:[PORT:8787]`; `/config` → `/mnt/user/appdata/homeward`; `/photos` → `/mnt/user/photos/homeward`; `<ExtraParams>--user 0:0</ExtraParams>`; config entries for port, paths, PUID 99, PGID 100, UMASK 022, Auth Mode password, Auth Password masked optional, Public URL, Session TTL, Request Delay, Timezone; Support/Project/TemplateURL/Icon/Screenshot raw GitHub URLs; Category `MediaApp:Photos Tools:Utilities`; changelog/date/license.
+- `unraid/homeward.xml`: CA repository XML `<Container version="2">`; `<Repository>ghcr.io/sbolen/homeward:0.3.0-alpha.5</Repository>` (pinned prerelease until stable `v0.3.0`/`latest` exists); bridge network; WebUI `http://[IP]:[PORT:8787]`; `/config` → `/mnt/user/appdata/homeward`; `/photos` → `/mnt/user/photos/homeward`; `<ExtraParams>--user 0:0</ExtraParams>`; config entries for port, paths, PUID 99, PGID 100, UMASK 022, Auth Mode password, Auth Password masked optional, Public URL, Session TTL, Request Delay, Timezone; Support/Project/TemplateURL/Icon/Screenshot raw GitHub URLs; Category `MediaApp:Photos Tools:Utilities`; changelog/date/license.
 - `unraid/icon.png`: 512×512 PNG rendered from the sacred geometry favicon; raw URL returns 200.
 - `docs/deploy/unraid.md`: install via template file or future CA; template reference; ownership; update/rollback; real-host verification checklist; troubleshooting; CA submission steps; explicit note that real Unraid host validation is still required before closing #13.
 - Local validation: `--user 0:0 -e PUID=99 -e PGID=100` with published alpha.4 and named volumes → PID 1 UID/GID 99:100, `/config` db/session/photos owned 99:100, `session.json` 0600; full synthetic flow (6 scan/download) success; recreate with same volumes preserved auth hash, Amazon connection, catalog, done count, concurrency setting, photos. Real Unraid host still untested.
@@ -379,7 +380,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 ## 11. Known limitations / open items / gotchas
 
-1. **#13 Unraid real-host validation pending** — user deferred; template is pinned to `0.3.0-alpha.4`, not stable/latest. Real Unraid install/update/restart/persistence must pass before closing #13 or signing v0.3 gate. Local PUID/PGID tests use named volumes; macOS Docker Desktop bind-mount ownership stat behavior is unreliable, verify on Linux/Unraid.
+1. **#13 Unraid real-host validation pending** — user deferred; template is pinned to `0.3.0-alpha.5`, not stable/latest. Real Unraid install/update/restart/persistence must pass before closing #13 or signing v0.3 gate. Local PUID/PGID tests use named volumes; macOS Docker Desktop bind-mount ownership stat behavior is unreliable, verify on Linux/Unraid.
 2. **v0.3 gate not signed off** — after #13, tag stable `v0.3.0` (creates `latest`), update template, update `docs/stability.md` v0.3 evidence/sign-off and roadmap #31, close milestone 2. Do not start v0.4+ before sign-off.
 3. **No stable `latest` GHCR tag yet**; only alpha tags. `ghcr.io/sbolen/homeward:latest` in Compose/README will fail until first stable tag. Docs mention pinning exact versions; template pins alpha.4.
 4. **Local old catalog references missing photos** — photos intentionally deleted; `data/homeward.db` remains. Connecting a different Amazon account clears prior catalog automatically. Do not delete `data/` without explicit user request. If user wants a clean start for their new library, ask/confirm first.

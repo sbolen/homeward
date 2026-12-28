@@ -64,7 +64,7 @@
           <p class="page-hero__lede">Everything needed to build, run, and care for a Homeward archive — from the first count to a verified local copy. Start with source, Docker, or Unraid, then connect your Amazon Photos library.</p>
           <p class="page-hero__meta">
             <span class="pill pill--alpha"><span class="pill__dot" aria-hidden="true"></span>Early alpha</span>
-            <span>Covers v0.3.0-alpha.4</span>
+            <span>Covers v0.3.0-alpha.5</span>
             <span class="sep" aria-hidden="true"></span>
             <span>Updated December 27, 2026</span>
           </p>
@@ -161,7 +161,7 @@
 
           <div class="callout callout--warn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4 3 20h18L12 4z"/><path d="M12 10v4M12 17h.01"/></svg>
-            <p><strong>Early alpha.</strong> The latest published container image is <code>ghcr.io/sbolen/homeward:0.3.0-alpha.4</code>; no stable <code>v0.3.0</code> or <code>latest</code> tag exists yet. Amazon support is live-validated on <code>amazon.com</code> but non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive, and keep the port loopback-only until authentication and HTTPS are configured.</p>
+            <p><strong>Early alpha.</strong> The latest published container image is <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>; no stable <code>v0.3.0</code> or <code>latest</code> tag exists yet. Amazon support is live-validated on <code>amazon.com</code> but non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive, and keep the port loopback-only until authentication and HTTPS are configured.</p>
           </div>
 
           <h2 id="quick-start">Quick start <a class="anchor-link" href="#quick-start" aria-label="Link to Quick start">#</a></h2>
@@ -223,12 +223,12 @@ make clean        <span class="c"># remove build output and demo state</span></c
               <span>Terminal — run the published image</span>
               <button class="copy-btn" type="button">Copy</button>
             </div>
-<pre tabindex="0"><code>docker pull ghcr.io/sbolen/homeward:0.3.0-alpha.4
+<pre tabindex="0"><code>docker pull ghcr.io/sbolen/homeward:0.3.0-alpha.5
 docker run -d --name homeward \
   -p 127.0.0.1:8787:8787 \
   -v homeward-config:/config \
   -v homeward-photos:/photos \
-  ghcr.io/sbolen/homeward:0.3.0-alpha.4</code></pre>
+  ghcr.io/sbolen/homeward:0.3.0-alpha.5</code></pre>
           </div>
 
           <p>Open <a href="http://127.0.0.1:8787">http://127.0.0.1:8787</a>. On the first visit, create the password for the web interface (at least 10 characters). The image enables password authentication by default and listens on <code>0.0.0.0:8787</code> inside the container, so keep the host port bound to <code>127.0.0.1</code> until authentication and TLS are configured.</p>
@@ -241,7 +241,7 @@ docker run -d --name homeward \
             </div>
 <pre tabindex="0"><code>services:
   homeward:
-    image: ghcr.io/sbolen/homeward:0.3.0-alpha.4
+    image: ghcr.io/sbolen/homeward:0.3.0-alpha.5
     container_name: homeward
     restart: unless-stopped
     ports:
@@ -261,7 +261,7 @@ volumes:
   homeward-config:
   homeward-photos:</code></pre>
           </div>
-          <p>The repository also includes a <code>docker-compose.yml</code>, though it defaults to the <code>latest</code> tag — pin <code>0.3.0-alpha.4</code> (or the stable tag once published) for reproducible installs.</p>
+          <p>The repository also includes a <code>docker-compose.yml</code>, though it defaults to the <code>latest</code> tag — pin <code>0.3.0-alpha.5</code> (or the stable tag once published) for reproducible installs.</p>
 
           <h3 id="image-tags">Image tags</h3>
           <div class="table-wrap" tabindex="0">
@@ -272,7 +272,8 @@ volumes:
               <tbody>
                 <tr><td><code>latest</code></td><td>Most recent stable release — <strong>not published yet</strong> while v0.3 is validated.</td></tr>
                 <tr><td><code>X.Y.Z</code></td><td>Exact release, for example <code>0.3.0</code> once stable ships — recommended for always-on installs.</td></tr>
-                <tr><td><code>0.3.0-alpha.4</code></td><td>Latest published pre-release: Unraid template + PUID/PGID entrypoint.</td></tr>
+                <tr><td><code>0.3.0-alpha.5</code></td><td>Latest published pre-release: Cool Ledger palette across app, website, auth, and icons; WCAG 2.2 AA updates.</td></tr>
+                <tr><td><code>0.3.0-alpha.4</code></td><td>Unraid template + PUID/PGID entrypoint.</td></tr>
                 <tr><td><code>X.Y</code></td><td>Latest patch in a minor line.</td></tr>
                 <tr><td><code>sha-&lt;short&gt;</code></td><td>Commit-specific build.</td></tr>
               </tbody>
@@ -312,7 +313,7 @@ sudo chown -R 1000:1000 ./homeward/config ./homeward/photos</code></pre>
           </div>
 
           <h2 id="unraid">Unraid <a class="anchor-link" href="#unraid" aria-label="Link to Unraid">#</a></h2>
-          <p>Homeward ships an Unraid Docker template in <code>unraid/homeward.xml</code> with an app icon at <code>unraid/icon.png</code>. The template currently pins <code>ghcr.io/sbolen/homeward:0.3.0-alpha.4</code>; real Unraid-host validation is still pending before issue #13 closes.</p>
+          <p>Homeward ships an Unraid Docker template in <code>unraid/homeward.xml</code> with an app icon at <code>unraid/icon.png</code>. The template currently pins <code>ghcr.io/sbolen/homeward:0.3.0-alpha.5</code>; real Unraid-host validation is still pending before issue #13 closes.</p>
 
           <ol class="steps-list">
             <li>Download <a href="https://raw.githubusercontent.com/sbolen/homeward/main/unraid/homeward.xml"><code>unraid/homeward.xml</code></a>.</li>
@@ -594,7 +595,7 @@ HOMEWARD_PUBLIC_URL=https://homeward.example.com</code></pre>
           <details class="qa">
             <summary><span class="qa__q">Wrong architecture or image tag will not pull</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
             <div class="qa__answer">
-              <p>The published image supports <code>linux/amd64</code> and <code>linux/arm64</code>. Use an official published tag such as <code>0.3.0-alpha.4</code>; <code>latest</code> is not published until stable v0.3.0 ships.</p>
+              <p>The published image supports <code>linux/amd64</code> and <code>linux/arm64</code>. Use an official published tag such as <code>0.3.0-alpha.5</code>; <code>latest</code> is not published until stable v0.3.0 ships.</p>
             </div>
           </details>
 

@@ -4,7 +4,7 @@ Homeward ships an Unraid Docker template in [`unraid/homeward.xml`](../../unraid
 
 The template installs the multi-architecture image from GitHub Container Registry, maps `/config` and `/photos`, opens the web interface on port `8787`, and runs the Homeward process as the Unraid `nobody:users` (`99:100`) user by default.
 
-> **Current image pin:** the template's `<Repository>` currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.4`, the tested pre-release image while v0.3 is being validated on Unraid. Once the stable `v0.3.0` image is published (or before Community Applications submission), change it to `ghcr.io/sbolen/homeward:latest` or the exact stable version.
+> **Current image pin:** the template's `<Repository>` currently pins `ghcr.io/sbolen/homeward:0.3.0-alpha.5`, the current pre-release image while v0.3 is being validated on Unraid. Once the stable `v0.3.0` image is published (or before Community Applications submission), change it to `ghcr.io/sbolen/homeward:latest` or the exact stable version.
 
 ## Install the template now
 
@@ -46,7 +46,7 @@ Once the template is accepted into Community Applications and a stable image tag
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Repository | `ghcr.io/sbolen/homeward:0.3.0-alpha.4` | Update to a stable tag or `latest` when v0.3.0 ships |
+| Repository | `ghcr.io/sbolen/homeward:0.3.0-alpha.5` | Update to a stable tag or `latest` when v0.3.0 ships |
 | Network | `bridge` | Publish only the WebUI port; use HTTPS/reverse proxy for remote access |
 | WebUI | `http://[IP]:[PORT:8787]` | Port `8787` inside the container |
 | Config path | `/mnt/user/appdata/homeward` → `/config` | SQLite catalog, settings, password hash, and saved Amazon session. Back up privately; `session.json` contains cookies. |

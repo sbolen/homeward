@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>Homeward</Name>
-  <Repository>ghcr.io/sbolen/homeward:0.3.0-alpha.4</Repository>
+  <Repository>ghcr.io/sbolen/homeward:0.3.0-alpha.5</Repository>
   <Registry>https://github.com/sbolen/homeward/pkgs/container/homeward</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -23,7 +23,7 @@
   <DonateLink/>
   <Requires/>
   <License>MIT</License>
-  <Changelog>Initial template for Homeward 0.3.0-alpha.4: multi-architecture GHCR image, password authentication, PUID/PGID ownership handling, /config and /photos mappings, and built-in healthcheck.</Changelog>
+  <Changelog>Homeward 0.3.0-alpha.5: Cool Ledger palette across the app, website, auth page, and icons, with WCAG 2.2 AA type and contrast updates. Template keeps multi-architecture GHCR image, password authentication, PUID/PGID ownership handling, /config and /photos mappings, and built-in healthcheck.</Changelog>
   <Config Name="WebUI Port" Target="8787" Default="8787" Mode="tcp" Description="Host port for the Homeward web interface." Type="Port" Display="always" Required="true" Mask="false"/>
   <Config Name="Config" Target="/config" Default="/mnt/user/appdata/homeward" Mode="rw" Description="SQLite catalog, settings, and saved Amazon session. Contains session cookies; back it up privately." Type="Path" Display="always" Required="true" Mask="false"/>
   <Config Name="Photos" Target="/photos" Default="/mnt/user/photos/homeward" Mode="rw" Description="Archive destination for downloaded originals under YYYY/MM/." Type="Path" Display="always" Required="true" Mask="false"/>

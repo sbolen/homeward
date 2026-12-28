@@ -31,7 +31,7 @@ site/
   robots.txt, sitemap.xml
 ```
 
-Content must stay truthful to `README.md`, `HANDOFF.md`, and the repository docs: the current published image tag is `ghcr.io/sbolen/homeward:0.3.0-alpha.4`, no stable `v0.3.0`/`latest` exists yet, Unraid real-host validation is pending, and live validation is not a complete full-library run. Update the "Last updated" dates on the feature list and docs when status changes.
+Content must stay truthful to `README.md`, `HANDOFF.md`, and the repository docs: the current published image tag is `ghcr.io/sbolen/homeward:0.3.0-alpha.5`, no stable `v0.3.0`/`latest` exists yet, Unraid real-host validation is pending, and live validation is not a complete full-library run. Update the "Last updated" dates on the feature list and docs when status changes.
 
 ## Deploy to Cloudflare
 
