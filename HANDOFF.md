@@ -49,7 +49,7 @@ v0.3 is **not signed off**:
 ### Product and communication
 
 - **American English everywhere:** `behavior`, `license`, `canceled`, `catalog`, `organization`, etc. Scan before committing.
-- **Polished UI matters:** warm editorial design system (cream paper, forest green, coral accent, gold/sage support colors, Instrument Serif + Manrope).
+- **Polished UI matters:** Cool Ledger design system (neutral gray paper, navy structure, signal orange action, lime verification accents, Open Color–shaded tokens, Instrument Serif + Manrope).
 - **Single Go binary** with embedded React/TypeScript UI; no npm runtime in production.
 - **MIT license, public repo, open source.**
 - **Amazon first; Flickr and other providers are backlogged** until Amazon is stable. Docker/Unraid comes before multi-source/Flickr.
@@ -280,9 +280,9 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 
 ## 8. UI and branding
 
-- Design system in `web/src/styles.css`: cream/paper background, forest/cream sidebar, coral accent, gold/sage, rounded cards, serif display titles, Manrope body, bundled fonts (`@fontsource-variable/manrope`, `@fontsource/instrument-serif`), no external network calls.
+- Design system in `web/src/styles.css` (shared tokens with `site/assets/site.css` and `web/public/auth.css`): Cool Ledger palette — neutral gray paper (Open Color gray 0–9), deep navy sidebar/structure (Open Color blue + AA-extended navy shades), signal-orange action, lime verification accents, red errors; rounded cards, serif display titles, Manrope body, bundled fonts (`@fontsource-variable/manrope`, `@fontsource/instrument-serif`), no external network calls. WCAG 2.2 AA: 4.5:1 text contrast, 3:1 controls/focus, 12px minimum type with 16px body base, 24px minimum targets, focusable scroll regions, named progress bars.
 - Pages: Overview, Library, Activity, Settings; sidebar + mobile header; connect modal; toasts; activity feed; charts.
-- Icon refresh (commit `ff45439`): sacred geometry mark — regular hexagon with four linked isometric rhombi, soft coral/gold/sage face tints, forest linework, coral hearth dot on cream tile. Files: `web/src/components/Logo.tsx`, `web/public/favicon.svg`, regenerated `docs/screenshots/*.png`. Matching 512px icon in `unraid/icon.png`.
+- Icon refresh (commit `ff45439`; recolored to Cool Ledger): sacred geometry mark — regular hexagon with four linked isometric rhombi, orange/blue/lime face tints, navy linework, orange hearth dot on a gray tile. Files: `web/src/components/Logo.tsx`, `web/public/favicon.svg`, regenerated `docs/screenshots/*.png`. Matching 512px icon in `unraid/icon.png`.
 - Auth pages use `web/public/auth.css` + `auth.js` with system fallback fonts (no bundled font load on unauthenticated page, to keep auth assets minimal); styled setup/login/proxy-required card.
 - `docs/screenshots/` are generated against the fake demo library; update them if UI changes materially. Screenshots use synthetic demo data only.
 

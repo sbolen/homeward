@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Running feature list — Homeward</title>
+  <meta name="description" content="Homeward's running feature list: what is shipped and live-validated, what is in progress, and what is planned on the roadmap to more photo sources.">
+  <link rel="canonical" href="https://homeward.photos/features/">
+  <meta name="theme-color" content="#f8f9fa">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Homeward">
+  <meta property="og:title" content="Running feature list — Homeward">
+  <meta property="og:description" content="Shipped, in progress, and planned features for Homeward, the self-hosted Amazon Photos archiver.">
+  <meta property="og:url" content="https://homeward.photos/features/">
+  <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/">
+          <img class="brand__mark" src="/assets/favicon.svg" width="38" height="38" alt="">
+          <span class="brand__text">
+            <span class="brand__name">Homeward</span>
+            <span class="brand__sub">Photos, brought home</span>
+          </span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav__links" id="primary-nav">
+            <li><a class="nav__link" href="/#how-it-works">How it works</a></li>
+            <li><a class="nav__link is-active" href="/features/" aria-current="page">Feature list</a></li>
+            <li><a class="nav__link" href="/docs/">Docs</a></li>
+            <li><a class="nav__link" href="/faq/">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="nav__actions">
+          <a class="nav__github" href="https://github.com/sbolen/homeward" aria-label="Homeward on GitHub">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-1.9c-3.13.68-3.79-1.32-3.79-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.26-5.15 5.55.4.35.76 1.04.76 2.1v3.1c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+          </a>
+          <a class="btn btn--primary btn--sm" href="/docs/#quick-start">Install guide</a>
+          <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+            <span aria-current="page">Feature list</span>
+          </nav>
+          <h1>The running <em>feature list</em></h1>
+          <p class="page-hero__lede">What is shipped and live-validated, what is in progress, and what is planned next. This page mirrors the project README and the pinned roadmap issue, including the limits on what has been validated so far.</p>
+          <p class="page-hero__meta">
+            <span class="pill pill--alpha"><span class="pill__dot" aria-hidden="true"></span>Early alpha</span>
+            <span>Last updated December 27, 2026</span>
+            <span class="sep" aria-hidden="true"></span>
+            <span>Latest image: v0.3.0-alpha.4</span>
+          </p>
+
+          <div class="roadmap-strip" aria-label="Milestones in order">
+            <div class="roadmap-stop">
+              <div class="roadmap-stop__ver"><span>v0.2</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
+              <h2>Amazon stable</h2>
+              <p>Complete. Live validation, correctness, and the stability gate are signed off.</p>
+            </div>
+            <div class="roadmap-stop is-current">
+              <div class="roadmap-stop__ver"><span>v0.3</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
+              <h2>Docker &amp; Unraid</h2>
+              <p>In progress. Image, auth, proxy docs, and template shipped as alpha.4; real Unraid validation and stable release pending.</p>
+            </div>
+            <div class="roadmap-stop">
+              <div class="roadmap-stop__ver"><span>v0.4</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
+              <h2>Multi-source foundation</h2>
+              <p>Planned. Provider interface, source-scoped persistence and UI, OAuth framework.</p>
+            </div>
+            <div class="roadmap-stop">
+              <div class="roadmap-stop__ver"><span>v0.5</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
+              <h2>Flickr</h2>
+              <p>Planned. OAuth 1.0a connection, catalog enumeration, originals, metadata, contract tests.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap features-layout">
+        <div class="feature-toolbar">
+          <div class="filter-group" role="group" aria-label="Filter features by status">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All <span class="count">27</span></button>
+            <button class="filter-btn" type="button" data-filter="shipped" aria-pressed="false">Shipped <span class="count">18</span></button>
+            <button class="filter-btn" type="button" data-filter="progress" aria-pressed="false">In progress <span class="count">2</span></button>
+            <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">Planned <span class="count">7</span></button>
+          </div>
+          <p class="feature-toolbar__note">Milestones are sequential and governed by the stability gates in <a href="https://github.com/sbolen/homeward/blob/main/docs/stability.md">docs/stability.md</a>.</p>
+        </div>
+
+        <section class="feature-group" id="shipped" aria-labelledby="shipped-title">
+          <div class="feature-group__head">
+            <h2 id="shipped-title">Shipped</h2>
+            <p>Built, tested, and — for the Amazon archive path — live-validated on <code>amazon.com</code>.</p>
+          </div>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Browser-session connection</h3>
+              <p>Paste the <code>Cookie</code> request header from a signed-in Photos tab once, or a JSON cookie export. Only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> are kept in an owner-only <code>session.json</code>, and nothing is saved unless a one-item access check passes.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #1</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Adaptive full-library inventory</h3>
+              <p>Date windows split above 4,000 items down to one-minute windows, dense windows paginate, everything is deduplicated by node id, and the final total must match Amazon's own count. <strong>43,660 / 43,660 items matched live</strong> with zero warnings.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #1</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Untouched originals</h3>
+              <p>Every photo and video is fetched as original bytes — never recompressed, transcoded, or stripped of metadata. HEIC, RAW, Live Photo components, and videos arrive exactly as Amazon stores them.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #1</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Verified before final naming</h3>
+              <p>Files stream to hidden <code>.part</code> files and are renamed only after the byte count matches and, when Amazon reports one, the MD5 matches. Every saved item records <code>size+md5</code> or <code>size-only</code>; missing digests never block a download.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #2, #5</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Pause, stop, and real Range resume</h3>
+              <p>Pause closes open transfers cleanly and resume continues from the last byte. Stop keeps every finished file and leaves the rest queued. Interrupted downloads resume with <code>Range: bytes=N-</code>; servers that ignore Range restart cleanly.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #2</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Crash-safe recovery</h3>
+              <p>Killing the server mid-transfer and restarting preserves partial files, marks the interrupted run accurately, returns unfinished items to the queue, and resumes without corrupt or duplicate final files. Covered by a real subprocess SIGKILL integration test.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #9</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Reconnect after session expiry</h3>
+              <p>A <code>401</code> pauses the run as <code>auth_required</code> instead of hammering Amazon. Fresh cookies for the same account resume the queue with catalog and saved files intact; post-reconnect partial video recovery was live-validated.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #4</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Read-only and non-destructive</h3>
+              <p>Homeward only lists and downloads — no upload, delete, move, rename, or trash calls. Existing local files are never overwritten; a numbered sibling such as <code>IMG (2).JPG</code> is chosen instead.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · archive safety</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Album, folder, description, and favorite metadata</h3>
+              <p>Original folder paths, album membership, descriptions, and favorite flags are stored as normalized catalog metadata and in the manifest. Files are never duplicated per album; a rescan replaces memberships without touching files. Live capture found 986 folders, 22 albums, and 17 favorites.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #6</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Searchable library and album filter</h3>
+              <p>The Library table lists every counted item and lets you search files and filter by album, with verification coverage visible per item.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · UI</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Portable manifest export</h3>
+              <p>Download the active catalog as versioned JSON or CSV (<code>schemaVersion 1.0</code>) with archive path, size, source checksum, verification level, albums, folders, descriptions, favorites, dates, and status. Credentials and signed URLs are never included.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #7</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Archive verification and repair</h3>
+              <p>Recheck every saved file against the catalog (size always, MD5 where recorded), see healthy, size-only, missing, wrong-size, and mismatch counts, and requeue only damaged items. Healthy files are never touched. A full live verification found <strong>6,216 / 6,216 healthy</strong>.</p>
+            </div>
+            <div class="feature-item__ref">v0.2 · #8</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Single Go binary with embedded UI</h3>
+              <p>One Go process serves the JSON API and a React/TypeScript interface embedded with <code>go:embed</code>, with local SQLite state. No Node.js runtime, account, cloud service, telemetry, or third-party network calls in production.</p>
+            </div>
+            <div class="feature-item__ref">v0.2</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Multi-architecture Docker image</h3>
+              <p>Published for <code>linux/amd64</code> and <code>linux/arm64</code> at <code>ghcr.io/sbolen/homeward</code> with <code>/config</code> and <code>/photos</code> volumes, loopback-first Compose example, and an <code>/api/health</code> healthcheck.</p>
+            </div>
+            <div class="feature-item__ref">v0.3.0-alpha.1 · #11</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Password and trusted-proxy authentication</h3>
+              <p>PBKDF2-HMAC-SHA256 password mode with first-run setup, session expiry and logout, login throttling, plus a trusted reverse-proxy header mode. Non-loopback binds refuse to start without one of them. CSRF checks and strict CSP headers cover the app.</p>
+            </div>
+            <div class="feature-item__ref">v0.3.0-alpha.2 · #12</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Reverse proxy and TLS guides</h3>
+              <p>Tested examples for Caddy 2 and Nginx Proxy Manager (equivalent nginx config), an optional Traefik snippet, and <code>HOMEWARD_PUBLIC_URL</code> support for future OAuth callbacks.</p>
+            </div>
+            <div class="feature-item__ref">v0.3.0-alpha.3 · #14</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Unraid template and PUID/PGID entrypoint</h3>
+              <p>Community Applications-format template, icon, and an entrypoint that aligns <code>/config</code> and <code>/photos</code> ownership then drops privileges to <code>PUID:PGID</code>. Locally validated with named volumes; real-Unraid-host validation is the remaining v0.3 item.</p>
+            </div>
+            <div class="feature-item__ref">v0.3.0-alpha.4 · #13</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Demo mode with synthetic library</h3>
+              <p><code>make demo</code> starts a fake Amazon API and a 164-file synthetic library so the full connect, count, download, verify, and manifest flow can be tried without an account. All site screenshots use this demo data.</p>
+            </div>
+            <div class="feature-item__ref">main · development</div>
+          </article>
+        </section>
+
+        <section class="feature-group" id="in-progress" aria-labelledby="progress-title">
+          <div class="feature-group__head">
+            <h2 id="progress-title">In progress</h2>
+            <p>The current milestone is v0.3 · Docker &amp; Unraid. Later milestones wait behind its gate.</p>
+          </div>
+          <article class="feature-item" data-status="progress">
+            <div class="feature-item__status"><span class="pill pill--progress"><span class="pill__dot" aria-hidden="true"></span>In progress</span></div>
+            <div class="feature-item__body">
+              <h3>Real Unraid host validation</h3>
+              <p>Verify a fresh template install, WebUI, mapped share writes and ownership, restart, image update persistence, and health on an actual Unraid server. The template and docs are committed; the acceptance checklist is open.</p>
+            </div>
+            <div class="feature-item__ref">Issue #13</div>
+          </article>
+          <article class="feature-item" data-status="progress">
+            <div class="feature-item__status"><span class="pill pill--progress"><span class="pill__dot" aria-hidden="true"></span>In progress</span></div>
+            <div class="feature-item__body">
+              <h3>Stable v0.3.0 release and <code>latest</code> tag</h3>
+              <p>After #13 passes: tag stable <code>v0.3.0</code>, verify the publish workflow creates <code>latest</code> and multi-architecture images, update the Unraid template pin, update stability evidence, and sign off the v0.3 gate.</p>
+            </div>
+            <div class="feature-item__ref">v0.3 gate</div>
+          </article>
+        </section>
+
+        <section class="feature-group" id="planned" aria-labelledby="planned-title">
+          <div class="feature-group__head">
+            <h2 id="planned-title">Planned</h2>
+            <p>Backlog after Amazon and Docker/Unraid. Nothing here is promised with a date.</p>
+          </div>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>Multi-source foundation</h3>
+              <p>Provider interface, source-scoped persistence and UI, an OAuth framework, and capability documentation so Homeward can grow beyond Amazon Photos.</p>
+            </div>
+            <div class="feature-item__ref">v0.4 · #15–#19</div>
+          </article>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>Flickr provider</h3>
+              <p>OAuth 1.0a connection, catalog enumeration, originals, metadata, and contract tests.</p>
+            </div>
+            <div class="feature-item__ref">v0.5 · #20–#24</div>
+          </article>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>More providers</h3>
+              <p>Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, and SmugMug/pCloud evaluation.</p>
+            </div>
+            <div class="feature-item__ref">Later · #25–#30</div>
+          </article>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>Destinations and integrations</h3>
+              <p>A background Immich upload target using the official Immich CLI.</p>
+            </div>
+            <div class="feature-item__ref">Later · #32</div>
+          </article>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>Optional sidecar metadata</h3>
+              <p>Write per-file JSON sidecars alongside originals if you want metadata next to files instead of only in the catalog and manifest.</p>
+            </div>
+            <div class="feature-item__ref">Later</div>
+          </article>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>Release automation</h3>
+              <p>Cross-platform binaries, checksums, signed images, and live-account smoke tests.</p>
+            </div>
+            <div class="feature-item__ref">Later</div>
+          </article>
+          <article class="feature-item" data-status="planned">
+            <div class="feature-item__status"><span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span></div>
+            <div class="feature-item__body">
+              <h3>Linux and Windows polish</h3>
+              <p>Platform refinements; free-space reporting on Windows is currently unavailable.</p>
+            </div>
+            <div class="feature-item__ref">Later</div>
+          </article>
+        </section>
+
+        <p class="feature-empty" role="status">No features match that status.</p>
+
+        <div class="callout callout--note features-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
+          <p><strong>How to read this list.</strong> “Shipped” means the code and tests are in the public repository; the Amazon archive path also passed the live validation recorded on <code>amazon.com</code> in December 2026 (not a complete full-library run; non-US marketplaces unvalidated). “Planned” items may change. The authoritative priority order lives in <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="/">
+              <img class="brand__mark" src="/assets/favicon.svg" width="38" height="38" alt="">
+              <span class="brand__text">
+                <span class="brand__name">Homeward</span>
+                <span class="brand__sub">Photos, brought home</span>
+              </span>
+            </a>
+            <p>A small, self-hosted web app that brings an Amazon Photos library home — verified, resumable, and read-only.</p>
+          </div>
+          <div class="footer-col">
+            <h2>Product</h2>
+            <ul>
+              <li><a href="/#how-it-works">How it works</a></li>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/features/">Running feature list</a></li>
+              <li><a href="/faq/">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h2>Documentation</h2>
+            <ul>
+              <li><a href="/docs/#quick-start">Quick start</a></li>
+              <li><a href="/docs/#docker">Docker</a></li>
+              <li><a href="/docs/#unraid">Unraid</a></li>
+              <li><a href="/docs/#manifest">Manifest export</a></li>
+              <li><a href="/docs/#security">Security &amp; auth</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h2>Project</h2>
+            <ul>
+              <li><a href="https://github.com/sbolen/homeward">GitHub repository</a></li>
+              <li><a href="https://github.com/sbolen/homeward/issues/31">Roadmap #31</a></li>
+              <li><a href="https://github.com/sbolen/homeward/issues">Issues</a></li>
+              <li><a href="https://github.com/sbolen/homeward/blob/main/LICENSE">MIT License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Stephen Bolen · MIT License</span>
+          <span>Unofficial project. Not affiliated with Amazon.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

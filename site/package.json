@@ -1,0 +1,9 @@
+{
+  "name": "homeward-site",
+  "private": true,
+  "description": "Static marketing, documentation, FAQ, and running feature list for Homeward at homeward.photos",
+  "type": "module",
+  "devDependencies": {
+    "cf": "^1.1.0"
+  }
+}

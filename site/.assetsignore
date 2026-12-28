@@ -1,0 +1,6 @@
+README.md
+package.json
+.assetsignore
+cloudflare.config.ts
+node_modules
+package-lock.json

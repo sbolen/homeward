@@ -17,3 +17,12 @@
 *.log
 *.test
 .coverage
+
+# Cloudflare CLI build output
+.cloudflare/
+
+# Impeccable local hook consent stays local
+.impeccable/config.local.json
+
+# Website tooling node_modules (Cloudflare config types)
+site/node_modules/

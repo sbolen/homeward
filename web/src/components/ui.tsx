@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type PillTone = "neutral" | "accent" | "success" | "warn" | "danger" | "forest" | "info";
+export type PillTone = "neutral" | "accent" | "success" | "warn" | "danger" | "navy" | "info";
 
 export function Pill({ tone = "neutral", dot = false, children, className = "" }: { tone?: PillTone; dot?: boolean; children: ReactNode; className?: string }) {
   return (
@@ -11,7 +11,7 @@ export function Pill({ tone = "neutral", dot = false, children, className = "" }
   );
 }
 
-export function ProgressBar({ value, tone = "accent", thin = false, animated = false }: { value: number; tone?: "accent" | "success" | "forest" | "warn"; thin?: boolean; animated?: boolean }) {
+export function ProgressBar({ value, tone = "accent", thin = false, animated = false, label = "Progress" }: { value: number; tone?: "accent" | "success" | "navy" | "warn"; thin?: boolean; animated?: boolean; label?: string }) {
   const clamped = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
   return (
     <div
@@ -20,6 +20,7 @@ export function ProgressBar({ value, tone = "accent", thin = false, animated = f
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
+      aria-label={label}
     >
       <div className={`progress-fill progress-fill--${tone}`} style={{ width: `${clamped}%` }} />
     </div>
@@ -37,7 +38,7 @@ export function ProgressRing({
   value: number;
   size?: number;
   stroke?: number;
-  tone?: "accent" | "success" | "forest" | "warn";
+  tone?: "accent" | "success" | "navy" | "warn";
   children?: ReactNode;
   ariaLabel?: string;
 }) {

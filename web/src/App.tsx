@@ -145,7 +145,7 @@ export function App() {
 
         <div className="main-wrap">
           <header className="mobile-header">
-            <a className="mobile-brand" href="#/overview" aria-label="Homeward overview">
+            <a className="mobile-brand" href="#/overview">
               <Wordmark compact />
             </a>
             {state.connection.connected ? (

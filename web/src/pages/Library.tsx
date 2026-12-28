@@ -277,7 +277,7 @@ export function Library({ state, openConnect }: PageProps) {
             </div>
           )}
 
-          <div className={`table-scroll ${loading && data ? "is-refreshing" : ""}`}>
+          <div className={`table-scroll ${loading && data ? "is-refreshing" : ""}`} tabIndex={0} role="region" aria-label="Library files table">
             <table className="library-table">
               <thead>
                 <tr>

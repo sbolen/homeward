@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homeward — A safe way home for your Amazon Photos library</title>
+  <meta name="description" content="Homeward is a small, self-hosted web app that counts an entire Amazon Photos library, then brings every original photo and video to folders you control — verified, resumable, and read-only.">
+  <link rel="canonical" href="https://homeward.photos/">
+  <meta name="theme-color" content="#f8f9fa">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Homeward">
+  <meta property="og:title" content="Homeward — A safe way home for your Amazon Photos library">
+  <meta property="og:description" content="Count first. Bring originals home. Check every file before filing it. Self-hosted, verified, resumable, and read-only toward Amazon.">
+  <meta property="og:url" content="https://homeward.photos/">
+  <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/">
+          <img class="brand__mark" src="/assets/favicon.svg" width="38" height="38" alt="">
+          <span class="brand__text">
+            <span class="brand__name">Homeward</span>
+            <span class="brand__sub">Photos, brought home</span>
+          </span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav__links" id="primary-nav">
+            <li><a class="nav__link" href="/#how-it-works">How it works</a></li>
+            <li><a class="nav__link" href="/features/">Feature list</a></li>
+            <li><a class="nav__link" href="/docs/">Docs</a></li>
+            <li><a class="nav__link" href="/faq/">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="nav__actions">
+          <a class="nav__github" href="https://github.com/sbolen/homeward" aria-label="Homeward on GitHub">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-1.9c-3.13.68-3.79-1.32-3.79-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.26-5.15 5.55.4.35.76 1.04.76 2.1v3.1c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+          </a>
+          <a class="btn btn--primary btn--sm" href="/docs/#quick-start">Install guide</a>
+          <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <div class="hero__grid">
+            <div>
+              <h1 class="hero__title" id="hero-title">
+                <span class="title-line">A <em>safe way home</em></span>
+                <span class="title-line">for your Amazon</span>
+                <span class="title-line">Photos library.</span>
+              </h1>
+              <p class="hero__lede">Homeward is a small, self-hosted web app that counts an entire Amazon Photos library, then brings every original photo and video to folders you control — verified, resumable, and read-only.</p>
+              <div class="hero__actions">
+                <a class="btn btn--primary btn--lg" href="/docs/#quick-start">
+                  Read the install guide
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                </a>
+                <a class="btn btn--outline btn--lg" href="#how-it-works">See how it works</a>
+              </div>
+              <p class="hero__meta">
+                <span><span class="dot" aria-hidden="true"></span>Early alpha · v0.3.0-alpha.4</span>
+                <span class="sep" aria-hidden="true"></span>
+                <span>Self-hosted</span>
+                <span class="sep" aria-hidden="true"></span>
+                <span>MIT licensed</span>
+              </p>
+            </div>
+
+            <aside class="receipt" aria-label="Example Homeward archive receipt">
+              <div class="receipt__head">
+                <span class="receipt__brand">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg>
+                  Archive receipt
+                </span>
+                <span class="receipt__status">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  Filed
+                </span>
+              </div>
+              <p class="receipt__file">photos/2024/05/IMG_1234.HEIC</p>
+              <p class="receipt__name">Original bytes,<br>accounted for.</p>
+              <ul class="receipt__rows">
+                <li><span class="label">Byte count</span><span class="value">4.18 MB · matched</span></li>
+                <li><span class="label">MD5 digest</span><span class="value"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>when Amazon sends it</span></li>
+                <li><span class="label">Filed under</span><span class="value">2024 / 05</span></li>
+              </ul>
+              <p class="receipt__note">Original bytes filed untouched, never overwritten.</p>
+              <div class="receipt__stamp" aria-hidden="true">
+                <span>Verified<br>on arrival<small>size + md5</small></span>
+              </div>
+            </aside>
+          </div>
+
+          <div class="print-row" role="region" tabindex="0" aria-label="Homeward app screenshots from the synthetic demo library">
+            <figure class="print print--a">
+              <img src="/assets/screenshots/overview.png" width="1440" height="900" alt="Homeward Overview page showing library totals, free space, and archive controls against the synthetic demo library." fetchpriority="high">
+              <figcaption>
+                <span class="print__title">The whole library at a glance</span>
+                <span class="print__meta">overview.png</span>
+              </figcaption>
+            </figure>
+            <figure class="print print--b">
+              <img src="/assets/screenshots/downloading.png" width="1440" height="900" alt="Homeward download progress view showing active transfers, speed, and verified files." loading="lazy">
+              <figcaption>
+                <span class="print__title">Pause, resume, carry on</span>
+                <span class="print__meta">downloading.png</span>
+              </figcaption>
+            </figure>
+            <figure class="print print--c">
+              <img src="/assets/screenshots/library.png" width="1440" height="900" alt="Homeward Library table with searchable files and album filters." loading="lazy">
+              <figcaption>
+                <span class="print__title">Every file, searchable</span>
+                <span class="print__meta">library.png</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="ticker" aria-label="Example archive paths and their verification level">
+          <div class="ticker__track">
+            <div class="ticker__group">
+              <span class="ticker__item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>2024/05/IMG_1234.HEIC <em>size+md5</em></span>
+              <span class="ticker__item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>2024/05/PXL_20240518_143022.jpg <em>size+md5</em></span>
+              <span class="ticker__item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>2023/11/VID_20231102_101500.mp4 <em>size+md5</em></span>
+              <span class="ticker__item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>2023/08/IMG_0921.HEIC <span class="muted">size-only</span></span>
+              <span class="ticker__item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>unknown/scan-0042.jpg <em>size+md5</em></span>
+              <span class="ticker__item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>2022/12/IMG_8871.MOV <em>size+md5</em></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Statement / chapters -->
+      <section class="section band-dark" aria-labelledby="statement-title">
+        <div class="wrap statement">
+          <div>
+            <h2 class="statement__title" id="statement-title">Count it. Bring it home. <em>Check it on arrival.</em></h2>
+            <p class="statement__copy">Homeward runs as one Go binary with the interface embedded and its state in a local SQLite database. It talks only to Amazon — no account, cloud service, or telemetry sits in the middle.</p>
+          </div>
+          <ol class="chapters">
+            <li class="chapter">
+              <span class="chapter__num" aria-hidden="true">01</span>
+              <div class="chapter__body">
+                <h3>Count first.</h3>
+                <p>Homeward walks upload dates in adaptive windows, splits busy windows automatically, deduplicates by node id, and compares its total with Amazon's own count before downloading anything.</p>
+              </div>
+            </li>
+            <li class="chapter">
+              <span class="chapter__num" aria-hidden="true">02</span>
+              <div class="chapter__body">
+                <h3>Bring originals home.</h3>
+                <p>Every photo and video streams to a hidden <code>.part</code> file. Interrupted transfers resume with HTTP Range requests; bytes are never recompressed, transcoded, or stripped of metadata.</p>
+              </div>
+            </li>
+            <li class="chapter">
+              <span class="chapter__num" aria-hidden="true">03</span>
+              <div class="chapter__body">
+                <h3>Check before filing.</h3>
+                <p>A file only receives its real name after its byte count matches and, when Amazon reports one, its MD5 matches. Every saved item records whether it was verified by <code>size+md5</code> or <code>size-only</code>.</p>
+              </div>
+            </li>
+            <li class="chapter">
+              <span class="chapter__num" aria-hidden="true">04</span>
+              <div class="chapter__body">
+                <h3>Never destructive.</h3>
+                <p>Homeward only lists and downloads. There are no upload, delete, move, or rename calls, existing local files are never overwritten, and replacements use numbered sibling names.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section" id="how-it-works" aria-labelledby="how-title">
+        <div class="wrap pipeline">
+          <div class="pipeline__aside">
+            <h2 id="how-title">From a web session to a verified folder.</h2>
+            <p>No public Amazon Photos API exists. Homeward uses the same private web endpoints as the browser client, keeps that layer isolated, and does the careful work around it.</p>
+            <div class="tree-card" aria-label="Example archive layout">
+              <div class="tree-card__bar">
+                <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                photos/
+              </div>
+<pre tabindex="0"><code>photos/
+  2024/
+    05/
+      <span class="accent">IMG_1234.HEIC</span>
+      <span class="accent">PXL_20240518_143022.jpg</span>
+  2023/
+    11/
+      <span class="accent">VID_20231102_101500.mp4</span>
+  unknown/
+    scan-0042.jpg
+  <span class="key">.homeward/</span>          <span class="dim"># hidden workspace</span>
+    parts/
+      &lt;node-id&gt;.part
+data/
+  homeward.db       <span class="dim"># catalog, runs, events</span>
+  session.json      <span class="dim"># mode 0600, never sent to browser</span></code></pre>
+            </div>
+          </div>
+
+          <ol class="steps">
+            <li class="step">
+              <span class="step__num" aria-hidden="true">01</span>
+              <div class="step__body">
+                <h3>Connect</h3>
+                <p>Paste the <code>Cookie</code> request header from a signed-in Amazon Photos tab once, or a JSON cookie export. Homeward keeps only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> for your marketplace, resolves the Photos app and download host, and verifies access with a one-item search. Nothing is saved unless that check passes.</p>
+                <div class="step__chips"><span class="chip">session.json · 0600</span><span class="chip">one-item check</span><span class="chip">marketplace picker</span></div>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">02</span>
+              <div class="step__body">
+                <h3>Count</h3>
+                <p>Homeward queries <code>/drive/v1/search</code> sorted by upload date. Wide date windows split above 4,000 items down to one-minute windows, dense windows paginate, and everything is deduplicated by node id. The final total must agree with Amazon's own count. Where available, folders, albums, descriptions, and favorites are captured too; optional metadata failures become warnings instead of losing the inventory.</p>
+                <div class="step__chips"><span class="chip">adaptive windows</span><span class="chip">dedupe by node id</span><span class="chip">total matched</span></div>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">03</span>
+              <div class="step__body">
+                <h3>Plan</h3>
+                <p>Paths are assigned deterministically as <code>YYYY/MM/original-name.ext</code>. Capture date wins over upload date, undated files go to <code>unknown/</code>, and same-day duplicate names both receive a short node-id suffix instead of overwriting each other.</p>
+                <div class="step__chips"><span class="chip">capture date wins</span><span class="chip">numbered siblings</span><span class="chip">no overwrites</span></div>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">04</span>
+              <div class="step__body">
+                <h3>Download</h3>
+                <p>A small worker pool — three by default, configurable from 1 to 8 — requests signed original downloads and streams them to <code>.homeward/parts/</code>. Interrupted files resume with <code>Range: bytes=N-</code>; retryable network, throttling, and server errors back off with jitter. Amazon <code>401</code> responses pause the run as <code>auth_required</code> instead of hammering the API.</p>
+                <div class="step__chips"><span class="chip">HTTP Range resume</span><span class="chip">backoff with jitter</span><span class="chip">free-space precheck</span></div>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">05</span>
+              <div class="step__body">
+                <h3>Verify and file</h3>
+                <p>A file is renamed only after its byte count matches and, when Amazon provides one, its MD5 matches. Mismatches discard the part and retry fresh. Each saved item records <code>size+md5</code> or <code>size-only</code>; missing digests never block a download. If a different file already occupies the destination, a numbered sibling such as <code>IMG (2).JPG</code> is used instead.</p>
+                <div class="step__chips"><span class="chip">size always</span><span class="chip">MD5 when reported</span><span class="chip">atomic rename</span></div>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">06</span>
+              <div class="step__body">
+                <h3>Record and export</h3>
+                <p>Every finished file, failure, milestone, and run is recorded with checksum coverage. Albums, original folders, descriptions, and favorites live as normalized catalog metadata — files are never duplicated per album. Export the active catalog as a versioned JSON or CSV manifest whenever you want to audit it elsewhere.</p>
+                <div class="step__chips"><span class="chip">manifest v1.0 · JSON / CSV</span><span class="chip">album filter</span><span class="chip">run history</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Feature showcase -->
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="wrap showcase">
+          <figure class="showcase__print">
+            <img src="/assets/screenshots/library.png" width="1440" height="900" alt="Homeward Library table showing searchable archive files with verification levels and album filters." loading="lazy">
+            <figcaption class="showcase__caption">
+              <strong>The Library table</strong>
+              <span>library.png · synthetic demo library</span>
+            </figcaption>
+          </figure>
+          <div class="showcase__head">
+            <h2 id="features-title">Everything a careful archive needs.</h2>
+            <p>Not a sync tool and not a backup dashboard. Homeward does one job completely: bring the originals home, prove they arrived, and keep them findable.</p>
+            <ul class="feature-rows">
+              <li class="feature-row">
+                <span class="feature-row__icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                </span>
+                <div>
+                  <h3>Whole-library search, album filters</h3>
+                  <p>Search every counted file and filter by album without duplicating a single original on disk.</p>
+                </div>
+              </li>
+              <li class="feature-row">
+                <span class="feature-row__icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v12H4zM13 6h7v7h-7z"/><path d="M13 17h7"/></svg>
+                </span>
+                <div>
+                  <h3>Albums and folders stay attached</h3>
+                  <p>Album membership, original folder paths, descriptions, and favorites travel in the catalog and manifest.</p>
+                </div>
+              </li>
+              <li class="feature-row">
+                <span class="feature-row__icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+                </span>
+                <div>
+                  <h3>Pause, stop, reconnect, recover</h3>
+                  <p>Partial files wait in <code>.homeward/parts/</code> and continue after a pause, restart, crash, or expired session.</p>
+                </div>
+              </li>
+              <li class="feature-row">
+                <span class="feature-row__icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></svg>
+                </span>
+                <div>
+                  <h3>Verify archive, repair only damage</h3>
+                  <p>Recheck saved files against the catalog and requeue only missing, wrong-size, or mismatched items. Healthy files are never touched.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verification -->
+      <section class="section band-dark" aria-labelledby="verify-title">
+        <div class="wrap verify-grid">
+          <div class="verify-copy">
+            <h2 id="verify-title">It checks before <em>it files.</em></h2>
+            <p>Trust comes from receipts, not promises. Every saved file carries its verification level, and every run shows its checksum coverage.</p>
+            <ul class="promise-list">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span><strong>Original bytes only.</strong> No recompression, transcode, or metadata stripping — HEIC, RAW, Live Photo components, and videos arrive as Amazon stores them.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span><strong>Never overwrites.</strong> A different file at the destination gets a numbered sibling name, and the catalog is updated.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span><strong>Honest levels.</strong> Size is always checked. MD5 is checked whenever Amazon reports a digest, and the item records exactly which happened.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <span><strong>Repair preserves evidence.</strong> Damaged files remain on disk; replacements use numbered siblings.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="manifest-card" aria-label="Example manifest excerpt and verification levels">
+            <div class="manifest-card__bar">
+              <span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+                homeward-manifest.json
+              </span>
+              <span>schemaVersion 1.0</span>
+            </div>
+<pre tabindex="0"><code>{
+  <span class="k">"schemaVersion"</span>: <span class="s">"1.0"</span>,
+  <span class="k">"generator"</span>: <span class="s">"homeward"</span>,
+  <span class="k">"archive"</span>: {
+    <span class="k">"totalItems"</span>: 3,
+    <span class="k">"savedItems"</span>: 2,
+    <span class="k">"md5VerifiedItems"</span>: 1,
+    <span class="k">"sizeOnlyItems"</span>: 1,
+    <span class="k">"complete"</span>: true
+  },
+  <span class="k">"items"</span>: [{
+    <span class="k">"path"</span>: <span class="s">"2024/05/IMG_0001.HEIC"</span>,
+    <span class="k">"sizeBytes"</span>: 200,
+    <span class="k">"verificationLevel"</span>: <span class="s">"size+md5"</span>,
+    <span class="k">"favorite"</span>: true,
+    <span class="k">"folders"</span>: [<span class="s">"Trips"</span>],
+    <span class="k">"albums"</span>: [{ <span class="k">"name"</span>: <span class="s">"Best of 2024"</span> }],
+    <span class="k">"status"</span>: <span class="s">"done"</span>
+  }]
+  <span class="c">// never includes cookies or signed URLs</span>
+}</code></pre>
+            <div class="verify-levels">
+              <div class="verify-level">
+                <code>size+md5</code>
+                <p>Byte count matched Amazon's size and the MD5 matched the reported digest.</p>
+              </div>
+              <div class="verify-level">
+                <code>size-only</code>
+                <p>Byte count matched, but Amazon reported no digest, so no hash comparison was possible.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact sheet -->
+      <section class="section section--paper-deep" aria-labelledby="inside-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="inside-title">A look inside the app.</h2>
+            <p>Four screens from Homeward running against its synthetic demo library. No personal photos, account details, or cookies are shown.</p>
+          </div>
+          <div class="contact-sheet">
+            <figure class="shot shot--wide">
+              <img src="/assets/screenshots/connect.png" width="1440" height="900" alt="Homeward connect dialog for choosing an Amazon marketplace and pasting a browser Cookie header." loading="lazy">
+              <figcaption>
+                <div class="shot__title"><strong>Connect once</strong><span>connect.png</span></div>
+                <p>Choose the marketplace and paste the <code>Cookie</code> request header from a signed-in Photos tab. Only the three cookies the web client needs are kept.</p>
+              </figcaption>
+            </figure>
+            <figure class="shot shot--narrow">
+              <img src="/assets/screenshots/downloading.png" width="1440" height="900" alt="Homeward download progress with active transfers, speed, and completed file counts." loading="lazy">
+              <figcaption>
+                <div class="shot__title"><strong>Live progress</strong><span>downloading.png</span></div>
+                <p>Bytes, speed, active files, and anything needing attention.</p>
+              </figcaption>
+            </figure>
+            <figure class="shot shot--half">
+              <img src="/assets/screenshots/ready.png" width="1440" height="900" alt="Homeward ready-to-download screen showing the counted library size and free space." loading="lazy">
+              <figcaption>
+                <div class="shot__title"><strong>Counted and ready</strong><span>ready.png</span></div>
+                <p>Review the total, library size, and free space before a single byte is requested.</p>
+              </figcaption>
+            </figure>
+            <figure class="shot shot--half">
+              <img src="/assets/screenshots/library.png" width="1440" height="900" alt="Homeward Library table with search, album filter, and per-file verification levels." loading="lazy">
+              <figcaption>
+                <div class="shot__title"><strong>Every file accounted for</strong><span>library.png</span></div>
+                <p>Search, filter by album, and see checksum coverage across the archive.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live validation ledger -->
+      <section class="section band-dark" aria-labelledby="validation-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="validation-title">Tested against a real library.</h2>
+            <p>The claim is substantial, not a full-library archive. These are the live figures recorded on <code>amazon.com</code> in December 2026.</p>
+          </div>
+          <div class="ledger">
+            <div class="ledger__row">
+              <div class="ledger__figure">43,660 <em>/</em> 43,660 <small>items counted</small></div>
+              <div class="ledger__desc">
+                <h3>Amazon's own total matched exactly.</h3>
+                <p>A live amazon.com library of 43,498 photos and 162 videos — 121.9 GB — with zero scan warnings, using adaptive date windows.</p>
+              </div>
+            </div>
+            <div class="ledger__row">
+              <div class="ledger__figure">5,110 <small>files in one continuous run</small></div>
+              <div class="ledger__desc">
+                <h3>15.16 GB and 114 new videos, with zero failures.</h3>
+                <p>The scale run added those files in 14m 20s and satisfied the v0.2 Amazon stability gate.</p>
+              </div>
+            </div>
+            <div class="ledger__row">
+              <div class="ledger__figure">6,216 <small>originals verified</small></div>
+              <div class="ledger__desc">
+                <h3>17.71 GB including 117 videos, every one recorded as size+md5.</h3>
+                <p>A full archive verification found 6,216 healthy files: no missing, wrong-size, or mismatched files.</p>
+              </div>
+            </div>
+            <div class="ledger__row">
+              <div class="ledger__figure">986 <small>folders · 22 albums · 17 favorites</small></div>
+              <div class="ledger__desc">
+                <h3>Metadata captured live without duplicating a file.</h3>
+                <p>Pause/resume/stop, real Range resume, a real 401 reconnect, and post-reconnect video recovery all passed against the same account.</p>
+              </div>
+            </div>
+          </div>
+          <p class="ledger__note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
+            <span>This was not a complete full-library run: 37,444 catalog items stayed queued locally. Non-US marketplaces remain unvalidated, and Amazon can change its private endpoints at any time. Test on a small set before trusting a whole archive.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Running feature list preview -->
+      <section class="section" aria-labelledby="list-title">
+        <div class="wrap">
+          <div class="ledger-list__head">
+            <div class="section-head">
+              <h2 id="list-title">The running feature list.</h2>
+              <p>What is shipped and validated, what is in progress, and what comes next — kept honest as the milestones move.</p>
+            </div>
+            <a class="btn btn--outline btn--sm" href="/features/">See the full list</a>
+          </div>
+
+          <div class="ledger-list">
+            <a class="ledger-list__row" href="/features/#shipped">
+              <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
+              <span class="ledger-list__name">Amazon Photos library archive<small>Adaptive count, untouched originals, verified filing, pause/resume/reconnect.</small></span>
+              <span class="ledger-list__where">v0.2 · stable</span>
+            </a>
+            <a class="ledger-list__row" href="/features/#shipped">
+              <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
+              <span class="ledger-list__name">Archive verify, repair &amp; manifests<small>Recheck saved files, requeue only damage, export versioned JSON or CSV.</small></span>
+              <span class="ledger-list__where">v0.2 · stable</span>
+            </a>
+            <a class="ledger-list__row" href="/features/#shipped">
+              <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
+              <span class="ledger-list__name">Docker image, password &amp; proxy auth<small>Multi-arch image, PBKDF2 password mode, trusted reverse-proxy headers.</small></span>
+              <span class="ledger-list__where">v0.3.0-alpha.2</span>
+            </a>
+            <a class="ledger-list__row" href="/features/#shipped">
+              <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span>
+              <span class="ledger-list__name">Unraid template &amp; PUID/PGID entrypoint<small>Template, icon, ownership mapping; awaiting real Unraid-host validation.</small></span>
+              <span class="ledger-list__where">v0.3.0-alpha.4</span>
+            </a>
+            <a class="ledger-list__row" href="/features/#in-progress">
+              <span class="pill pill--progress"><span class="pill__dot" aria-hidden="true"></span>In progress</span>
+              <span class="ledger-list__name">v0.3 Docker &amp; Unraid sign-off<small>Real Unraid validation, then stable v0.3.0 and the first latest image tag.</small></span>
+              <span class="ledger-list__where">Issue #13 · open</span>
+            </a>
+            <a class="ledger-list__row" href="/features/#planned">
+              <span class="pill pill--planned"><span class="pill__dot" aria-hidden="true"></span>Planned</span>
+              <span class="ledger-list__name">Multi-source foundation &amp; Flickr<small>Provider interface, source-scoped persistence, OAuth framework, then Flickr.</small></span>
+              <span class="ledger-list__where">v0.4 · v0.5</span>
+            </a>
+          </div>
+          <div class="ledger-list__foot">
+            <span>Mirrors the project README and roadmap issue #31. Last updated December 27, 2026.</span>
+            <a class="text-link" href="https://github.com/sbolen/homeward/issues/31">Open the roadmap
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ preview -->
+      <section class="section" aria-labelledby="faq-title">
+        <div class="wrap faq-grid">
+          <div class="faq-aside">
+            <h2 id="faq-title">Questions people ask before they trust it.</h2>
+            <p>Short answers about Amazon, verification, recovery, and what stays on your disk.</p>
+            <a class="text-link" href="/faq/">Read all FAQs
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            </a>
+          </div>
+          <div>
+            <details class="qa">
+              <summary><span class="qa__q">Is Homeward affiliated with Amazon?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <div class="qa__answer">
+                <p>No. Homeward is unofficial and not affiliated with Amazon. Amazon has no public Photos API, so Homeward uses the same private web endpoints as current open-source clients — Amazon can change, throttle, or block them without notice. That layer is isolated in <code>internal/amazon</code> so it can be repaired in one place.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary><span class="qa__q">Does it ever change or delete anything in Amazon Photos?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <div class="qa__answer">
+                <p>Never. Homeward only lists and downloads. It has no upload, delete, move, or rename calls. Locally, existing files are never overwritten: if a different file already occupies a destination, Homeward picks a numbered sibling such as <code>IMG (2).JPG</code>.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary><span class="qa__q">Where do my photos go, and what happens to their names?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <div class="qa__answer">
+                <p>Originals are filed under <code>photos/YYYY/MM/original-name.ext</code>. Capture date wins over upload date, and undated files go to <code>unknown/</code>. Bytes are never recompressed, transcoded, or stripped of metadata. Albums and original folder paths stay attached as catalog and manifest metadata rather than extra copies or directories.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary><span class="qa__q">How does verification work if Amazon does not send an MD5?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <div class="qa__answer">
+                <p>Every file downloads to a hidden <code>.part</code> file and must match its expected byte count before it is renamed into place. When Amazon reports an MD5, that digest is checked too. Each saved item records <code>size+md5</code> or <code>size-only</code>, and the UI shows the coverage instead of assuming every file had a digest. A missing digest never blocks a download.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary><span class="qa__q">What happens when a session expires or the server crashes?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <div class="qa__answer">
+                <p>If Amazon ends the session, the run stops safely with an <code>auth_required</code> prompt. Paste fresh cookies for the same account and resume — the catalog, saved files, and queue stay intact. After a restart or crash, unfinished items return to the queue and partial files continue with Range requests or restart cleanly. A file only gets its final name after verification.</p>
+              </div>
+            </details>
+            <details class="qa">
+              <summary><span class="qa__q">Can I try it without an Amazon account? Is there a hosted version?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+              <div class="qa__answer">
+                <p>Yes to the demo: <code>make demo</code> starts a synthetic fake Amazon API and a 164-file library so you can try the whole flow. There is no hosted version or Homeward account — it is self-hosted, single-user, MIT licensed, and makes no third-party network calls or telemetry.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install CTA -->
+      <section class="section band-dark" id="install" aria-labelledby="install-title">
+        <div class="wrap install-cta">
+          <div class="install-cta__copy">
+            <h2 id="install-title">Bring your photos <em>home.</em></h2>
+            <p>One Go binary, an embedded interface, and a local archive you control. Start with source, Docker, or Unraid.</p>
+            <div class="install-cta__actions">
+              <a class="btn btn--on-dark btn--lg" href="/docs/#quick-start">Read the install guide</a>
+              <a class="btn btn--outline btn--lg" href="/docs/#demo">Try the demo</a>
+            </div>
+          </div>
+
+          <div class="install-panel">
+            <div class="install-snippet">
+              <div class="install-snippet__head">
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 7 5 5-5 5M12 17h7"/></svg>
+                  Build from source
+                </span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+<pre tabindex="0"><code>git clone https://github.com/sbolen/homeward.git
+cd homeward
+make build
+./bin/homeward</code></pre>
+              <a class="install-snippet__link" href="/docs/#source">
+                <span>Requires Go 1.26+ and Node.js 22.12+</span>
+                <span>Read steps <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+              </a>
+            </div>
+
+            <div class="install-snippet">
+              <div class="install-snippet__head">
+                <span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h16v11H4zM4 8l2-4h12l2 4M9 12h6"/></svg>
+                  Docker
+                </span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+<pre tabindex="0"><code>docker pull ghcr.io/sbolen/homeward:0.3.0-alpha.4
+docker run -d --name homeward \
+  -p 127.0.0.1:8787:8787 \
+  -v homeward-config:/config \
+  -v homeward-photos:/photos \
+  ghcr.io/sbolen/homeward:0.3.0-alpha.4</code></pre>
+              <a class="install-snippet__link" href="/docs/#docker">
+                <span>linux/amd64 &amp; linux/arm64 · password auth on</span>
+                <span>Read steps <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="/">
+              <img class="brand__mark" src="/assets/favicon.svg" width="38" height="38" alt="">
+              <span class="brand__text">
+                <span class="brand__name">Homeward</span>
+                <span class="brand__sub">Photos, brought home</span>
+              </span>
+            </a>
+            <p>A small, self-hosted web app that brings an Amazon Photos library home — verified, resumable, and read-only.</p>
+          </div>
+          <div class="footer-col">
+            <h2>Product</h2>
+            <ul>
+              <li><a href="/#how-it-works">How it works</a></li>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/features/">Running feature list</a></li>
+              <li><a href="/faq/">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h2>Documentation</h2>
+            <ul>
+              <li><a href="/docs/#quick-start">Quick start</a></li>
+              <li><a href="/docs/#docker">Docker</a></li>
+              <li><a href="/docs/#unraid">Unraid</a></li>
+              <li><a href="/docs/#manifest">Manifest export</a></li>
+              <li><a href="/docs/#security">Security &amp; auth</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h2>Project</h2>
+            <ul>
+              <li><a href="https://github.com/sbolen/homeward">GitHub repository</a></li>
+              <li><a href="https://github.com/sbolen/homeward/issues/31">Roadmap #31</a></li>
+              <li><a href="https://github.com/sbolen/homeward/issues">Issues</a></li>
+              <li><a href="https://github.com/sbolen/homeward/blob/main/LICENSE">MIT License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Stephen Bolen · MIT License</span>
+          <span>Unofficial project. Not affiliated with Amazon.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -14,7 +14,7 @@ export function Sidebar({ page, state, onConnect }: { page: PageKey; state: Stat
   const { connection, catalog } = state;
   return (
     <aside className="sidebar">
-      <a className="brand-link" href="#/overview" aria-label="Homeward overview">
+      <a className="brand-link" href="#/overview">
         <Wordmark />
       </a>
 

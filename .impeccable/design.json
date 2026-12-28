@@ -1,0 +1,748 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T03:47:31.081785Z",
+  "title": "Design System: Homeward",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Ledger Paper",
+        "canonical": "#f8f9fa",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Deep Ledger Paper",
+        "canonical": "#f1f3f5",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ledger Ink",
+        "canonical": "#212529",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#343a40",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#495057",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint Mark",
+        "canonical": "#868e96",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dee2e6",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Line",
+        "canonical": "#ced4da",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "line-control": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "#868e96",
+        "tonalRamp": [
+          "#f8f9fa",
+          "#f1f3f5",
+          "#e9ecef",
+          "#dee2e6",
+          "#ced4da",
+          "#adb5bd",
+          "#868e96",
+          "#495057",
+          "#343a40",
+          "#212529"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "#c2410c",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "accent-deep": {
+        "role": "primary",
+        "displayName": "Deep Signal Orange",
+        "canonical": "#a63608",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Orange Ink",
+        "canonical": "#b83a08",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Orange Paper",
+        "canonical": "#fff4e6",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "warn-soft": {
+        "role": "primary",
+        "displayName": "Notice Paper",
+        "canonical": "#fff4e6",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "warn-ink": {
+        "role": "primary",
+        "displayName": "Notice Ink",
+        "canonical": "#b83a08",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "orange-bright": {
+        "role": "primary",
+        "displayName": "Bright Orange",
+        "canonical": "#ffa94d",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "orange-mark": {
+        "role": "primary",
+        "displayName": "Orange Mark",
+        "canonical": "#e8590c",
+        "tonalRamp": [
+          "#fff4e6",
+          "#ffe8cc",
+          "#ffd8a8",
+          "#ffc078",
+          "#ffa94d",
+          "#ff922b",
+          "#fd7e14",
+          "#f76707",
+          "#e8590c",
+          "#d9480f",
+          "#c2410c",
+          "#a63608"
+        ]
+      },
+      "navy": {
+        "role": "secondary",
+        "displayName": "Archive Navy",
+        "canonical": "#14436b",
+        "tonalRamp": [
+          "#e7f5ff",
+          "#d0ebff",
+          "#a5d8ff",
+          "#74c0fc",
+          "#4dabf7",
+          "#339af0",
+          "#228be6",
+          "#1c7ed6",
+          "#1971c2",
+          "#1864ab",
+          "#14436b",
+          "#0e3252",
+          "#0a243c"
+        ]
+      },
+      "navy-deep": {
+        "role": "secondary",
+        "displayName": "Deep Archive Navy",
+        "canonical": "#0a243c",
+        "tonalRamp": [
+          "#e7f5ff",
+          "#d0ebff",
+          "#a5d8ff",
+          "#74c0fc",
+          "#4dabf7",
+          "#339af0",
+          "#228be6",
+          "#1c7ed6",
+          "#1971c2",
+          "#1864ab",
+          "#14436b",
+          "#0e3252",
+          "#0a243c"
+        ]
+      },
+      "navy-mid": {
+        "role": "secondary",
+        "displayName": "Mid Archive Blue",
+        "canonical": "#1864ab",
+        "tonalRamp": [
+          "#e7f5ff",
+          "#d0ebff",
+          "#a5d8ff",
+          "#74c0fc",
+          "#4dabf7",
+          "#339af0",
+          "#228be6",
+          "#1c7ed6",
+          "#1971c2",
+          "#1864ab",
+          "#14436b",
+          "#0e3252",
+          "#0a243c"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Signal Blue",
+        "canonical": "#1864ab",
+        "tonalRamp": [
+          "#e7f5ff",
+          "#d0ebff",
+          "#a5d8ff",
+          "#74c0fc",
+          "#4dabf7",
+          "#339af0",
+          "#228be6",
+          "#1c7ed6",
+          "#1971c2",
+          "#1864ab",
+          "#14436b",
+          "#0e3252",
+          "#0a243c"
+        ]
+      },
+      "blue-soft": {
+        "role": "secondary",
+        "displayName": "Blue Paper",
+        "canonical": "#e7f5ff",
+        "tonalRamp": [
+          "#e7f5ff",
+          "#d0ebff",
+          "#a5d8ff",
+          "#74c0fc",
+          "#4dabf7",
+          "#339af0",
+          "#228be6",
+          "#1c7ed6",
+          "#1971c2",
+          "#1864ab",
+          "#14436b",
+          "#0e3252",
+          "#0a243c"
+        ]
+      },
+      "blue-bright": {
+        "role": "secondary",
+        "displayName": "Bright Blue",
+        "canonical": "#74c0fc",
+        "tonalRamp": [
+          "#e7f5ff",
+          "#d0ebff",
+          "#a5d8ff",
+          "#74c0fc",
+          "#4dabf7",
+          "#339af0",
+          "#228be6",
+          "#1c7ed6",
+          "#1971c2",
+          "#1864ab",
+          "#14436b",
+          "#0e3252",
+          "#0a243c"
+        ]
+      },
+      "lime-ink": {
+        "role": "tertiary",
+        "displayName": "Verification Lime Ink",
+        "canonical": "#497808",
+        "tonalRamp": [
+          "#f4fce3",
+          "#e9fac8",
+          "#d8f5a2",
+          "#c0eb75",
+          "#a9e34b",
+          "#94d82d",
+          "#82c91e",
+          "#74b816",
+          "#66a80f",
+          "#5c940d",
+          "#497808",
+          "#3f6a0a"
+        ]
+      },
+      "lime-mark": {
+        "role": "tertiary",
+        "displayName": "Verification Lime Mark",
+        "canonical": "#5c940d",
+        "tonalRamp": [
+          "#f4fce3",
+          "#e9fac8",
+          "#d8f5a2",
+          "#c0eb75",
+          "#a9e34b",
+          "#94d82d",
+          "#82c91e",
+          "#74b816",
+          "#66a80f",
+          "#5c940d",
+          "#497808",
+          "#3f6a0a"
+        ]
+      },
+      "lime-soft": {
+        "role": "tertiary",
+        "displayName": "Lime Paper",
+        "canonical": "#f4fce3",
+        "tonalRamp": [
+          "#f4fce3",
+          "#e9fac8",
+          "#d8f5a2",
+          "#c0eb75",
+          "#a9e34b",
+          "#94d82d",
+          "#82c91e",
+          "#74b816",
+          "#66a80f",
+          "#5c940d",
+          "#497808",
+          "#3f6a0a"
+        ]
+      },
+      "lime-bright": {
+        "role": "tertiary",
+        "displayName": "Bright Lime",
+        "canonical": "#a9e34b",
+        "tonalRamp": [
+          "#f4fce3",
+          "#e9fac8",
+          "#d8f5a2",
+          "#c0eb75",
+          "#a9e34b",
+          "#94d82d",
+          "#82c91e",
+          "#74b816",
+          "#66a80f",
+          "#5c940d",
+          "#497808",
+          "#3f6a0a"
+        ]
+      },
+      "red": {
+        "role": "error",
+        "displayName": "Error Red",
+        "canonical": "#c92a2a",
+        "tonalRamp": [
+          "#fff5f5",
+          "#ffe3e3",
+          "#ffc9c9",
+          "#ffa8a8",
+          "#ff8787",
+          "#ff6b6b",
+          "#fa5252",
+          "#f03e3e",
+          "#e03131",
+          "#c92a2a",
+          "#a61e1e"
+        ]
+      },
+      "red-soft": {
+        "role": "error",
+        "displayName": "Error Paper",
+        "canonical": "#fff5f5",
+        "tonalRamp": [
+          "#fff5f5",
+          "#ffe3e3",
+          "#ffc9c9",
+          "#ffa8a8",
+          "#ff8787",
+          "#ff6b6b",
+          "#fa5252",
+          "#f03e3e",
+          "#e03131",
+          "#c92a2a",
+          "#a61e1e"
+        ]
+      },
+      "red-ink": {
+        "role": "error",
+        "displayName": "Deep Error Ink",
+        "canonical": "#a61e1e",
+        "tonalRamp": [
+          "#fff5f5",
+          "#ffe3e3",
+          "#ffc9c9",
+          "#ffa8a8",
+          "#ff8787",
+          "#ff6b6b",
+          "#fa5252",
+          "#f03e3e",
+          "#e03131",
+          "#c92a2a",
+          "#a61e1e"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline only."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section and subpage headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step titles, FAQ questions, feature group titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, ledes, and documentation prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation, buttons, pills, metadata, and table cells."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "File paths, commands, verification levels, and ledger metadata."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgba(10, 36, 60, 0.05), 0 14px 34px -24px rgba(10, 36, 60, 0.24)",
+        "purpose": "Path cards, feature icons, contact-sheet cards."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 24px 60px -30px rgba(10, 36, 60, 0.36)",
+        "purpose": "Receipt card, print cards, tree card, hovered contact-sheet cards."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 36px 80px -34px rgba(7, 24, 42, 0.5)",
+        "purpose": "Reserved for large overlays."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-homeward",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Print settle, hover lifts, and transitions."
+      },
+      {
+        "name": "print-settle",
+        "value": "0.9s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "purpose": "Hero prints translate into their resting rotation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet",
+        "value": "860px"
+      },
+      {
+        "name": "small",
+        "value": "640px"
+      },
+      {
+        "name": "desktop-rail",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on paper surfaces; signal-orange pill with white label and orange-11 hover/focus.",
+      "html": "<button class=\"ds-btn-primary\">Read the install guide</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border:1px solid transparent;border-radius:999px;background:var(--accent,#c2410c);color:#ffffff;font-family:'Manrope Variable',Manrope,system-ui,sans-serif;font-size:14px;font-weight:750;line-height:1.2;cursor:pointer;box-shadow:0 14px 28px -18px rgba(194,65,12,.8);transition:background .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1)}.ds-btn-primary:hover{background:var(--accent-deep,#a63608);transform:translateY(-1px)}.ds-btn-primary:active{transform:translateY(0)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent-deep,#a63608);outline-offset:3px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on paper surfaces; white with a gray-6 control boundary.",
+      "html": "<button class=\"ds-btn-outline\">See how it works</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border:1px solid var(--line-control,#868e96);border-radius:999px;background:#ffffff;color:var(--ink,#212529);font-family:'Manrope Variable',Manrope,system-ui,sans-serif;font-size:14px;font-weight:750;line-height:1.2;cursor:pointer;transition:background .22s,border-color .22s,transform .22s}.ds-btn-outline:hover{background:#ffffff;border-color:var(--navy,#14436b);transform:translateY(-1px)}.ds-btn-outline:focus-visible{outline:2px solid var(--accent-deep,#a63608);outline-offset:3px}"
+    },
+    {
+      "name": "Status Pills",
+      "kind": "chip",
+      "refersTo": "pill-shipped",
+      "description": "Small dot-led status labels: lime Shipped, orange In progress, neutral Planned, orange Early alpha, blue Info.",
+      "html": "<span class=\"ds-pill ds-pill-shipped\">Shipped</span> <span class=\"ds-pill ds-pill-progress\">In progress</span> <span class=\"ds-pill ds-pill-planned\">Planned</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid transparent;border-radius:999px;font-family:'Manrope Variable',Manrope,system-ui,sans-serif;font-size:12px;font-weight:750;line-height:1.4;white-space:nowrap}.ds-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.ds-pill-shipped{background:var(--lime-soft,#f4fce3);color:var(--lime-ink,#497808);border-color:rgba(73,120,8,.18)}.ds-pill-progress{background:var(--warn-soft,#fff4e6);color:var(--warn-ink,#b83a08);border-color:rgba(184,58,8,.18)}.ds-pill-planned{background:var(--paper-deep,#f1f3f5);color:var(--ink-soft,#343a40);border-color:var(--line-strong,#ced4da)}.ds-pill-info{background:var(--blue-soft,#e7f5ff);color:var(--blue,#1864ab);border-color:rgba(24,100,171,.18)}"
+    },
+    {
+      "name": "Receipt Card",
+      "kind": "custom",
+      "description": "Signature archive receipt: tilted white card with an orange tape tab, verification rows, and an overlapping lime postmark.",
+      "html": "<aside class=\"ds-receipt\"><div class=\"ds-receipt-head\"><span>Archive receipt</span><span class=\"ds-receipt-status\">Filed</span></div><p class=\"ds-receipt-file\">photos/2024/05/IMG_1234.HEIC</p><p class=\"ds-receipt-name\">Original bytes, accounted for.</p><ul class=\"ds-receipt-rows\"><li><span>Byte count</span><strong>4.18 MB · matched</strong></li><li><span>MD5 digest</span><strong>when Amazon sends it</strong></li><li><span>Filed under</span><strong>2024 / 05</strong></li></ul><div class=\"ds-receipt-stamp\" aria-hidden=\"true\">Verified on arrival</div></aside>",
+      "css": ".ds-receipt{position:relative;width:min(100%,332px);padding:26px 24px 58px;background:#ffffff;border:1px solid var(--line,#dee2e6);border-radius:22px;box-shadow:0 24px 60px -30px rgba(10,36,60,.36);transform:rotate(2.8deg);font-family:'Manrope Variable',Manrope,system-ui,sans-serif;color:var(--ink,#212529);transition:transform .45s cubic-bezier(.22,1,.36,1)}.ds-receipt::before{content:'';position:absolute;top:-13px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,169,77,.42);border-inline:1px dashed rgba(184,58,8,.22)}.ds-receipt:hover{transform:rotate(1.2deg) translateY(-3px)}.ds-receipt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px dashed var(--line-strong,#ced4da);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#495057)}.ds-receipt-status{padding:3px 8px;border-radius:999px;background:var(--lime-soft,#f4fce3);color:var(--lime-ink,#497808);letter-spacing:0;text-transform:none}.ds-receipt-file{margin-top:16px;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;color:var(--ink-soft,#343a40)}.ds-receipt-name{margin-top:6px;font-family:'Instrument Serif',Georgia,serif;font-size:30px;line-height:1.05}.ds-receipt-rows{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:9px}.ds-receipt-rows li{display:flex;justify-content:space-between;gap:14px;padding-top:9px;border-top:1px solid rgba(222,226,230,.75);font-size:12.5px;color:var(--muted,#495057)}.ds-receipt-rows strong{color:var(--ink,#212529);font-variant-numeric:tabular-nums}.ds-receipt-stamp{position:absolute;right:-10px;bottom:-16px;width:100px;height:100px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(73,120,8,.62);background:rgba(244,252,227,.96);color:var(--lime-ink,#497808);font-family:'Instrument Serif',Georgia,serif;font-size:14px;text-align:center;transform:rotate(-12deg)}"
+    },
+    {
+      "name": "Photo Print",
+      "kind": "card",
+      "description": "Real application screenshot in a white print frame with orange and lime tape corners and a serif caption.",
+      "html": "<figure class=\"ds-print\"><img src=\"/assets/screenshots/overview.png\" alt=\"Homeward overview screenshot from the synthetic demo library\" width=\"1440\" height=\"900\"><figcaption><strong>The whole library at a glance</strong><span>overview.png</span></figcaption></figure>",
+      "css": ".ds-print{position:relative;margin:0;padding:10px 10px 14px;background:#ffffff;border:1px solid var(--line,#dee2e6);border-radius:18px;box-shadow:0 26px 60px -34px rgba(10,36,60,.46);transform:rotate(-1.9deg);transition:transform .45s cubic-bezier(.22,1,.36,1)}.ds-print::before{content:'';position:absolute;top:-9px;left:18px;width:58px;height:20px;transform:rotate(-4deg);background:rgba(255,169,77,.38);border-inline:1px dashed rgba(184,58,8,.18)}.ds-print:hover{transform:rotate(0deg) translateY(-6px)}.ds-print img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:11px;border:1px solid rgba(33,37,41,.08)}.ds-print figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 6px 2px}.ds-print figcaption strong{font-family:'Instrument Serif',Georgia,serif;font-size:20px;font-weight:400}.ds-print figcaption span{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;color:var(--muted,#495057)}"
+    },
+    {
+      "name": "Documentation Code Block",
+      "kind": "custom",
+      "description": "Deep navy code panel with a header label and Copy button used across the docs; lime keys, orange strings, blue flags.",
+      "html": "<div class=\"ds-code\"><div class=\"ds-code-head\"><span>Terminal</span><button class=\"ds-copy\" type=\"button\">Copy</button></div><pre><code>make build\n./bin/homeward</code></pre></div>",
+      "css": ".ds-code{overflow:hidden;border-radius:18px;border:1px solid rgba(10,36,60,.4);background:#0a243c;color:#f8f9fa;box-shadow:0 20px 44px -34px rgba(10,36,60,.7)}.ds-code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px 10px 16px;border-bottom:1px solid rgba(248,249,250,.12);background:rgba(248,249,250,.045);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;color:rgba(248,249,250,.68)}.ds-copy{border:1px solid rgba(248,249,250,.2);border-radius:8px;background:rgba(248,249,250,.06);color:rgba(248,249,250,.78);padding:4px 9px;font-family:'Manrope Variable',Manrope,system-ui,sans-serif;font-size:12px;font-weight:700;cursor:pointer}.ds-copy:hover{background:rgba(248,249,250,.13);color:#ffffff}.ds-copy:focus-visible{outline:2px solid #ffc078;outline-offset:3px}.ds-code pre{margin:0;padding:16px 18px 18px;overflow-x:auto;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12.5px;line-height:1.7}"
+    },
+    {
+      "name": "FAQ Disclosure",
+      "kind": "custom",
+      "description": "Native details/summary row with serif question and a plus icon that rotates to a navy-filled ×.",
+      "html": "<details class=\"ds-qa\" open><summary>Is Homeward affiliated with Amazon?<span class=\"ds-qa-icon\">+</span></summary><div class=\"ds-qa-answer\">No. Homeward is unofficial and not affiliated with Amazon.</div></details>",
+      "css": ".ds-qa{border-top:1px solid var(--line-strong,#ced4da);font-family:'Manrope Variable',Manrope,system-ui,sans-serif;color:var(--ink,#212529)}.ds-qa:last-of-type{border-bottom:1px solid var(--line-strong,#ced4da)}.ds-qa summary{list-style:none;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:19px 2px;cursor:pointer;font-family:'Instrument Serif',Georgia,serif;font-size:22px;line-height:1.32}.ds-qa summary::-webkit-details-marker{display:none}.ds-qa-icon{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-strong,#ced4da);background:#ffffff;color:var(--ink-soft,#343a40);transition:transform .25s cubic-bezier(.22,1,.36,1)}.ds-qa[open] .ds-qa-icon{transform:rotate(45deg);background:var(--navy,#14436b);border-color:var(--navy,#14436b);color:var(--on-dark,#f8f9fa)}.ds-qa-answer{padding:0 42px 22px 2px;font-size:14.5px;line-height:1.68;color:var(--ink-soft,#343a40)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Archive Ledger",
+    "overview": "Homeward is a self-hosted photo archiver, and its surfaces read like a well-kept archival field guide rather than a backup-tool dashboard. The identity is Cool Ledger: neutral gray paper, deep blue structural bands, signal orange for the one action that matters, and lime reserved for verification — all shaded from Open Color 1.9.1 with AA-extended end shades. The archive-ledger vocabulary carries over: manifests, checked file paths, verification stamps, and real application screenshots treated as physical prints.",
+    "keyCharacteristics": [
+      "Neutral gray paper ground with fixed subtle grain; deep navy bands for narrative, sidebar, footer, and code panels.",
+      "Open Color–shaded tokens: gray 0–9, orange 0–11, blue 0–12, lime 0–11, red 0–10.",
+      "Instrument Serif display headlines paired with Manrope body and UI copy.",
+      "Signal orange used for primary actions, one emphasized phrase per heading, focus on light, and in-progress states.",
+      "Blues carry structure, links, info, selection, and active work; lime is the verification accent.",
+      "Archive-ledger components: receipts, stamped postmarks, checked path strips, manifest code panels, and taped photo prints.",
+      "Real product screenshots shown as captioned prints; no stock photography or fabricated metrics."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Orange is the signal for action and in-progress attention; use it for primary buttons, one emphasized phrase per heading at most, and active states. Blue carries structure, links, info, selection, and active work. Lime is a verification accent, not confetti: reserve it for checked, verified, shipped, healthy, and index/key syntax. Status color belongs to status pills and verification marks.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the neutral gray paper ground, navy structural bands, signal orange primary action, lime verification accents, Instrument Serif + Manrope pairing, and sacred-geometry mark shared by the Homeward app and website.",
+      "Do use Open Color 1.9.1 primitives and the AA-extended shades (orange-10/11, blue-10..12, lime-10/11, red-10) for all tokens and new components.",
+      "Do label synthetic demo screenshots and state live-validation limits exactly as recorded (43,660 items counted, 6,216 originals verified, not a full-library run).",
+      "Do maintain WCAG 2.2 AA contrast, a 12px minimum type size, visible keyboard focus, 24px minimum targets, and reduced-motion fallbacks.",
+      "Do use monospace only for paths, commands, verification levels, and numeric metadata."
+    ],
+    "donts": [
+      "Don't reintroduce the old cream / forest-green / coral / gold-and-sage palette, or scatter lime as general decoration.",
+      "Don't invent pricing, testimonials, customer logos, hosted-service claims, or new benchmark numbers.",
+      "Don't use glass, gradient text, hard offset shadows, eyebrow labels above headings, emoji icons, or one-sided accent bars.",
+      "Don't use continuously auto-scrolling marquees; the archive strip is static and readable at the visitor's pace.",
+      "Don't set text below 12px or use pale hairlines as the only boundary for inputs and selects.",
+      "Don't duplicate files as per-album folders or promise hash verification where only size-only was recorded."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "2617e4a6f7cbbd422c5ed1fedef94ff68a8acfc7962aaa81bff510e45bab62f5"
+  }
+}

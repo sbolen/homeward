@@ -93,15 +93,15 @@ export function Overview({ state, busy, run, openConnect, notify }: PageProps) {
 
       <div className="stat-strip">
         <StatCard icon={<Image size={19} />} tone="accent" label="Photos" value={formatNumber(catalog.photos)} note="Originals, untouched" />
-        <StatCard icon={<Film size={19} />} tone="gold" label="Videos" value={formatNumber(catalog.videos)} note="Included in full" />
+        <StatCard icon={<Film size={19} />} tone="blue" label="Videos" value={formatNumber(catalog.videos)} note="Included in full" />
         <StatCard
           icon={<HardDrive size={19} />}
-          tone="moss"
+          tone="lime"
           label="Library size"
           value={formatBytes(catalog.totalBytes)}
           note={savedBytes >= catalog.totalBytes && catalog.totalBytes > 0 ? "Fully on this server" : `${formatBytes(savedBytes)} saved so far`}
         />
-        <StatCard icon={<Calendar size={19} />} tone="sage" label="Years" value={years.length > 0 ? String(years.length) : "—"} note={range} />
+        <StatCard icon={<Calendar size={19} />} tone="gray" label="Years" value={years.length > 0 ? String(years.length) : "—"} note={range} />
       </div>
 
       <div className="overview-grid">
@@ -218,7 +218,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
           </article>
           <article className="step-card">
             <div className="step-top">
-              <span className="step-icon step-icon--gold">
+              <span className="step-icon step-icon--blue">
                 <Search size={20} aria-hidden="true" />
               </span>
               <span className="step-num">02</span>
@@ -228,7 +228,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
           </article>
           <article className="step-card">
             <div className="step-top">
-              <span className="step-icon step-icon--moss">
+              <span className="step-icon step-icon--lime">
                 <Download size={20} aria-hidden="true" />
               </span>
               <span className="step-num">03</span>
@@ -250,7 +250,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
           </div>
         </div>
         <div className="promise-item">
-          <span className="promise-icon promise-icon--gold">
+          <span className="promise-icon promise-icon--blue">
             <LockKeyhole size={18} aria-hidden="true" />
           </span>
           <div>
@@ -259,7 +259,7 @@ function Welcome({ onConnect }: { onConnect: () => void }) {
           </div>
         </div>
         <div className="promise-item">
-          <span className="promise-icon promise-icon--moss">
+          <span className="promise-icon promise-icon--lime">
             <RefreshCw size={18} aria-hidden="true" />
           </span>
           <div>
@@ -437,7 +437,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           </ProgressRing>
         </div>
 
-        <ProgressBar value={pct} tone={paused ? "warn" : "accent"} />
+        <ProgressBar value={pct} tone={paused ? "warn" : "accent"} label={paused ? "Paused download progress" : "Download progress"} />
 
         <div className="metric-row">
           <Metric label="Saved" value={`${formatNumber(doneItems)} / ${formatNumber(totalItems)}`} />
@@ -472,7 +472,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
                       {formatBytes(Math.min(file.bytesDone, file.size || file.bytesDone))} / {formatBytes(file.size)}
                     </span>
                   </div>
-                  <ProgressBar value={fpct} tone={paused ? "warn" : "forest"} thin />
+                  <ProgressBar value={fpct} tone={paused ? "warn" : "navy"} thin label={`${file.name} download progress`} />
                 </div>
               );
             })
@@ -517,7 +517,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             </span>
           </ProgressRing>
         </div>
-        <ProgressBar value={pct} tone="warn" />
+        <ProgressBar value={pct} tone="warn" label="Download progress" />
         <div className="metric-row">
           <Metric label="Saved" value={`${formatNumber(doneItems)} / ${formatNumber(totalItems)}`} />
           <Metric label="Waiting" value={formatNumber(Math.max(0, totalItems - doneItems))} />
@@ -599,7 +599,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
             )}
           </ProgressRing>
         </div>
-        {hasFailures && <ProgressBar value={pct} tone="warn" />}
+        {hasFailures && <ProgressBar value={pct} tone="warn" label="Download progress" />}
         <div className="metric-row">
           <Metric label="Saved" value={`${formatNumber(download.doneItems)} / ${formatNumber(download.totalItems)}`} />
           <Metric label="Data" value={formatBytes(download.doneBytes)} />
@@ -681,7 +681,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
               Amazon returned no photos or videos for this session. Double-check that you chose the marketplace where the library lives and that the cookies came from the account that owns it.
             </p>
           </div>
-          <ProgressRing value={0} tone="forest" size={116} stroke={10}>
+          <ProgressRing value={0} tone="navy" size={116} stroke={10}>
             <Image size={30} aria-hidden="true" />
           </ProgressRing>
         </div>
@@ -705,7 +705,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
     <div className="archive-body">
       <div className="archive-top">
         <div>
-          <Pill tone={hasProgress ? "forest" : "accent"} dot>
+          <Pill tone={hasProgress ? "navy" : "accent"} dot>
             {hasProgress ? "Ready to resume" : "Ready to download"}
           </Pill>
           <h2 className="section-title">{hasProgress ? "The rest of the library is waiting." : "Bring the originals home."}</h2>
@@ -715,14 +715,14 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
               : `All ${formatNumber(totalItems)} files are counted and ready. Homeward will fetch originals at a gentle pace, check each one's size (and MD5 when Amazon reports it), and file them into year and month folders.`}
           </p>
         </div>
-        <ProgressRing value={pct} tone={hasProgress ? "forest" : "accent"} size={116} stroke={10}>
+        <ProgressRing value={pct} tone={hasProgress ? "navy" : "accent"} size={116} stroke={10}>
           <span className="ring-percent">
             {Math.floor(pct)}
             <small>%</small>
           </span>
         </ProgressRing>
       </div>
-      <ProgressBar value={pct} tone={hasProgress ? "forest" : "accent"} />
+      <ProgressBar value={pct} tone={hasProgress ? "navy" : "accent"} label="Download progress" />
       <div className="metric-row">
         <Metric label="Files" value={`${formatNumber(totalItems)} total`} />
         <Metric label="To download" value={formatNumber(totalItems - doneItems)} />
@@ -760,7 +760,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
 
-function StatCard({ icon, tone, label, value, note }: { icon: ReactNode; tone: "accent" | "gold" | "moss" | "sage"; label: string; value: string; note: string }) {
+function StatCard({ icon, tone, label, value, note }: { icon: ReactNode; tone: "accent" | "blue" | "lime" | "gray"; label: string; value: string; note: string }) {
   return (
     <div className={`stat-card stat-card--${tone}`}>
       <span className="stat-icon">{icon}</span>

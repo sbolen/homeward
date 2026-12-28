@@ -14,13 +14,13 @@ const sacredGeometryLines = [
 export function LogoMark({ size = 38 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" className="logo-mark">
-      <rect width="40" height="40" rx="11" fill="#F3EEE4" />
-      <path d="M20 7.4 L14.54 10.55 L20 13.7 L25.46 10.55 Z" fill="#F9DDD0" />
-      <path d="M20 32.6 L14.54 29.45 L20 26.3 L25.46 29.45 Z" fill="#F7E8CD" />
-      <path d="M9.09 20 L14.54 16.85 L20 20 L14.54 23.15 Z" fill="#E3EEE5" />
-      <path d="M20 20 L25.46 16.85 L30.91 20 L25.46 23.15 Z" fill="#E3EEE5" />
-      <path d={sacredGeometryLines} stroke="#17372B" strokeWidth="1.35" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx="20" cy="20" r="2" fill="#E45C36" />
+      <rect width="40" height="40" rx="11" fill="#F8F9FA" />
+      <path d="M20 7.4 L14.54 10.55 L20 13.7 L25.46 10.55 Z" fill="#FFE8CC" />
+      <path d="M20 32.6 L14.54 29.45 L20 26.3 L25.46 29.45 Z" fill="#D0EBFF" />
+      <path d="M9.09 20 L14.54 16.85 L20 20 L14.54 23.15 Z" fill="#E9FAC8" />
+      <path d="M20 20 L25.46 16.85 L30.91 20 L25.46 23.15 Z" fill="#E9FAC8" />
+      <path d={sacredGeometryLines} stroke="#14436B" strokeWidth="1.35" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="20" cy="20" r="2" fill="#E8590C" />
     </svg>
   );
 }

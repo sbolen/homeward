@@ -49,7 +49,7 @@ export function Activity({ state }: PageProps) {
             {events.length === 0 ? (
               <p className="activity-empty">No notes yet. New activity will appear here as it happens.</p>
             ) : (
-              <ol className="feed-list">
+              <ol className="feed-list" tabIndex={0}>
                 {events.map((event) => (
                   <EventRow key={event.id} event={event} />
                 ))}

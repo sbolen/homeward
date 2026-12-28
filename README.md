@@ -6,6 +6,8 @@ Homeward is a small, self-hosted web app that counts an entire Amazon Photos lib
 
 It runs as one Go binary with the web interface embedded, keeps its state in a local SQLite database, and talks only to Amazon. No account, cloud service, or telemetry sits in the middle.
 
+Project website: <https://homeward.photos> — landing page, install guide and documentation, FAQ, and running feature list in [`site/`](site/).
+
 ![Homeward overview](docs/screenshots/overview.png)
 
 > **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, download integrity, pause/resume/stop, real Range resume, a real `401` + UI reconnect, post-reconnect video recovery, metadata capture, and a continuous scale run have been live-validated against `amazon.com`. The local archive holds 6,216 originals (~17.71 GB), including 117 videos, all recorded as `size+md5` and all 6,216 healthy in a full archive verification; the continuous scale run added 5,110 files and 15.16 GB with zero failures. Metadata capture found 986 folders, 22 albums, and 17 favorites (no descriptions were set in the test library). See [the live validation notes](docs/research/amazon-live.md). A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive. The Amazon stability gate is satisfied and signed off in [`docs/stability.md`](docs/stability.md).

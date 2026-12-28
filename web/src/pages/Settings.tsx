@@ -164,7 +164,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
         {auth.mode !== "none" && (
           <section className="card settings-card settings-card--wide">
             <div className="settings-head">
-              <span className="settings-icon settings-icon--sage">
+              <span className="settings-icon settings-icon--lime">
                 <ShieldCheck size={19} aria-hidden="true" />
               </span>
               <div>
@@ -202,7 +202,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
 
         <section className="card settings-card">
           <div className="settings-head">
-            <span className="settings-icon settings-icon--gold">
+            <span className="settings-icon settings-icon--blue">
               <HardDrive size={19} aria-hidden="true" />
             </span>
             <div>
@@ -236,7 +236,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
 
         <section className="card settings-card">
           <div className="settings-head">
-            <span className="settings-icon settings-icon--moss">
+            <span className="settings-icon settings-icon--lime">
               <FolderOpen size={19} aria-hidden="true" />
             </span>
             <div>
@@ -301,7 +301,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
 
         <section className="card settings-card">
           <div className="settings-head">
-            <span className="settings-icon settings-icon--sage">
+            <span className="settings-icon settings-icon--lime">
               <ShieldCheck size={19} aria-hidden="true" />
             </span>
             <div>
@@ -342,7 +342,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
 
         <section className="card settings-card settings-card--wide integrity-card">
           <div className="settings-head">
-            <span className="settings-icon settings-icon--sage">
+            <span className="settings-icon settings-icon--lime">
               <ShieldCheck size={19} aria-hidden="true" />
             </span>
             <div>
@@ -364,7 +364,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
                   {busy === "verify-cancel" ? <Spinner /> : <CircleAlert size={14} aria-hidden="true" />} Cancel verification
                 </button>
               </div>
-              <ProgressBar value={verifyProgress} tone="forest" />
+              <ProgressBar value={verifyProgress} tone="navy" label="Archive verification progress" />
               <div className="integrity-live-counts">
                 <span>
                   <i className="legend-dot legend-dot--healthy" /> {formatNumber(verify.healthy)} healthy

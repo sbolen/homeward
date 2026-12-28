@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeward — Cool Ledger palette</title>
+<style>
+  @font-face {
+    font-family: "Manrope Variable";
+    src: url("../../site/assets/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Instrument Serif";
+    src: url("../../site/assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Instrument Serif";
+    src: url("../../site/assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+  :root {
+    --g0: #f8f9fa; --g1: #f1f3f5; --g2: #e9ecef; --g3: #dee2e6; --g4: #ced4da; --g5: #adb5bd; --g6: #868e96; --g7: #495057; --g8: #343a40; --g9: #212529;
+    --o0: #fff4e6; --o1: #ffe8cc; --o2: #ffd8a8; --o3: #ffc078; --o4: #ffa94d; --o5: #ff922b; --o6: #fd7e14; --o7: #f76707; --o8: #e8590c; --o9: #d9480f; --o10: #c2410c; --o11: #a63608; --oink: #b83a08;
+    --b0: #e7f5ff; --b1: #d0ebff; --b2: #a5d8ff; --b3: #74c0fc; --b4: #4dabf7; --b5: #339af0; --b6: #228be6; --b7: #1c7ed6; --b8: #1971c2; --b9: #1864ab; --b10: #14436b; --b11: #0e3252; --b12: #0a243c;
+    --l0: #f4fce3; --l1: #e9fac8; --l2: #d8f5a2; --l3: #c0eb75; --l4: #a9e34b; --l5: #94d82d; --l6: #82c91e; --l7: #74b816; --l8: #66a80f; --l9: #5c940d; --l10: #497808; --l11: #3f6a0a;
+    --r0: #fff5f5; --r1: #ffe3e3; --r2: #ffc9c9; --r3: #ffa8a8; --r4: #ff8787; --r5: #ff6b6b; --r6: #fa5252; --r7: #f03e3e; --r8: #e03131; --r9: #c92a2a; --r10: #a61e1e;
+    --sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--g0);
+    color: var(--g9);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+  .board { width: min(1240px, 100% - 48px); margin: 0 auto; padding: 42px 0 64px; }
+  header.hero { display: grid; grid-template-columns: 1.3fr .7fr; gap: 34px; align-items: end; padding-bottom: 28px; border-bottom: 1px solid var(--g3); }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.9rem, 6vw, 4.6rem); line-height: .94; letter-spacing: -.024em; }
+  h1 em { font-style: italic; color: var(--oink); }
+  .lede { margin: 14px 0 0; max-width: 58ch; color: var(--g8); font-size: 16px; line-height: 1.6; }
+  .stamp {
+    justify-self: end; width: 152px; height: 152px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+    border: 2px solid var(--l10); background: var(--l0); color: var(--l10); transform: rotate(-7deg);
+    box-shadow: 0 14px 28px -20px rgba(10,36,60,.45); position: relative;
+  }
+  .stamp::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--l10) 55%, transparent); }
+  .stamp span { font-family: var(--serif); font-size: 22px; line-height: 1.04; }
+  .stamp small { display: block; margin-top: 4px; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .thesis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .card { background: #fff; border: 1px solid var(--g3); border-radius: 18px; padding: 20px 20px 18px; }
+  .swatchbar { height: 12px; border-radius: 999px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 5px; font-family: var(--sans); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--g7); }
+  .section { margin-top: 34px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+  .section-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; }
+  .section-head span { font-family: var(--mono); font-size: 12px; color: var(--g7); }
+  .ramp { display: grid; grid-template-columns: 128px repeat(13, minmax(0, 1fr)); gap: 6px; align-items: stretch; margin-top: 8px; }
+  .ramp-label { font-size: 13px; font-weight: 800; letter-spacing: .01em; display: flex; flex-direction: column; justify-content: center; }
+  .ramp-label small { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--g7); }
+  .chip { min-height: 68px; border-radius: 10px; border: 1px solid rgba(33,37,41,.08); padding: 7px 7px 6px; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--mono); font-size: 11px; line-height: 1.25; }
+  .chip b { font-weight: 700; }
+  .chip.light { color: var(--g9); }
+  .chip.dark { color: #fff; border-color: rgba(255,255,255,.12); }
+  .chip .ext { font-family: var(--sans); font-size: 11px; font-weight: 700; }
+  .roles { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--g3); border-radius: 16px; overflow: hidden; font-size: 13px; }
+  .roles th { text-align: left; padding: 10px 14px; background: var(--g1); font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--g7); border-bottom: 1px solid var(--g3); }
+  .roles td { padding: 10px 14px; border-bottom: 1px solid var(--g3); vertical-align: top; }
+  .roles tr:last-child td { border-bottom: 0; }
+  .roles code { font-family: var(--mono); font-size: 12px; background: var(--g1); border: 1px solid var(--g3); border-radius: 5px; padding: 1px 5px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(33,37,41,.12); }
+  .ratio { font-family: var(--mono); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pass { color: var(--l10); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .demo { background: #fff; border: 1px solid var(--g3); border-radius: 20px; padding: 22px; }
+  .demo-title { margin: 0 0 14px; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--g7); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 750; line-height: 1.2; border: 1px solid transparent; }
+  .btn-primary { background: var(--o10); color: #fff; box-shadow: 0 12px 24px -16px rgba(194,65,12,.85); }
+  .btn-primary.hover { background: var(--o11); }
+  .btn-outline { background: #fff; border-color: var(--g6); color: var(--g9); }
+  .btn-navy { background: var(--b10); color: var(--g0); }
+  .btn-lime { background: var(--l0); color: var(--l10); border-color: var(--l1); }
+  .textlink { color: var(--b9); font-weight: 750; font-size: 14px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--b9) 40%, transparent); }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 750; line-height: 1.4; border: 1px solid transparent; }
+  .pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .p-shipped { background: var(--l0); color: var(--l10); border-color: var(--l1); }
+  .p-progress { background: var(--o0); color: var(--oink); border-color: var(--o1); }
+  .p-planned { background: var(--g1); color: var(--g7); border-color: var(--g3); }
+  .p-alpha { background: var(--o0); color: var(--oink); border-color: var(--o1); }
+  .p-info { background: var(--b0); color: var(--b9); border-color: var(--b1); }
+  .p-danger { background: var(--r0); color: var(--r9); border-color: var(--r1); }
+  .receipt { position: relative; margin: 16px 0 8px; padding: 18px 18px 22px; border: 1px solid var(--g3); border-radius: 16px; background: linear-gradient(180deg, #fff, #fff); box-shadow: 0 18px 34px -28px rgba(10,36,60,.5); transform: rotate(-1deg); }
+  .receipt::before { content: ""; position: absolute; top: -10px; left: 26px; width: 78px; height: 20px; background: rgba(255,169,77,.5); border-inline: 1px dashed rgba(184,58,8,.3); }
+  .receipt .rhead { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px dashed var(--g4); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--g7); }
+  .rstatus { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--l0); color: var(--l10); letter-spacing: 0; text-transform: none; font-size: 12px; }
+  .receipt .file { margin-top: 11px; font-family: var(--mono); font-size: 12px; color: var(--g8); }
+  .receipt .rname { margin: 4px 0 12px; font-family: var(--serif); font-size: 27px; line-height: 1.03; }
+  .rrow { display: flex; justify-content: space-between; gap: 12px; padding-top: 7px; border-top: 1px solid var(--g3); font-size: 12px; }
+  .rrow span:first-child { color: var(--g7); }
+  .rrow b { font-variant-numeric: tabular-nums; }
+  .rcheck { color: var(--l10); }
+  .miniband {
+    margin-top: 16px; border-radius: 18px; padding: 22px; color: var(--g0);
+    background:
+      radial-gradient(360px 240px at 96% -10%, rgba(253,126,20,.22), transparent 62%),
+      radial-gradient(300px 220px at 4% 112%, rgba(169,227,75,.12), transparent 66%),
+      linear-gradient(174deg, var(--b10) 0%, var(--b11) 48%, var(--b12) 100%);
+  }
+  .miniband h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 29px; line-height: 1; }
+  .miniband h3 em { font-style: italic; color: var(--o3); }
+  .miniband p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: rgba(248,249,250,.8); }
+  .miniband .chap { display: grid; grid-template-columns: 42px 1fr; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(248,249,250,.16); font-size: 13px; }
+  .miniband .chap b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 23px; line-height: 1; color: var(--l4); }
+  .miniband .chap span { color: rgba(248,249,250,.82); }
+  .miniband .chap strong { color: var(--g0); }
+  .syntax { margin-top: 14px; border-radius: 14px; border: 1px solid rgba(248,249,250,.14); background: rgba(5,20,36,.6); padding: 13px 15px; font-family: var(--mono); font-size: 12px; line-height: 1.75; color: var(--g0); overflow: hidden; }
+  .syntax .k { color: var(--l4); } .syntax .s { color: var(--o3); } .syntax .c { color: rgba(248,249,250,.62); } .syntax .f { color: var(--b2); }
+  .minilink { color: var(--b3); font-weight: 700; text-decoration: underline; text-decoration-color: rgba(116,192,252,.4); text-underline-offset: 3px; font-size: 13px; }
+  .appgrid { display: grid; grid-template-columns: 190px 1fr; gap: 0; border: 1px solid var(--g3); border-radius: 18px; overflow: hidden; background: #fff; }
+  .appside { padding: 18px 14px; color: var(--g0); background: radial-gradient(240px 220px at 0 106%, rgba(253,126,20,.24), transparent 70%), radial-gradient(200px 180px at 110% 0, rgba(169,227,75,.12), transparent 70%), linear-gradient(176deg, var(--b10) 0%, var(--b11) 48%, var(--b12) 100%); display: flex; flex-direction: column; gap: 16px; }
+  .appbrand { display: flex; align-items: center; gap: 9px; }
+  .appbrand svg { border-radius: 10px; flex: none; }
+  .appbrand b { display: block; font-family: var(--serif); font-weight: 400; font-size: 23px; line-height: 1; }
+  .appbrand small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(248,249,250,.72); }
+  .appnav { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 650; }
+  .appnav span { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px; color: rgba(248,249,250,.78); }
+  .appnav span.on { background: var(--g0); color: var(--b10); }
+  .appnav span.on i { color: var(--o10); }
+  .appnav i { width: 9px; height: 9px; border-radius: 2px; background: currentColor; display: inline-block; opacity: .8; }
+  .appmain { padding: 20px; background: var(--g0); }
+  .aeyebrow { font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--oink); }
+  .atitle { margin: 6px 0 12px; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+  .stat { background: #fff; border: 1px solid var(--g3); border-radius: 14px; padding: 11px 11px 10px; }
+  .stat i { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; font-style: normal; font-weight: 800; font-size: 12px; }
+  .stat b { display: block; margin-top: 7px; font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1; }
+  .stat small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--g7); }
+  .t-orange { background: var(--o0); color: var(--oink); } .t-blue { background: var(--b0); color: var(--b9); } .t-lime { background: var(--l0); color: var(--l10); } .t-gray { background: var(--g1); color: var(--g8); }
+  .typerow { display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--g3); }
+  .typerow:last-child { border-bottom: 1px solid var(--g3); }
+  .typerow b { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .typerow small { font-family: var(--mono); font-size: 12px; color: var(--g7); white-space: nowrap; }
+  .t-display { font-family: var(--serif); font-size: 42px; line-height: .95; letter-spacing: -.02em; }
+  .t-heading { font-family: var(--serif); font-size: 28px; line-height: 1; }
+  .t-title { font-family: var(--serif); font-size: 22px; line-height: 1.1; }
+  .t-body { font-size: 16px; line-height: 1.6; color: var(--g8); }
+  .t-label { font-size: 13px; font-weight: 750; letter-spacing: .02em; }
+  .t-mono { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+  .checks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 22px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .checks li { display: flex; gap: 9px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--g3); }
+  .checks li::before { content: "✓"; flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--l0); color: var(--l10); font-weight: 800; font-size: 12px; }
+  .checks strong { color: var(--g9); }
+  .checks span { color: var(--g7); }
+  .foot { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--g3); display: flex; justify-content: space-between; gap: 20px; font-size: 12px; color: var(--g7); }
+  @media (max-width: 960px) {
+    .thesis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid2 { grid-template-columns: 1fr; }
+    .ramp { grid-template-columns: 96px repeat(6, minmax(0,1fr)); }
+    .ramp .chip:nth-child(n+9) { display: none; }
+    .checks { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="hero">
+    <div>
+      <h1>Cool Ledger: <em>grays, signal orange,<br>deep blue, lime.</em></h1>
+      <p class="lede">A palette shift for Homeward's app and homeward.photos. Same archive-ledger world, Instrument Serif + Manrope voice, and sacred-geometry mark — moved off the cream / forest / coral club look onto neutral grays, Open Color–shaded orange and blue, with lime reserved for verification.</p>
+    </div>
+    <div class="stamp"><span>Verified<br>on arrival<small>size + md5</small></span></div>
+  </header>
+
+  <section class="thesis" aria-label="Palette roles">
+    <article class="card">
+      <div class="swatchbar" style="background: linear-gradient(90deg, var(--g1), var(--g4), var(--g7), var(--g9));"></div>
+      <h2>Neutral grays — ground</h2>
+      <p>Open Color gray 0–9 for paper, cards, type, hairlines, and controls. No cream, no green cast.</p>
+    </article>
+    <article class="card">
+      <div class="swatchbar" style="background: linear-gradient(90deg, var(--o0), var(--o4), var(--o8), var(--o10));"></div>
+      <h2>Orange — action</h2>
+      <p>Signal orange for primary buttons, one emphasized phrase per heading, active/focus, and in-progress.</p>
+    </article>
+    <article class="card">
+      <div class="swatchbar" style="background: linear-gradient(90deg, var(--b0), var(--b4), var(--b8), var(--b12));"></div>
+      <h2>Blues — structure</h2>
+      <p>Deep navy bands, sidebar, footer, and code panels; Open Color blue for links, info, selection, and progress.</p>
+    </article>
+    <article class="card">
+      <div class="swatchbar" style="background: linear-gradient(90deg, var(--l0), var(--l4), var(--l8), var(--l10));"></div>
+      <h2>Lime — verification</h2>
+      <p>Lime is the accent, not confetti: shipped/healthy states, checkmarks, stamps, and syntax keys on navy.</p>
+    </article>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Token ramps</h2><span>Open Color 1.9.1 base + AA-extended end shades</span></div>
+    <div class="ramp">
+      <div class="ramp-label">Gray<small>0 → 9</small></div>
+      <div class="chip light" style="background:var(--g0)"><b>0</b><span>#f8f9fa</span></div>
+      <div class="chip light" style="background:var(--g1)"><b>1</b><span>#f1f3f5</span></div>
+      <div class="chip light" style="background:var(--g2)"><b>2</b><span>#e9ecef</span></div>
+      <div class="chip light" style="background:var(--g3)"><b>3</b><span>#dee2e6</span></div>
+      <div class="chip light" style="background:var(--g4)"><b>4</b><span>#ced4da</span></div>
+      <div class="chip light" style="background:var(--g5)"><b>5</b><span>#adb5bd</span></div>
+      <div class="chip light" style="background:var(--g6)"><b>6</b><span>#868e96</span></div>
+      <div class="chip dark" style="background:var(--g7)"><b>7</b><span>#495057</span></div>
+      <div class="chip dark" style="background:var(--g8)"><b>8</b><span>#343a40</span></div>
+      <div class="chip dark" style="background:var(--g9)"><b>9</b><span>#212529</span></div>
+    </div>
+    <div class="ramp">
+      <div class="ramp-label">Orange<small>0 → 11</small></div>
+      <div class="chip light" style="background:var(--o0)"><b>0</b><span>#fff4e6</span></div>
+      <div class="chip light" style="background:var(--o1)"><b>1</b><span>#ffe8cc</span></div>
+      <div class="chip light" style="background:var(--o2)"><b>2</b><span>#ffd8a8</span></div>
+      <div class="chip light" style="background:var(--o3)"><b>3</b><span>#ffc078</span></div>
+      <div class="chip light" style="background:var(--o4)"><b>4</b><span>#ffa94d</span></div>
+      <div class="chip light" style="background:var(--o5)"><b>5</b><span>#ff922b</span></div>
+      <div class="chip light" style="background:var(--o6)"><b>6</b><span>#fd7e14</span></div>
+      <div class="chip light" style="background:var(--o7)"><b>7</b><span>#f76707</span></div>
+      <div class="chip light" style="background:var(--o8)"><b>8</b><span>#e8590c</span></div>
+      <div class="chip light" style="background:var(--o9)"><b>9</b><span>#d9480f</span></div>
+      <div class="chip dark" style="background:var(--o10)"><b>10</b><span>#c2410c</span><span class="ext">action · AA</span></div>
+      <div class="chip dark" style="background:var(--o11)"><b>11</b><span>#a63608</span><span class="ext">hover · AA</span></div>
+    </div>
+    <div class="ramp">
+      <div class="ramp-label">Blue<small>0 → 12</small></div>
+      <div class="chip light" style="background:var(--b0)"><b>0</b><span>#e7f5ff</span></div>
+      <div class="chip light" style="background:var(--b1)"><b>1</b><span>#d0ebff</span></div>
+      <div class="chip light" style="background:var(--b2)"><b>2</b><span>#a5d8ff</span></div>
+      <div class="chip light" style="background:var(--b3)"><b>3</b><span>#74c0fc</span></div>
+      <div class="chip light" style="background:var(--b4)"><b>4</b><span>#4dabf7</span></div>
+      <div class="chip light" style="background:var(--b5)"><b>5</b><span>#339af0</span></div>
+      <div class="chip light" style="background:var(--b6)"><b>6</b><span>#228be6</span></div>
+      <div class="chip light" style="background:var(--b7)"><b>7</b><span>#1c7ed6</span></div>
+      <div class="chip light" style="background:var(--b8)"><b>8</b><span>#1971c2</span></div>
+      <div class="chip dark" style="background:var(--b9)"><b>9</b><span>#1864ab</span><span class="ext">ink / link</span></div>
+      <div class="chip dark" style="background:var(--b10)"><b>10</b><span>#14436b</span><span class="ext">navy</span></div>
+      <div class="chip dark" style="background:var(--b11)"><b>11</b><span>#0e3252</span><span class="ext">navy-mid</span></div>
+      <div class="chip dark" style="background:var(--b12)"><b>12</b><span>#0a243c</span><span class="ext">navy-deep</span></div>
+    </div>
+    <div class="ramp">
+      <div class="ramp-label">Lime<small>0 → 11</small></div>
+      <div class="chip light" style="background:var(--l0)"><b>0</b><span>#f4fce3</span></div>
+      <div class="chip light" style="background:var(--l1)"><b>1</b><span>#e9fac8</span></div>
+      <div class="chip light" style="background:var(--l2)"><b>2</b><span>#d8f5a2</span></div>
+      <div class="chip light" style="background:var(--l3)"><b>3</b><span>#c0eb75</span></div>
+      <div class="chip light" style="background:var(--l4)"><b>4</b><span>#a9e34b</span></div>
+      <div class="chip light" style="background:var(--l5)"><b>5</b><span>#94d82d</span></div>
+      <div class="chip light" style="background:var(--l6)"><b>6</b><span>#82c91e</span></div>
+      <div class="chip light" style="background:var(--l7)"><b>7</b><span>#74b816</span></div>
+      <div class="chip light" style="background:var(--l8)"><b>8</b><span>#66a80f</span></div>
+      <div class="chip light" style="background:var(--l9)"><b>9</b><span>#5c940d</span></div>
+      <div class="chip dark" style="background:var(--l10)"><b>10</b><span>#497808</span><span class="ext">text · AA</span></div>
+      <div class="chip dark" style="background:var(--l11)"><b>11</b><span>#3f6a0a</span><span class="ext">strong · AA</span></div>
+    </div>
+    <div class="ramp">
+      <div class="ramp-label">Red<small>semantic error</small></div>
+      <div class="chip light" style="background:var(--r0)"><b>0</b><span>#fff5f5</span></div>
+      <div class="chip light" style="background:var(--r1)"><b>1</b><span>#ffe3e3</span></div>
+      <div class="chip light" style="background:var(--r2)"><b>2</b><span>#ffc9c9</span></div>
+      <div class="chip light" style="background:var(--r3)"><b>3</b><span>#ffa8a8</span></div>
+      <div class="chip light" style="background:var(--r4)"><b>4</b><span>#ff8787</span></div>
+      <div class="chip dark" style="background:var(--r9)"><b>9</b><span>#c92a2a</span><span class="ext">error · AA</span></div>
+      <div class="chip dark" style="background:var(--r10)"><b>10</b><span>#a61e1e</span><span class="ext">strong · AA</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Roles &amp; contrast</h2><span>WCAG 2.2 AA: text ≥ 4.5:1 · large text ≥ 3:1 · UI/graphics ≥ 3:1</span></div>
+    <table class="roles">
+      <thead><tr><th>Role</th><th>Token / value</th><th>Where it lands</th><th>Measured</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:var(--g0)"></span>Paper</td><td><code>--paper #f8f9fa</code><br><code>--paper-deep #f1f3f5</code></td><td>Page ground, tinted bands, archive strip</td><td class="ratio pass">ink 14.63 · muted 7.76</td></tr>
+        <tr><td><span class="dot" style="background:var(--g9)"></span>Ink</td><td><code>--ink #212529</code><br><code>--ink-soft #343a40</code><br><code>--muted #495057</code></td><td>Headings, body, supporting copy; placeholder text uses muted</td><td class="ratio pass">10.91 · 7.76 on paper</td></tr>
+        <tr><td><span class="dot" style="background:var(--o10)"></span>Action orange</td><td><code>--accent #c2410c</code><br><code>--accent-deep #a63608</code><br><code>--accent-ink #b83a08</code></td><td>Primary buttons, focus ring (light), one italic phrase, active markers</td><td class="ratio pass">white 5.18 · on paper 4.91</td></tr>
+        <tr><td><span class="dot" style="background:var(--o0);border-color:var(--o2)"></span>Notice / progress</td><td><code>--warn-soft #fff4e6</code><br><code>--warn-ink #b83a08</code></td><td>In-progress and alpha pills, warnings, caution callouts</td><td class="ratio pass">5.30 on orange-0</td></tr>
+        <tr><td><span class="dot" style="background:var(--b9)"></span>Archive blue</td><td><code>--blue #1864ab</code><br><code>--navy #14436b</code><br><code>--navy-deep #0a243c</code></td><td>Links, info pills, selection, sidebars, bands, footer, code panels</td><td class="ratio pass">blue on paper 5.77 · on-dark 14.97</td></tr>
+        <tr><td><span class="dot" style="background:var(--l10)"></span>Verification lime</td><td><code>--lime-ink #497808</code><br><code>--lime-soft #f4fce3</code><br><code>--lime-bright #a9e34b</code></td><td>Shipped &amp; healthy pills, checkmarks, stamp, syntax keys, dark-band chapter numerals</td><td class="ratio pass">on paper 5.01 · on lime-0 5.00 · lime-4 on navy 10.35</td></tr>
+        <tr><td><span class="dot" style="background:var(--r9)"></span>Error red</td><td><code>--red #c92a2a</code><br><code>--red-soft #fff5f5</code><br><code>--red-ink #a61e1e</code></td><td>Failed/error states, destructive confirmation, toasts</td><td class="ratio pass">white 5.46 · on red-0 5.10</td></tr>
+        <tr><td><span class="dot" style="background:var(--g6)"></span>Control edge</td><td><code>--line-control #868e96</code></td><td>Input, select, and search-field boundaries (non-text 3:1)</td><td class="ratio pass">3.32 on white · 3.15 on paper</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Components on neutral paper</h2><span>website + app light surfaces</span></div>
+    <div class="grid2">
+      <div class="demo">
+        <p class="demo-title">Buttons, links, status pills</p>
+        <div class="btnrow">
+          <span class="btn btn-primary">Read the install guide</span>
+          <span class="btn btn-primary hover">Hover state</span>
+          <span class="btn btn-outline">See how it works</span>
+        </div>
+        <div class="btnrow" style="margin-top:12px">
+          <span class="btn btn-navy">Count the library</span>
+          <span class="btn btn-lime">Verified on arrival</span>
+          <a class="textlink" href="#">Documentation link</a>
+        </div>
+        <div class="pills">
+          <span class="pill p-shipped"><i></i>Shipped</span>
+          <span class="pill p-progress"><i></i>In progress</span>
+          <span class="pill p-alpha"><i></i>Early alpha</span>
+          <span class="pill p-info"><i></i>22 albums</span>
+          <span class="pill p-planned"><i></i>Planned</span>
+          <span class="pill p-danger"><i></i>Failed</span>
+        </div>
+        <div class="receipt">
+          <div class="rhead"><span>Archive receipt</span><span class="rstatus">✓ Filed</span></div>
+          <div class="file">photos/2024/05/IMG_1234.HEIC</div>
+          <div class="rname">Original bytes,<br>accounted for.</div>
+          <div class="rrow"><span>Byte count</span><b>4.18 MB · matched</b></div>
+          <div class="rrow"><span>MD5 digest</span><b class="rcheck">✓ when Amazon sends it</b></div>
+          <div class="rrow"><span>Filed under</span><b>2024 / 05</b></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="miniband">
+          <h3>Count it. Bring it home. <em>Check it on arrival.</em></h3>
+          <p>Deep blue replaces forest for narrative bands, footer, sidebar, and code. Orange carries the emphasized phrase; lime numbers the chapters.</p>
+          <div class="chap"><b>01</b><span><strong>Count first.</strong> Adaptive windows, node-id dedupe, compared with Amazon's own count.</span></div>
+          <div class="syntax"><span class="k">"path"</span>: <span class="s">"2024/05/IMG_1234.HEIC"</span>, <span class="c">// filed untouched</span><br><span class="f">"verification"</span>: <span class="s">"size+md5"</span><br><a class="minilink" href="#">Focus ring on navy uses orange-3 #ffc078</a></div>
+        </div>
+        <div class="appgrid" style="margin-top:18px">
+          <aside class="appside">
+            <div class="appbrand">
+              <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#f8f9fa"/><path d="M20 7.4 14.54 10.55 20 13.7 25.46 10.55Z" fill="#ffe8cc"/><path d="M20 32.6 14.54 29.45 20 26.3 25.46 29.45Z" fill="#d0ebff"/><path d="M9.09 20 14.54 16.85 20 20 14.54 23.15Z" fill="#e9fac8"/><path d="M20 20 25.46 16.85 30.91 20 25.46 23.15Z" fill="#e9fac8"/><path d="M20 7.4 30.91 13.7 30.91 26.3 20 32.6 9.09 26.3 9.09 13.7Z M20 7.4 14.54 10.55 20 13.7 25.46 10.55Z M20 32.6 14.54 29.45 20 26.3 25.46 29.45Z M9.09 20 14.54 16.85 20 20 14.54 23.15Z M20 20 25.46 16.85 30.91 20 25.46 23.15Z M14.54 10.55V16.85 M14.54 23.15V29.45 M25.46 10.55V16.85 M25.46 23.15V29.45 M20 13.7V26.3" fill="none" stroke="#14436b" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#e8590c"/></svg>
+              <div><b>Homeward</b><small>Photos, brought home</small></div>
+            </div>
+            <nav class="appnav"><span class="on"><i></i>Overview</span><span><i></i>Library</span><span><i></i>Activity</span><span><i></i>Settings</span></nav>
+          </aside>
+          <div class="appmain">
+            <div class="aeyebrow">Overview</div>
+            <div class="atitle">Bringing originals home.</div>
+            <div class="stats">
+              <div class="stat"><i class="t-orange">▣</i><b>6,050</b><small>Photos</small></div>
+              <div class="stat"><i class="t-blue">▤</i><b>166</b><small>Videos</small></div>
+              <div class="stat"><i class="t-lime">▥</i><b>17.7 GB</b><small>Library size</small></div>
+              <div class="stat"><i class="t-gray">▦</i><b>6</b><small>Years</small></div>
+            </div>
+            <p style="margin:12px 0 0;font-size:12px;color:var(--g7)">Stat tiles: Photos orange · Videos blue · Library size lime · Years neutral. Success rings and checkmarks use lime-9/10 on light, lime-4 on navy.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Type floor &amp; WCAG 2.2 AA notes</h2><span>same faces — Instrument Serif + Manrope Variable + mono</span></div>
+    <div class="grid2">
+      <div class="demo">
+        <p class="demo-title">Type scale — minimum 12px for labels/mono; body 16px</p>
+        <div class="typerow"><b>Display</b><span class="t-display">safe way home</span><small>clamp(3.05rem, 6.4vw, 5.9rem)</small></div>
+        <div class="typerow"><b>Heading</b><span class="t-heading">Count it. Bring it home.</span><small>clamp(2.35rem, 4.4vw, 3.9rem)</small></div>
+        <div class="typerow"><b>Title</b><span class="t-title">Original bytes, accounted for.</span><small>1.6rem</small></div>
+        <div class="typerow"><b>Body</b><span class="t-body">Manrope 16px / 1.55–1.68 for long copy; app base moves 15 → 16px.</span><small>16px · line 1.65</small></div>
+        <div class="typerow"><b>Label / UI</b><span class="t-label">Install guide · status pills · table headings</span><small>12–14px · weight 700+</small></div>
+        <div class="typerow"><b>Mono</b><span class="t-mono">photos/2024/05/IMG_1234.HEIC · size+md5</span><small>12px min (was 9.5–11.5px)</small></div>
+      </div>
+      <div class="demo">
+        <p class="demo-title">Accessibility checks baked into the tokens</p>
+        <ul class="checks">
+          <li><span><strong>Body, muted, links, pills, buttons</strong> all ≥ 4.5:1 on their surfaces; large display ≥ 3:1.</span></li>
+          <li><span><strong>Focus rings</strong> 2px orange-11 #a63608 / orange-10 #c2410c on light (6.32:1 / 4.91:1 on paper) and orange-3 #ffc078 on navy (9.82:1), 3px offset.</span></li>
+          <li><span><strong>Form boundaries</strong> use gray-6 #868e96 (3.32:1 on white) instead of pale hairlines.</span></li>
+          <li><span><strong>Tiny type removed:</strong> no text below 12px; auth hint/foot 13px, inputs 16px; app base 16px.</span></li>
+          <li><span><strong>Targets ≥ 24px</strong> for icon buttons, nav toggles, copy buttons, and pager controls; mobile nav labels 12px.</span></li>
+          <li><span><strong>Non-color cues</strong> stay: status pills include text + dot, verification states include checkmarks/labels, charts use labels.</span></li>
+          <li><span><strong>Motion &amp; contrast:</strong> reduced-motion fallbacks preserved; selection, caret, and scrollbars tinted from tokens.</span></li>
+          <li><span><strong>Not only color:</strong> error/success/warn copy states the condition explicitly.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Homeward · Cool Ledger palette · Open Color 1.9.1 (yeun.github.io/open-color) shaded into extended AA ink/navy steps</span>
+    <span>Mood board · not yet committed</span>
+  </footer>
+</div>
+</body>
+</html>

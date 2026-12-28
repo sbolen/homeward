@@ -11,12 +11,12 @@ export function PhotoStack() {
       <svg className="photo-scribble" viewBox="0 0 470 430" fill="none">
         <path
           d="M60 88C25 56 61 21 97 43C132 64 93 107 55 84"
-          stroke="#E45C36"
+          stroke="#E8590C"
           strokeWidth="2"
           strokeLinecap="round"
           strokeDasharray="2 8"
         />
-        <path d="M407 318C444 289 449 339 414 349C389 356 377 335 391 319" stroke="#17372B" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 8" />
+        <path d="M407 318C444 289 449 339 414 349C389 356 377 335 391 319" stroke="#14436B" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 8" />
       </svg>
 
       <div className="photo-card photo-card--back">
