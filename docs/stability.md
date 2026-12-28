@@ -80,6 +80,7 @@ This snapshot is informational; the checkboxes above are authoritative.
 | Full original video downloaded through the app | Passed | Three QuickTime videos including two resumed partials; [live notes](research/amazon-live.md), issue #2 |
 | Live 401 / reconnect / resume cycle | Passed | Invalid local session copy → real 401 → UI reconnect → partials resumed; [live notes](research/amazon-live.md), issues #2 and #4 |
 | Verification level per file, UI wording, and manifest coverage | Shipped | Issue #5, [`docs/manifest.md`](manifest.md) |
+| Folder, album, description, and favorite metadata capture | Passed | 986 folders, 22 albums, 17 favorites (no live descriptions); [live notes](research/amazon-live.md), issue #6 |
 | Archive verify/repair for missing, wrong-size, and corrupted files | Shipped | Issue #8; real-subprocess and API tests |
 | Abrupt SIGKILL/restart recovery with accurate interrupted run | Shipped | Issue #9; `internal/app/restart_integration_test.go` |
 | Live-account smoke workflow (count-only, opt-in) | Shipped | Issue #10; `.github/workflows/live-smoke.yml`, `CONTRIBUTING.md` |

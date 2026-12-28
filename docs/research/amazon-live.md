@@ -31,6 +31,7 @@ A second live session on the same day covered the remaining checks: downloading 
 | Live video Range probe | Passed — HTTP 206, correct `Content-Range` |
 | Full video download through the app | Passed — three QuickTime videos, including two resumed partials |
 | Live 401 / reconnect cycle | Passed — invalid stored session → real 401 → UI reconnect → resume |
+| Folder, album, description, and favorite metadata capture | Passed — 986 folders, 22 albums, 17 favorites; no non-empty descriptions in this library |
 | Non-US marketplaces | Not tested in this pass |
 | Complete 43,660-file archive | Not attempted; validation stopped at 1,106 files |
 
@@ -144,12 +145,49 @@ Two partial files were waiting when the session was invalidated:
 - Final state after Run 5: **1,106 saved files (~2.55 GB), 1,106 size+md5, 0 size-only, 0 failed, 42,554 pending, 0 `.part` files remaining**, including **3 complete videos**.
 - Run history recorded the sequence accurately: `stopped` → `auth_required` → `stopped`.
 
+## Third live session — folder and album metadata (2026-12-27 UTC)
+
+After issue #6 shipped, the server was restarted against the same catalog and a fresh live scan was run. The schema migration preserved all 1,106 saved files. The inventory count was unchanged and the scan completed with zero warnings.
+
+### Endpoints exercised live
+
+- **Folders:** `GET /drive/v1/nodes?filters=kind:FOLDER AND status:AVAILABLE` returned paginated folder nodes; parent chains were resolved into paths without changing the archive layout.
+- **Albums:** `GET /drive/v1/nodes?filters=kind:VISUAL_COLLECTION AND status:AVAILABLE` returned album nodes. The legacy `/nodes/{ownerId}/listAlbums` fallback was not needed on `amazon.com`.
+- **Album members:** `GET /drive/v1/nodes/{albumId}/children` returned paginated member nodes, including albums with thousands of members.
+- **Descriptions and favorites:** item nodes carried `settings.favorite` where set. The `description` field was parsed when present, but this library had no non-empty item or album descriptions.
+
+### Metadata captured
+
+| Metric | Value |
+| --- | ---: |
+| Media items listed / reported by Amazon | 43,660 / 43,660 |
+| Scan warnings | 0 |
+| Scan duration | ~2m 54s, including ~35s for folder and album metadata |
+| Folder nodes | 986 |
+| Items linked to at least one folder | 43,659 |
+| Nested folder paths resolved (containing ` / `) | 983 |
+| Albums | 22 |
+| Album member links | 11,735 |
+| Distinct items in at least one album | 11,715 |
+| Items in two or more albums | 20 |
+| Favorites | 17 |
+| Non-empty item descriptions | 0 |
+| Non-empty album descriptions | 0 |
+| Previously saved files preserved | 1,106 |
+
+- The 22 albums were mostly Amazon's year-named collections plus a small number of custom albums; seven year collections were empty and still preserved as albums.
+- Every album member resolved to an item in the active catalog in this library. The catalog and fixture tests also cover album members outside the active catalog.
+- The live manifest export contained all 43,660 items: 43,659 with folder paths, 11,715 with album references, 11,735 total album links, 20 multi-album items, and 17 favorites.
+- No archive files were added, removed, or duplicated by the metadata scan; visible archive files stayed at 1,106.
+
 ## Not validated
 
 - Marketplaces other than `amazon.com`.
 - Shared, Family Vault, or hidden items (excluded by design).
 - A complete archive of all 43,660 files. The remaining queue is intact locally, but validation intentionally stopped after 1,106 files (~2.55 GB). The stability gate still requires a full archive run or a continuous run of at least 5,000 files and 10 GB.
 - A file without an Amazon-reported MD5 on a live account (the size-only path is covered by automated tests with synthetic nodes).
+- Non-empty live description fields (none were set in this library; synthetic fixtures cover parsing and manifest output).
+- The legacy `listAlbums` fallback on a live account (the generic album listing worked).
 
 ## Related issues
 
@@ -157,6 +195,7 @@ Two partial files were waiting when the session was invalidated:
 - **#2** — Live download validation: complete with this note (closed).
 - **#4** — End-to-end reauthentication with fresh cookies: complete with this note (closed).
 - **#5** — Verification level per file and precise UI claims: shipped and closed.
+- **#6** — Folder, album, description, and favorite metadata: shipped, live-validated here, and closed.
 - **#7** — Portable JSON/CSV manifest export: shipped and closed; see [`docs/manifest.md`](../manifest.md).
 
 ## Reproducing the sanitized checks
