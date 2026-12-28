@@ -73,14 +73,14 @@ This snapshot is informational; the checkboxes above are authoritative.
 | Gate item | Status | Evidence |
 | --- | --- | --- |
 | Connect, full inventory, exact count match on `amazon.com` | Passed | [Live validation notes](research/amazon-live.md), issue #1 |
-| 365 original photos downloaded; all size + MD5 verified | Passed | [Live validation notes](research/amazon-live.md), issue #2 |
+| 1,106 originals (including 3 videos) downloaded; all size + MD5 verified | Passed | [Live validation notes](research/amazon-live.md), issue #2 |
 | Pause, resume, and stop in the UI | Passed | [Live validation notes](research/amazon-live.md), issue #2 |
 | Partial `.part` resume on the live endpoint | Passed | [Live validation notes](research/amazon-live.md), issue #2 |
 | Live video Range requests (HTTP 206) | Passed (probe only) | [Live validation notes](research/amazon-live.md), issue #2 |
-| Full original video downloaded through the app | **Open** | Issue #2 |
-| Live 401 / reconnect / resume cycle | **Open** | Issues #2 and #4 |
-| Verification level per file, UI wording, and manifest coverage | **Shipped** | Issue #5, [`docs/manifest.md`](manifest.md) |
-| Scale run: 5,000 files and 10 GB, or a full archive | **Open** | Current live run stopped at 365 files / 0.94 GB |
+| Full original video downloaded through the app | Passed | Three QuickTime videos including two resumed partials; [live notes](research/amazon-live.md), issue #2 |
+| Live 401 / reconnect / resume cycle | Passed | Invalid local session copy → real 401 → UI reconnect → partials resumed; [live notes](research/amazon-live.md), issues #2 and #4 |
+| Verification level per file, UI wording, and manifest coverage | Shipped | Issue #5, [`docs/manifest.md`](manifest.md) |
+| Scale run: 5,000 files and 10 GB, or a full archive | **Open** | Current live archive: 1,106 files / 2.55 GB, stopped before threshold |
 | Abrupt restart recovery proof | **Open** | Issue #9 |
 | Live-account smoke workflow | **Open** | Issue #10 |
 

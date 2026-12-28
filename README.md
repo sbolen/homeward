@@ -8,7 +8,7 @@ It runs as one Go binary with the web interface embedded, keeps its state in a l
 
 ![Homeward overview](docs/screenshots/overview.png)
 
-> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, and a partial download have been live-validated against `amazon.com` (365 files, all size + MD5 verified, with pause/resume/stop and real Range resume); see [the live validation notes](docs/research/amazon-live.md). Full video download through the app, live session-expiry/reconnect, and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive. The release bar for Amazon is documented in [`docs/stability.md`](docs/stability.md).
+> **Working name and early alpha.** Homeward is unofficial and not affiliated with Amazon. The Amazon client follows the private web endpoints used by current open-source clients as of December 2026. Connection, full-library inventory, and a partial archive have been live-validated against `amazon.com`: 1,106 originals (~2.55 GB), including three complete videos, all recorded as `size+md5` with pause/resume/stop, real Range resume, a real `401` + UI reconnect, and post-reconnect partial-video recovery. See [the live validation notes](docs/research/amazon-live.md). A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before trusting a whole archive. The release bar for Amazon is documented in [`docs/stability.md`](docs/stability.md).
 
 ## What it does
 
@@ -142,7 +142,7 @@ Homeward is designed for a **single user on a private machine**. It is not ready
 - **Session expiry.** Browser sessions can expire during a long archive. Homeward stops safely with a **Reconnect** prompt; reconnecting with fresh cookies from the same account lets the run resume.
 - **Checksums when available.** Size is always verified. MD5 is verified whenever Amazon's node metadata includes it; if Amazon omits a digest, the file is recorded as `size-only` and Homeward does not claim hash verification for it. The overview shows how many saved files have MD5 coverage.
 - **Date-based layout only.** Folder hierarchy, albums, and descriptions are not recreated in the archive.
-- **Live validation is partial.** Connection, full-library inventory, and a 365-file partial download have passed on `amazon.com`, with all 365 files matching Amazon's size and MD5. A full video download through the app, a live 401/reconnect cycle, and non-US marketplaces are still unverified. See [the live validation notes](docs/research/amazon-live.md).
+- **Live validation is partial.** On `amazon.com`, connection, full-library inventory, 1,106 downloaded originals (including three videos), pause/resume/stop, real Range resume, a real 401/reconnect cycle, and post-reconnect partial recovery have passed. All 1,106 files were recorded as `size+md5`; every file was verified on download and saved files were rechecked on disk. A complete full-library run and non-US marketplaces remain unverified. See [the live validation notes](docs/research/amazon-live.md).
 
 ## Development
 

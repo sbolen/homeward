@@ -4,6 +4,8 @@ This note records the first live-account validation of Homeward against `amazon.
 
 All data here is sanitized and aggregated. No cookie values, account identifiers, signed URLs, request headers, or personal filenames are included. The local test archive and session lived only in the gitignored `data/` and `photos/` folders and were not committed.
 
+A second live session on the same day covered the remaining checks: downloading full videos through the app, forcing a real `401` with an invalid local session copy, reconnecting from the UI with fresh cookies, and resuming two partial videos. That session is documented under [Second live session](#second-live-session--video-simulated-expiry-reconnect-and-resume-2026-12-27-utc).
+
 ## Environment
 
 | Item | Value |
@@ -22,15 +24,15 @@ All data here is sanitized and aggregated. No cookie values, account identifiers
 | --- | --- |
 | Connect with pasted browser session | Passed |
 | Full-library inventory and count reconciliation | Passed |
-| Original downloads | Passed — 365 files, 941.8 MB, 0 failures |
-| Size + MD5 verification | Passed — 365 / 365 matched |
+| Original downloads | Passed — 1,106 files, ~2.55 GB, 0 failures across both sessions |
+| Size + MD5 verification | Passed — 1,106 / 1,106 recorded as `size+md5`; on-disk rechecks matched |
 | Pause, resume, and stop in the UI | Passed |
 | Resume from a real partial `.part` file | Passed |
 | Live video Range probe | Passed — HTTP 206, correct `Content-Range` |
-| Full video download through the app | Not tested in this pass |
-| Live 401 / reconnect cycle | Not tested in this pass |
+| Full video download through the app | Passed — three QuickTime videos, including two resumed partials |
+| Live 401 / reconnect cycle | Passed — invalid stored session → real 401 → UI reconnect → resume |
 | Non-US marketplaces | Not tested in this pass |
-| Complete 43,660-file archive | Not attempted in this pass |
+| Complete 43,660-file archive | Not attempted; validation stopped at 1,106 files |
 
 ## Connection and identity resolution
 
@@ -38,7 +40,7 @@ All data here is sanitized and aggregated. No cookie values, account identifiers
 - The public Photos share page returned an `applicationId` that matched Homeward's extraction logic.
 - The drive root request resolved the account `ownerId` and the search probe succeeded. No endpoint, header, or parser changes were required.
 - The session was stored at `data/session.json` with mode `0600`. Cookie values never appeared in `/api/state`, events, or server logs.
-- After validation, the session was removed with the Disconnect action before stopping the server.
+- After the first session, the session was removed with the Disconnect action before stopping the server. The second session reconnected with fresh cookies and was disconnected again at the end.
 
 ## Full-library inventory
 
@@ -105,23 +107,57 @@ This confirms that the real download host honors Range requests and reports the 
 2. **Adaptive date windows work at scale.** A library of this size completed with an exact count and no warnings.
 3. **The signed-download endpoint returns original bytes.** All 365 downloaded files matched Amazon's size and MD5, and the sampled files were valid originals.
 4. **Pause is safe between files and mid-file.** Pausing between files left the queue clean; stopping mid-file left a resumable `.part` that completed and verified on the next run.
-5. **Homeward's verification claim is accurate here.** Every downloaded item in this slice had an Amazon-reported MD5, so all 365 were verified by size and hash. This does not prove that every future library will expose MD5 for every node; issue #5 tracks making verification level explicit.
-6. **The year distribution is old in this library.** Download order starts with the newest effective dates, so the first 365 files came from one year bucket and were all photos. Videos and other years remain in the queue.
+5. **Homeward's verification claim is accurate here.** Every downloaded item in this slice had an Amazon-reported MD5, so all 365 were verified by size and hash. This does not prove that every future library will expose MD5 for every node; issue #5 later made the verification level explicit (`size+md5` vs `size-only`) in the catalog, API, UI, run history, and manifest.
+6. **The year distribution is old in this library.** Download order starts with the newest effective dates, so the first 365 files came from one year bucket and were all photos. Videos and other years remained in the queue.
 
-## Not validated in this pass
+## Second live session — video, simulated expiry, reconnect, and resume (2026-12-27 UTC)
 
-- A full video download through the app (only direct Range probes were done).
-- A live `401` session expiry and Reconnect-then-resume cycle. The fake-server tests cover this logic; Amazon's real expiry timing was not forced.
+After issue #5 shipped, the server was restarted against the same local catalog. The schema migration preserved all 365 saved files and backfilled them as `size+md5` with zero size-only items. A live session was reconnected and the remaining checks were run.
+
+### Full video download through the app
+
+- **Run 3** resumed the queue and was stopped as soon as the first video completed: **1,098 saved files total** (733 added in this run), about 2.3 GB, 0 failures.
+- The completed video (3,549,169 bytes, QuickTime `.MOV`) matched Amazon's size and MD5 and was recognized by `file` as an Apple QuickTime movie.
+- A larger 38,649,736-byte video and a 20,049,728-byte video were still in progress when the run stopped, leaving two `.part` files for the resume test below.
+- All 1,098 saved items recorded `size+md5`; a full on-disk size check and MD5 recheck of the previously saved 365 files passed.
+
+### Real 401 and UI reconnect
+
+To exercise a real `401` without disturbing the browser's Amazon session, Homeward's local `data/session.json` cookie values were replaced with invalid values, the server was restarted, and a download was started. The browser still showed Homeward as connected; the next Amazon request returned `401`.
+
+- **Run 4** ended with status `auth_required` and the message “The Amazon session expired. Reconnect, then resume the download.”
+- The UI switched to the Reconnect screen and made no retry loop; the server log showed one clean error event.
+- Saved files, the catalog, and the pending queue were preserved: **1,098 done, 42,562 pending, 0 failed**.
+- Reconnecting from the UI with fresh cookies for the same account replaced the invalid session, kept the catalog and queue intact, and cleared the failed job.
+
+### Resume after reconnect
+
+Two partial files were waiting when the session was invalidated:
+
+| Partial file | Size on disk | Expected size | Complete |
+| --- | ---: | ---: | ---: |
+| `2019/07/2019-07-09_17-01-11_000.MOV` | 33,513,184 B | 38,649,736 B | 86.7% |
+| `2019/07/2019-07-07_11-20-12_000.MOV` | 1,791,712 B | 20,049,728 B | 8.9% |
+
+- **Run 5** resumed after reconnect and was stopped once both partial videos completed and a few more photos were saved.
+- Both videos reached their exact expected byte sizes, matched Amazon's MD5, and were recognized as Apple QuickTime movies. Both had `verificationLevel: size+md5` and were resumed with `attempts: 3`.
+- Final state after Run 5: **1,106 saved files (~2.55 GB), 1,106 size+md5, 0 size-only, 0 failed, 42,554 pending, 0 `.part` files remaining**, including **3 complete videos**.
+- Run history recorded the sequence accurately: `stopped` → `auth_required` → `stopped`.
+
+## Not validated
+
 - Marketplaces other than `amazon.com`.
 - Shared, Family Vault, or hidden items (excluded by design).
-- A complete archive of all 43,660 files. The remaining queue is intact locally, but this validation intentionally stopped after 365 files.
+- A complete archive of all 43,660 files. The remaining queue is intact locally, but validation intentionally stopped after 1,106 files (~2.55 GB). The stability gate still requires a full archive run or a continuous run of at least 5,000 files and 10 GB.
+- A file without an Amazon-reported MD5 on a live account (the size-only path is covered by automated tests with synthetic nodes).
 
-## Follow-up issues
+## Related issues
 
 - **#1** — Connect and inventory validation: complete with this note (closed).
-- **#2** — Live download validation: photo downloads, pause/resume/stop, partial resume, and Range probes passed; full video download and live reconnection remain.
-- **#4** — End-to-end reauthentication with fresh Amazon cookies.
-- **#5** — Record verification level per file and make UI claims precise.
+- **#2** — Live download validation: complete with this note (closed).
+- **#4** — End-to-end reauthentication with fresh cookies: complete with this note (closed).
+- **#5** — Verification level per file and precise UI claims: shipped and closed.
+- **#7** — Portable JSON/CSV manifest export: shipped and closed; see [`docs/manifest.md`](../manifest.md).
 
 ## Reproducing the sanitized checks
 
