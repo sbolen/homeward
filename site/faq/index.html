@@ -37,7 +37,6 @@
             <li><a class="nav__link" href="/features/">Feature list</a></li>
             <li><a class="nav__link" href="/docs/">Docs</a></li>
             <li><a class="nav__link is-active" href="/faq/" aria-current="page">FAQ</a></li>
-            <li><a class="nav__link" href="/blog/">Blog</a></li>
           </ul>
         </nav>
         <div class="nav__actions">
@@ -89,7 +88,7 @@
         </aside>
 
         <div class="faq-main">
-          <p class="faq-main__count" aria-live="polite">32 answers, grouped by topic.</p>
+          <p class="faq-main__count" aria-live="polite">31 answers, grouped by topic.</p>
 
           <section class="faq-group" id="getting-started" aria-labelledby="getting-started-title">
             <h2 id="getting-started-title">Getting started</h2>
@@ -129,18 +128,6 @@
                 <p>The connect screen lets you choose marketplaces such as <code>amazon.com</code>, <code>amazon.co.uk</code>, and <code>amazon.de</code>. Only <code>amazon.com</code> has been live-validated; other marketplaces remain untested. Test on a small set before relying on it for a whole library.</p>
               </div>
             </details>
-            <details class="qa">
-              <summary><span class="qa__q">How do I copy my Amazon session in Chrome, Firefox, or Safari?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-              <div class="qa__answer">
-                <p>Open a private window, sign in at the Amazon Photos marketplace you will use, and leave the Photos page open. Then open the browser's developer tools in the <strong>Network</strong> tab:</p>
-                <ul>
-                  <li><strong>Chrome, Edge, Brave, or Arc:</strong> press <code>Option+Command+I</code> on macOS or <code>Ctrl+Shift+I</code> on Windows/Linux.</li>
-                  <li><strong>Firefox:</strong> press <code>Option+Command+E</code> on macOS or <code>Ctrl+Shift+E</code> on Windows/Linux.</li>
-                  <li><strong>Safari:</strong> enable <strong>Settings → Advanced → Show features for web developer tools</strong> once, then choose <strong>Develop → Show Web Inspector</strong> (<code>Option+Command+I</code>).</li>
-                </ul>
-                <p>Reload the Photos page, right-click any request to the Amazon host, and choose <strong>Copy → Copy as cURL</strong>. Paste that into Homeward's <strong>Amazon session</strong> box; Homeward extracts the cookies. A raw <code>Cookie</code> header or JSON cookie export also works. Bookmarklets cannot read Amazon's sign-in cookie because the browser marks it <code>HttpOnly</code>. Full steps are in <a href="/docs/#connect">Connect Amazon Photos</a>.</p>
-              </div>
-            </details>
           </section>
 
           <section class="faq-group" id="safety-privacy" aria-labelledby="safety-title">
@@ -154,7 +141,7 @@
             <details class="qa">
               <summary><span class="qa__q">What does Homeward do with my Amazon cookies?</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
               <div class="qa__answer">
-                <p>The pasted <strong>Copy as cURL</strong> command, <code>Cookie</code> header, or JSON cookie export is reduced to the three cookies the web client needs: <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code>. They are stored only in <code>&lt;data&gt;/session.json</code> with owner-only permissions (<code>0600</code>) and are never returned to the browser, logged, or included in events, manifests, or API responses. Cookies are sent only to the connected Amazon domain; redirects to download CDNs strip them. <strong>Disconnect</strong> deletes the session file. Treat a cookie header like a password for the whole Amazon account: copy it in a private browser window and only archive an account you own or are authorized to access.</p>
+                <p>The pasted <code>Cookie</code> header is reduced to the three cookies the web client needs: <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code>. They are stored only in <code>&lt;data&gt;/session.json</code> with owner-only permissions (<code>0600</code>) and are never returned to the browser, logged, or included in events, manifests, or API responses. Cookies are sent only to the connected Amazon domain; redirects to download CDNs strip them. <strong>Disconnect</strong> deletes the session file. Treat a cookie header like a password for the whole Amazon account: copy it in a private browser window and only archive an account you own or are authorized to access.</p>
               </div>
             </details>
             <details class="qa">
@@ -347,7 +334,6 @@
               <li><a href="/#how-it-works">How it works</a></li>
               <li><a href="/#features">Features</a></li>
               <li><a href="/features/">Feature list</a></li>
-              <li><a href="/blog/">Blog</a></li>
               <li><a href="/faq/">FAQ</a></li>
             </ul>
           </div>

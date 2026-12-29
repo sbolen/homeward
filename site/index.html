@@ -37,7 +37,6 @@
             <li><a class="nav__link" href="/features/">Feature list</a></li>
             <li><a class="nav__link" href="/docs/">Docs</a></li>
             <li><a class="nav__link" href="/faq/">FAQ</a></li>
-            <li><a class="nav__link" href="/blog/">Blog</a></li>
           </ul>
         </nav>
         <div class="nav__actions">
@@ -220,7 +219,7 @@ data/
               <span class="step__num" aria-hidden="true">01</span>
               <div class="step__body">
                 <h3>Connect</h3>
-                <p>Copy a signed-in Amazon Photos request with <strong>Copy as cURL</strong> in your browser's Network panel and paste it into Homeward; the raw <code>Cookie</code> request header and JSON cookie exports also work. Homeward keeps only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> for the marketplace you choose, finds the Photos app and regional download host, and tests access with a one-item search. It saves the session only if that check passes.</p>
+                <p>Paste the <code>Cookie</code> request header from a signed-in Amazon Photos tab, or a JSON cookie export. Homeward keeps only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> for the marketplace you choose, finds the Photos app and regional download host, and tests access with a one-item search. It saves the session only if that check passes.</p>
                 <div class="step__chips"><span class="chip">session.json · 0600</span><span class="chip">one-item check</span><span class="chip">marketplace picker</span></div>
               </div>
             </li>
@@ -404,7 +403,7 @@ data/
               <img src="/assets/screenshots/connect.png" width="1440" height="900" alt="Homeward connect dialog for choosing an Amazon marketplace and pasting a browser Cookie header." loading="lazy">
               <figcaption>
                 <div class="shot__title"><strong>Connect</strong><span>connect.png</span></div>
-                <p>Choose a marketplace and paste <strong>Copy as cURL</strong> output or the <code>Cookie</code> header from a signed-in Photos tab. Homeward keeps only the three cookies the web client needs.</p>
+                <p>Choose a marketplace and paste the <code>Cookie</code> request header from a signed-in Photos tab. Homeward keeps only the three cookies the web client needs.</p>
               </figcaption>
             </figure>
             <figure class="shot shot--narrow">
@@ -659,7 +658,6 @@ docker run -d --name homeward \
               <li><a href="/#how-it-works">How it works</a></li>
               <li><a href="/#features">Features</a></li>
               <li><a href="/features/">Feature list</a></li>
-              <li><a href="/blog/">Blog</a></li>
               <li><a href="/faq/">FAQ</a></li>
             </ul>
           </div>

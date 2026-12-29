@@ -37,7 +37,6 @@
             <li><a class="nav__link" href="/features/">Feature list</a></li>
             <li><a class="nav__link is-active" href="/docs/" aria-current="page">Docs</a></li>
             <li><a class="nav__link" href="/faq/">FAQ</a></li>
-            <li><a class="nav__link" href="/blog/">Blog</a></li>
           </ul>
         </nav>
         <div class="nav__actions">
@@ -183,14 +182,14 @@ make build
           <ol class="steps-list">
             <li>Click <strong>Connect Amazon Photos</strong>.</li>
             <li>Choose the marketplace where the library lives, such as <code>amazon.com</code>, <code>amazon.co.uk</code>, or <code>amazon.de</code>.</li>
-            <li>Sign in to the account that owns the library in a private browser window, open Developer Tools → Network, reload Photos, right-click a request to the Amazon host, and choose <strong>Copy</strong> → <strong>Copy as cURL</strong>. Paste it into Homeward. See the <a href="#connect">per-browser guide</a> for Chrome, Edge, Brave, Arc, Firefox, and Safari.</li>
+            <li>Sign in to the account that owns the library in your normal browser, copy the <code>Cookie</code> request header from a Photos page request, and paste it into Homeward.</li>
             <li>Click <strong>Count the library</strong>. Review the total, library size, and free space.</li>
             <li>Click <strong>Start download</strong>. Files land in <code>./photos/YYYY/MM/</code>; state lives in <code>./data/</code>.</li>
           </ol>
 
           <div class="callout callout--note">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M12 9v4M12 16h.01"/></svg>
-            <p><strong>Treat cookies like a password.</strong> A pasted cURL command, cookie header, or cookie export is a bearer credential for the whole Amazon account. Only archive an account you own or are explicitly authorized to access, use a private browser window when copying cookies, and click <strong>Disconnect</strong> (or log out of Amazon) when finished. Never paste cookies into a chat, issue, or screenshot.</p>
+            <p><strong>Treat cookies like a password.</strong> A pasted cookie header is a bearer credential for the whole Amazon account. Only archive an account you own or are explicitly authorized to access, use a private browser window when copying cookies, and click <strong>Disconnect</strong> (or log out of Amazon) when finished. Never paste cookies into a chat, issue, or screenshot.</p>
           </div>
 
           <h2 id="source">Build from source <a class="anchor-link" href="#source" aria-label="Link to Build from source">#</a></h2>
@@ -358,47 +357,13 @@ sudo chown -R 1000:1000 ./homeward/config ./homeward/photos</code></pre>
           <p>All screenshots on this site were captured from the synthetic demo library. Stop the demo when finished so ports <code>8787</code> and <code>8788</code> are free.</p>
 
           <h2 id="connect">Connect Amazon Photos <a class="anchor-link" href="#connect" aria-label="Link to Connect Amazon Photos">#</a></h2>
-          <p>Homeward connects with a browser session, not your Amazon password. It needs three cookies for the marketplace that holds the library: <code>session-id</code>, <code>ubid-main</code> or a regional <code>ubid-acb*</code>, and <code>at-main</code> or a regional <code>at-acb*</code>.</p>
+          <p>Homeward connects with a browser session, not your Amazon password.</p>
           <ol class="steps-list">
-            <li>Open a private browser window and sign in to the account that owns the library at the Amazon Photos marketplace you will choose (for example <a href="https://www.amazon.com/photos">amazon.com/photos</a>). Stay on the Photos page.</li>
-            <li>Open your browser's developer tools, choose the <strong>Network</strong> tab, and reload the page.</li>
-            <li>Click any request to the Amazon host, right-click it, and choose <strong>Copy</strong> → <strong>Copy as cURL</strong>.</li>
-            <li>Choose the same marketplace in Homeward, paste the copied command into <strong>Amazon session</strong>, and connect. Homeward extracts the cookies from the command, resolves the Photos app id, owner id, and regional download host, and checks access with a one-item search. Nothing is saved unless that check passes.</li>
+            <li>Open a private browser window and sign in to the account that owns the library at the Amazon Photos marketplace you will choose (for example <a href="https://photos.amazon.com">photos.amazon.com</a>).</li>
+            <li>Open the browser's developer tools, go to the <strong>Network</strong> tab, and reload a Photos page.</li>
+            <li>Select a request to the Amazon Photos host, copy its full <code>Cookie</code> request header value, and paste it into Homeward. A JSON cookie export is also accepted.</li>
+            <li>Choose the same marketplace in Homeward and connect. Homeward reduces the header to the three cookies the web client needs (<code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code>), resolves the Photos app id, owner id, and regional download host, and checks access with a one-item search. Nothing is saved unless that check passes.</li>
           </ol>
-          <p>You can also paste the raw <code>Cookie</code> request header or a JSON cookie export. Chrome's Windows <code>cmd</code> cURL format and the <code>-b</code>, <code>--cookie</code>, and <code>-H 'Cookie: …'</code> forms are all accepted.</p>
-
-          <h3>Chrome, Edge, Brave, and Arc</h3>
-          <ol>
-            <li>In a private or incognito window, sign in at your marketplace's Photos page and stay there.</li>
-            <li>Press <strong>Option+Command+I</strong> on macOS or <strong>Ctrl+Shift+I</strong> on Windows/Linux to open Developer Tools. Choose the <strong>Network</strong> tab and reload the page.</li>
-            <li>Click any request to <code>www.amazon.com</code> (or your marketplace host). If the list is busy, type the host into the <strong>Filter</strong> box.</li>
-            <li>Right-click the request and choose <strong>Copy</strong> → <strong>Copy as cURL (bash)</strong>. Or open <strong>Headers</strong> → <strong>Request Headers</strong> and copy the <strong>Cookie</strong> value.</li>
-            <li>Paste it into Homeward's <strong>Amazon session</strong> box.</li>
-          </ol>
-
-          <h3>Firefox</h3>
-          <ol>
-            <li>In a private window, sign in at your marketplace's Photos page and stay there.</li>
-            <li>Press <strong>Option+Command+E</strong> on macOS or <strong>Ctrl+Shift+E</strong> on Windows/Linux to open the Network panel, then reload the page.</li>
-            <li>Click any request to <code>www.amazon.com</code> (or your marketplace host). Use the <strong>Filter URLs</strong> box if the list is busy.</li>
-            <li>Right-click the request and choose <strong>Copy</strong> → <strong>Copy as cURL</strong>, or copy the <strong>Cookie</strong> request header value from the <strong>Headers</strong> tab.</li>
-            <li>Paste it into Homeward's <strong>Amazon session</strong> box.</li>
-          </ol>
-
-          <h3>Safari</h3>
-          <ol>
-            <li>Turn on developer tools once: open <strong>Safari</strong> → <strong>Settings</strong> → <strong>Advanced</strong> and select <strong>Show features for web developer tools</strong>. In older Safari versions, select <strong>Show Develop menu in menu bar</strong>.</li>
-            <li>In a private window, sign in at your marketplace's Photos page and stay there.</li>
-            <li>Choose <strong>Develop</strong> → <strong>Show Web Inspector</strong> (<strong>Option+Command+I</strong>), open the <strong>Network</strong> tab, and reload the page.</li>
-            <li>Select any request to <code>www.amazon.com</code> (or your marketplace host). Right-click it and choose <strong>Copy as cURL</strong>, or copy the <strong>Cookie</strong> value from the Headers pane.</li>
-            <li>Paste it into Homeward's <strong>Amazon session</strong> box.</li>
-          </ol>
-
-          <div class="callout callout--note">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-            <p><strong>Why not a bookmarklet?</strong> Amazon marks its <code>at-*</code> sign-in cookie <code>HttpOnly</code>, so JavaScript, bookmarklets, and page scripts cannot read it. Developer tools still see the request header the browser sends, and <strong>Copy as cURL</strong> captures it in one click. A first-party Chrome and Firefox extension is planned (<a href="https://github.com/sbolen/homeward/issues/34">#34</a>); until it ships, Copy as cURL is the quickest built-in option. These steps need a desktop browser; mobile browsers do not have these tools.</p>
-          </div>
-
           <p>The kept cookies are stored only in <code>&lt;data&gt;/session.json</code> with owner-only permissions (<code>0600</code>). They are never returned to the browser, logged, or included in events, manifests, or API responses. Cookies are sent only to the connected Amazon domain; redirects to download CDNs strip <code>Cookie</code>, <code>x-amzn-sessionid</code>, <code>x-amz-clouddrive-appid</code>, and <code>x-requested-with</code>.</p>
           <p>Only owned, active library items are listed. Family Vault items, albums merely shared with another account, trash, and non-photo Drive documents are not included.</p>
 
@@ -598,7 +563,7 @@ HOMEWARD_PUBLIC_URL=https://homeward.example.com</code></pre>
           <details class="qa">
             <summary><span class="qa__q">The Amazon session says auth_required or login fails</span><span class="qa__icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
             <div class="qa__answer">
-              <p>Browser sessions expire. In Homeward click <strong>Reconnect</strong>, open a fresh private window, sign in to the same account and marketplace, and copy a fresh request with <strong>Copy as cURL</strong>. The catalog, saved files, and remaining queue stay intact. Nothing is saved if the one-item access check fails.</p>
+              <p>Browser sessions expire. In Homeward click <strong>Reconnect</strong>, open a fresh private window, sign in to the same account and marketplace, and paste fresh cookies. The catalog, saved files, and remaining queue stay intact. Nothing is saved if the one-item access check fails.</p>
             </div>
           </details>
           <details class="qa">
@@ -689,7 +654,6 @@ unraid/               Unraid template XML and icon PNG</code></pre>
               <li><a href="/#how-it-works">How it works</a></li>
               <li><a href="/#features">Features</a></li>
               <li><a href="/features/">Feature list</a></li>
-              <li><a href="/blog/">Blog</a></li>
               <li><a href="/faq/">FAQ</a></li>
             </ul>
           </div>
