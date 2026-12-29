@@ -201,41 +201,7 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
           </section>
         )}
 
-        <section className="card settings-card">
-          <div className="settings-head">
-            <span className="settings-icon settings-icon--blue">
-              <HardDrive size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="card-title">Download behavior</h2>
-              <p className="settings-desc">Number of files Homeward downloads at the same time.</p>
-            </div>
-          </div>
-
-          <div className="stepper-row">
-            <div>
-              <span className="field-label">Parallel downloads</span>
-              <p className="settings-desc">Lets 1 to 8 files download in parallel. Lower this if Amazon throttles requests; raise it if downloads stay reliable.</p>
-            </div>
-            <div className="stepper" role="group" aria-label="Parallel downloads">
-              <button type="button" className="stepper-btn" aria-label="Decrease parallel downloads" onClick={() => changeConcurrency(settings.concurrency - 1)} disabled={settings.concurrency <= 1 || busy !== null}>
-                <Minus size={15} aria-hidden="true" />
-              </button>
-              <span className="stepper-value" aria-live="polite">
-                {busy === "concurrency" ? <Spinner /> : settings.concurrency}
-              </span>
-              <button type="button" className="stepper-btn" aria-label="Increase parallel downloads" onClick={() => changeConcurrency(settings.concurrency + 1)} disabled={settings.concurrency >= 8 || busy !== null}>
-                <Plus size={15} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          <p className="inline-note">
-            <Info size={14} aria-hidden="true" />
-            {jobActive ? "A download is running. This change applies to the next run." : "Saved immediately and applied to the next run."}
-          </p>
-        </section>
-
-        <section className="card settings-card">
+        <section className="card settings-card settings-card--destination">
           <div className="settings-head">
             <span className="settings-icon settings-icon--lime">
               <FolderOpen size={19} aria-hidden="true" />
@@ -300,46 +266,82 @@ export function Settings({ state, busy, run, openConnect, notify }: PageProps) {
           </p>
         </section>
 
-        <section className="card settings-card">
-          <div className="settings-head">
-            <span className="settings-icon settings-icon--lime">
-              <ShieldCheck size={19} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="card-title">Verification & safety</h2>
-              <p className="settings-desc">Always on. Every saved file records which checks ran.</p>
+        <div className="settings-stack">
+          <section className="card settings-card">
+            <div className="settings-head">
+              <span className="settings-icon settings-icon--blue">
+                <HardDrive size={19} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="card-title">Download behavior</h2>
+                <p className="settings-desc">Number of files Homeward downloads at the same time.</p>
+              </div>
             </div>
-          </div>
-          <ul className="check-list">
-            <li>
-              <span className="check-bullet">
-                <Check size={13} aria-hidden="true" />
+
+            <div className="stepper-row">
+              <div>
+                <span className="field-label">Parallel downloads</span>
+                <p className="settings-desc">Lets 1 to 8 files download in parallel. Lower this if Amazon throttles requests; raise it if downloads stay reliable.</p>
+              </div>
+              <div className="stepper" role="group" aria-label="Parallel downloads">
+                <button type="button" className="stepper-btn" aria-label="Decrease parallel downloads" onClick={() => changeConcurrency(settings.concurrency - 1)} disabled={settings.concurrency <= 1 || busy !== null}>
+                  <Minus size={15} aria-hidden="true" />
+                </button>
+                <span className="stepper-value" aria-live="polite">
+                  {busy === "concurrency" ? <Spinner /> : settings.concurrency}
+                </span>
+                <button type="button" className="stepper-btn" aria-label="Increase parallel downloads" onClick={() => changeConcurrency(settings.concurrency + 1)} disabled={settings.concurrency >= 8 || busy !== null}>
+                  <Plus size={15} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <p className="inline-note">
+              <Info size={14} aria-hidden="true" />
+              {jobActive ? "A download is running. This change applies to the next run." : "Saved immediately and applied to the next run."}
+            </p>
+          </section>
+
+          <section className="card settings-card">
+            <div className="settings-head">
+              <span className="settings-icon settings-icon--lime">
+                <ShieldCheck size={19} aria-hidden="true" />
               </span>
               <div>
-                <strong>Size always; MD5 when reported</strong>
-                <p>Files stream to a hidden <code>.part</code> file and get their final name only after the byte count matches Amazon&rsquo;s metadata. When Amazon reports an MD5 digest, Homeward checks it too; files without one are recorded as size-only.</p>
+                <h2 className="card-title">Verification & safety</h2>
+                <p className="settings-desc">Always on. Every saved file records which checks ran.</p>
               </div>
-            </li>
-            <li>
-              <span className="check-bullet">
-                <Check size={13} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Resumable transfers</strong>
-                <p>Interrupted downloads continue from their last byte when Amazon supports Range requests; otherwise they restart cleanly.</p>
-              </div>
-            </li>
-            <li>
-              <span className="check-bullet">
-                <Check size={13} aria-hidden="true" />
-              </span>
-              <div>
-                <strong>Read-only toward Amazon</strong>
-                <p>Homeward only calls Amazon's list and download endpoints. It contains no delete, move, rename, or upload code.</p>
-              </div>
-            </li>
-          </ul>
-        </section>
+            </div>
+            <ul className="check-list">
+              <li>
+                <span className="check-bullet">
+                  <Check size={13} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>Size always; MD5 when reported</strong>
+                  <p>Files stream to a hidden <code>.part</code> file and get their final name only after the byte count matches Amazon&rsquo;s metadata. When Amazon reports an MD5 digest, Homeward checks it too; files without one are recorded as size-only.</p>
+                </div>
+              </li>
+              <li>
+                <span className="check-bullet">
+                  <Check size={13} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>Resumable transfers</strong>
+                  <p>Interrupted downloads continue from their last byte when Amazon supports Range requests; otherwise they restart cleanly.</p>
+                </div>
+              </li>
+              <li>
+                <span className="check-bullet">
+                  <Check size={13} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>Read-only toward Amazon</strong>
+                  <p>Homeward only calls Amazon's list and download endpoints. It contains no delete, move, rename, or upload code.</p>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
 
         <section className="card settings-card settings-card--wide integrity-card">
           <div className="settings-head">
