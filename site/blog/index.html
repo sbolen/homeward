@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog | Homeward</title>
+  <meta name="description" content="Notes on building Homeward, a self-hosted Amazon Photos archiver, and the road toward private photo storage.">
+  <link rel="canonical" href="https://homeward.photos/blog/">
+  <meta name="theme-color" content="#f8f9fa">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Homeward">
+  <meta property="og:title" content="Blog | Homeward">
+  <meta property="og:description" content="Notes on building Homeward and the road toward private photo storage.">
+  <meta property="og:url" content="https://homeward.photos/blog/">
+  <meta property="og:image" content="https://homeward.photos/assets/screenshots/overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/">
+          <img class="brand__mark" src="/assets/favicon.svg" width="38" height="38" alt="">
+          <span class="brand__text">
+            <span class="brand__name">Homeward</span>
+            <span class="brand__sub">Photos, brought home</span>
+          </span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav__links" id="primary-nav">
+            <li><a class="nav__link" href="/#how-it-works">How it works</a></li>
+            <li><a class="nav__link" href="/features/">Feature list</a></li>
+            <li><a class="nav__link" href="/docs/">Docs</a></li>
+            <li><a class="nav__link" href="/faq/">FAQ</a></li>
+            <li><a class="nav__link is-active" href="/blog/" aria-current="page">Blog</a></li>
+          </ul>
+        </nav>
+        <div class="nav__actions">
+          <a class="nav__github" href="https://github.com/sbolen/homeward" aria-label="Homeward on GitHub">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-1.9c-3.13.68-3.79-1.32-3.79-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.26-5.15 5.55.4.35.76 1.04.76 2.1v3.1c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+          </a>
+          <a class="btn btn--primary btn--sm" href="/docs/#quick-start">Install guide</a>
+          <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+            <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap wrap--narrow">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+            <span aria-current="page">Blog</span>
+          </nav>
+          <h1>Notes on <em>building Homeward</em></h1>
+          <p class="page-hero__lede">Architecture decisions, validation results, and the path from an Amazon Photos export to a private family photo vault.</p>
+        </div>
+      </section>
+
+      <div class="wrap wrap--narrow blog-layout">
+        <article class="post-card">
+          <p class="post-card__meta">December 29, 2026 · Engineering note</p>
+          <h2><a href="/blog/homeward/">Re-homing a photo library from Amazon Photos</a></h2>
+          <p>Why I built Homeward, how a two-day spike produced a live-validated Amazon Photos archiver, and what the multi-source and Immich backlog looks like next.</p>
+          <a class="text-link" href="/blog/homeward/">Read the post
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+          </a>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="/">
+              <img class="brand__mark" src="/assets/favicon.svg" width="38" height="38" alt="">
+              <span class="brand__text">
+                <span class="brand__name">Homeward</span>
+                <span class="brand__sub">Photos, brought home</span>
+              </span>
+            </a>
+            <p>A self-hosted web app that downloads an Amazon Photos library to folders you control and checks every file before filing it.</p>
+            <div class="footer-support">
+              <a class="btn btn--primary btn--sm" href="https://ko-fi.com/O8H12DAZOK" target="_blank" rel="noopener noreferrer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 8h11v5a5 5 0 0 1-10 0V8z"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 4.5c0 1 .8 1.2.8 2.5M11.5 4.5c0 1 .8 1.2.8 2.5"/></svg>
+                Support me on Ko-fi
+              </a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h2>Product</h2>
+            <ul>
+              <li><a href="/#how-it-works">How it works</a></li>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/features/">Feature list</a></li>
+              <li><a href="/blog/">Blog</a></li>
+              <li><a href="/faq/">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h2>Documentation</h2>
+            <ul>
+              <li><a href="/docs/#quick-start">Quick start</a></li>
+              <li><a href="/docs/#docker">Docker</a></li>
+              <li><a href="/docs/#unraid">Unraid</a></li>
+              <li><a href="/docs/#manifest">Manifest export</a></li>
+              <li><a href="/docs/#security">Security &amp; auth</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h2>Project</h2>
+            <ul>
+              <li><a href="https://github.com/sbolen/homeward">GitHub repository</a></li>
+              <li><a href="https://github.com/sbolen/homeward/issues/31">Roadmap #31</a></li>
+              <li><a href="https://github.com/sbolen/homeward/issues">Issues</a></li>
+              <li><a href="https://github.com/sbolen/homeward/blob/main/LICENSE">MIT License</a></li>
+              <li><a href="/privacy/">Privacy notice</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Stephen Bolen · MIT License</span>
+          <span>Unofficial project. Not affiliated with Amazon.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -3545,3 +3545,59 @@ details.qa[open] summary .qa__icon {
     min-width: 440px;
   }
 }
+
+/* ==========================================================================
+   Blog
+   ========================================================================== */
+
+.blog-layout {
+  padding-block: clamp(40px, 5vw, 64px) var(--section-y);
+}
+
+.post-card {
+  padding: 28px 30px 30px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.post-card__meta {
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.post-card h2 {
+  font-size: clamp(2rem, 3.4vw, 2.7rem);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+}
+
+.post-card h2 a {
+  text-decoration: none;
+}
+
+.post-card h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.post-card p {
+  margin-top: 12px;
+  max-width: 66ch;
+  color: var(--ink-soft);
+}
+
+.post-card .text-link {
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .post-card {
+    padding: 22px 20px 24px;
+  }
+}
