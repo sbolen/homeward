@@ -4,7 +4,7 @@ Homeward ships an Unraid Docker template in [`unraid/homeward.xml`](../../unraid
 
 The template installs the multi-architecture image from GitHub Container Registry, maps `/config` and `/photos`, opens the web interface on port `8787`, and runs the Homeward process as the Unraid `nobody:users` (`99:100`) user by default.
 
-> **Current image pin:** the template's `<Repository>` tracks `ghcr.io/sbolen/homeward:latest`, which currently resolves to stable `0.3.0`. Pin an exact version tag instead if you want to control upgrades manually.
+> **Current image pin:** the template's `<Repository>` tracks `ghcr.io/sbolen/homeward:latest`, which currently resolves to stable `0.3.1`. Pin an exact version tag instead if you want to control upgrades manually.
 
 ## Install the template
 
@@ -46,7 +46,7 @@ Homeward was auto-approved for Community Applications on 2026-12-28; the listing
 
 | Setting | Default | Notes |
 | --- | --- | --- |
-| Repository | `ghcr.io/sbolen/homeward:latest` | Currently stable `0.3.0`; pin an exact version tag to control upgrades |
+| Repository | `ghcr.io/sbolen/homeward:latest` | Currently stable `0.3.1`; pin an exact version tag to control upgrades |
 | Network | `bridge` | Publish only the WebUI port; use HTTPS/reverse proxy for remote access |
 | WebUI | `http://[IP]:[PORT:8787]` | Port `8787` inside the container |
 | Config path | `/mnt/user/appdata/homeward` → `/config` | SQLite catalog, settings, password hash, and saved Amazon session. Back up privately; `session.json` contains cookies. |
@@ -120,7 +120,7 @@ Community Applications scans the public GitHub repository, parses the template X
 
 Before submitting:
 
-1. Confirm stable `v0.3.0` is published and `ghcr.io/sbolen/homeward:latest` exists; `unraid/homeward.xml` tracks `latest`.
+1. Confirm stable `v0.3.1` is published and `ghcr.io/sbolen/homeward:latest` exists; `unraid/homeward.xml` tracks `latest`.
 2. Create the Unraid forum support thread from the draft in [`community-applications.md`](community-applications.md), then put its URL in `unraid/homeward.xml` `<Support>` and `ca_profile.xml` `<Forum>`.
 3. Confirm `ca_profile.xml` and `LICENSE` are at the repository root, `<Date>`/`<Changelog>` are current, and the icon/screenshot raw URLs return 200.
 4. Validate `unraid/homeward.xml` and `ca_profile.xml`, then submit `https://github.com/sbolen/homeward` at [ca.unraid.net/submit/new](https://ca.unraid.net/submit/new), run **Validate** and **Scan**, review the listing, and submit for review.

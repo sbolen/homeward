@@ -1,8 +1,8 @@
 # Homeward — Engineering Handoff
 
-**Last updated:** 2026-12-28 (local) / 2026-12-28 (UTC)
+**Last updated:** 2026-12-29 (local) / 2026-12-29 (UTC)
 **Repository:** <https://github.com/sbolen/homeward> (public, MIT)
-**Branch:** `main` after `v0.3.0` and the v0.3 gate closeout
+**Branch:** `main` after the `v0.3.1` patch release
 **Product:** Homeward — a small, self-hosted web app that archives an Amazon Photos library to local disk. Go single binary with an embedded React/TypeScript UI and local SQLite state.
 
 This document is the operating manual for continuing the build from another coding agent (Codex, Claude Code, OpenCode, etc.). Read the first three sections before touching code.
@@ -13,10 +13,11 @@ This document is the operating manual for continuing the build from another codi
 
 ### Current state: v0.3 complete; v0.4 not started
 
-**v0.3 (Docker & Unraid) is signed off** on 2026-12-28 (UTC):
+**v0.3 (Docker & Unraid) is signed off** on 2026-12-28 (UTC), with a `v0.3.1` patch release on 2026-12-29:
 
-- Stable `v0.3.0` tag is published; GHCR has multi-arch `0.3.0`, `0.3`, `latest`, and `sha-34dcae1` tags (publish run `52322264644`).
-- `unraid/homeward.xml` tracks `ghcr.io/sbolen/homeward:latest` (currently `0.3.0`).
+- `v0.3.1` patch release adds Copy as cURL connection onboarding (per-browser guides, Chrome/Firefox/Safari/Windows `cmd` parsing), a balanced Settings layout, and all active downloads shown on Overview. `latest` tracks `0.3.1`.
+- Stable `v0.3.0` tag was published on 2026-12-28; GHCR has multi-arch `0.3.0`, `0.3`, `latest` (now `0.3.1`), and `sha-34dcae1` tags (publish run `52322264644`).
+- `unraid/homeward.xml` tracks `ghcr.io/sbolen/homeward:latest` (currently `0.3.1`).
 - **#13 (Unraid template)** and **#33 (auth typography)** are closed; milestone 2 is closed. Real Unraid-host validation passed for fresh install, ownership, restart, image-update persistence, health, and Safari/Firefox auth typography.
 - `docs/stability.md` has the signed-off v0.3 gate and evidence; roadmap #31 is updated.
 - **v0.4 (Multi-source foundation, #15–#19)** may begin but has **not started**. Do not start v0.5 or later before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
@@ -109,8 +110,9 @@ All published tags are public multi-architecture (`linux/amd64`, `linux/arm64`) 
 
 | Tag | Contents |
 | --- | --- |
-| `latest` | Current stable release; resolves to `0.3.0` (same digest as `0.3.0` / `0.3` / `sha-34dcae1`) |
-| `v0.3.0` | Stable release: bundled auth fonts + typography fix (#33), split download status line, Docker/Unraid/auth/proxy work |
+| `latest` | Current stable release; resolves to `0.3.1` |
+| `v0.3.1` | Patch release: Copy as cURL connection onboarding, balanced Settings layout, all active downloads on Overview |
+| `v0.3.0` | Prior stable release: bundled auth fonts + typography fix (#33), split download status line, Docker/Unraid/auth/proxy work |
 | `v0.3.0-alpha.1` | Container image, GHCR publish workflow |
 | `v0.3.0-alpha.2` | Password/trusted-proxy authentication |
 | `v0.3.0-alpha.3` | Reverse proxy/TLS docs + `HOMEWARD_PUBLIC_URL` support |
@@ -274,7 +276,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 
 ### Unraid (#13, closed)
 
-- `unraid/homeward.xml`: CA repository XML `<Container version="2">`; `<Repository>ghcr.io/sbolen/homeward:latest</Repository>` (currently stable `0.3.0`); bridge network; WebUI `http://[IP]:[PORT:8787]`; `/config` → `/mnt/user/appdata/homeward`; `/photos` → `/mnt/user/photos/homeward`; `<ExtraParams>--user 0:0</ExtraParams>`; config entries for port, paths, PUID 99, PGID 100, UMASK 022, Auth Mode password, Auth Password masked optional, Public URL, Session TTL, Request Delay, Timezone; Support/Project/TemplateURL/Icon/Screenshot raw GitHub URLs; Category `MediaApp:Photos Tools:Utilities`; changelog/date/license.
+- `unraid/homeward.xml`: CA repository XML `<Container version="2">`; `<Repository>ghcr.io/sbolen/homeward:latest</Repository>` (currently stable `0.3.1`); bridge network; WebUI `http://[IP]:[PORT:8787]`; `/config` → `/mnt/user/appdata/homeward`; `/photos` → `/mnt/user/photos/homeward`; `<ExtraParams>--user 0:0</ExtraParams>`; config entries for port, paths, PUID 99, PGID 100, UMASK 022, Auth Mode password, Auth Password masked optional, Public URL, Session TTL, Request Delay, Timezone; Support/Project/TemplateURL/Icon/Screenshot raw GitHub URLs; Category `MediaApp:Photos Tools:Utilities`; changelog/date/license.
 - `unraid/icon.png`: 512×512 PNG rendered from the sacred geometry favicon; raw URL returns 200.
 - `docs/deploy/unraid.md`: install via CA or template file; template reference; ownership; update/rollback; verified real-host checklist; troubleshooting; CA submission steps; states that issue #13 is closed.
 - Local validation: `--user 0:0 -e PUID=99 -e PGID=100` with published images and named volumes → PID 1 UID/GID 99:100, `/config` db/session/photos owned 99:100, `session.json` 0600; full synthetic flow (6 scan/download) success; recreate with same volumes preserved auth hash, Amazon connection, catalog, done count, concurrency setting, photos.
@@ -385,9 +387,9 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 ## 11. Known limitations / open items / gotchas
 
-1. **#13 and #33 are closed; v0.3 gate signed off** — stable `v0.3.0`/`latest` published, template tracks `latest`, real Unraid host validation and auth typography recheck passed. Community Applications submission was auto-approved on 2026-12-28; listing appears after the next catalog build.
+1. **#13 and #33 are closed; v0.3 gate signed off** — stable `v0.3.1`/`latest` published, template tracks `latest`, real Unraid host validation and auth typography recheck passed. Community Applications submission was auto-approved on 2026-12-28; listing appears after the next catalog build.
 2. **v0.3 complete; v0.4 not started** — do not start v0.5+ before v0.4 sign-off; milestones remain sequential and gated by `docs/stability.md`.
-3. **Unraid template pin / CA support field** — template intentionally tracks `latest` (currently `0.3.0`); CA approved with `<Support>` pointing to GitHub issues. A forum support thread is optional; add its URL to `<Support>`/`<Forum>` when created.
+3. **Unraid template pin / CA support field** — template intentionally tracks `latest` (currently `0.3.1`); CA approved with `<Support>` pointing to GitHub issues. A forum support thread is optional; add its URL to `<Support>`/`<Forum>` when created.
 4. **Local old catalog references missing photos** — photos intentionally deleted; `data/homeward.db` remains. Connecting a different Amazon account clears prior catalog automatically. Do not delete `data/` without explicit user request. If user wants a clean start for their new library, ask/confirm first.
 5. **No `session.json`**; no Amazon account connected. Local binary loopback auth is off by default; container auth defaults password. On launch for user, paste cookies only into the UI.
 6. **OAuth callbacks not implemented yet** — `HOMEWARD_PUBLIC_URL` is validated/stored only; future milestones build provider OAuth callbacks from it.
@@ -453,7 +455,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 
 ## 14. First actions for the next agent
 
-1. Check `git status`, current branch, and recent commits. v0.3 is signed off and `v0.3.0` is the latest stable release.
+1. Check `git status`, current branch, and recent commits. v0.3 is signed off and `v0.3.1` is the latest stable release.
 2. If the user is ready for the next milestone: v0.4 (`#15`–`#19`, multi-source foundation) may begin now; it has not started. Do not start v0.5+ before v0.4 sign-off.
 3. Unraid template is auto-approved in Community Applications (2026-12-28); listing appears after the next catalog build. Optionally create the forum support thread later and update `<Support>`/`<Forum>`; do not claim forum support thread exists until created.
 4. If the user deploys website changes: follow `site/README.md` (`cf deploy .` from `site/` after dry run); do not add third-party scripts beyond the allowed Cloudflare Web Analytics beacon.

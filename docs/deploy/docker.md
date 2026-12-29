@@ -13,7 +13,7 @@ The image contains the Go server, the embedded web interface, CA certificates, a
 | Tag | Meaning |
 | --- | --- |
 | `latest` | Most recent stable release |
-| `X.Y.Z` | Exact release, for example `0.3.0` — best for reproducible installs |
+| `X.Y.Z` | Exact release, for example `0.3.1` — best for reproducible installs |
 | `X.Y` | Latest patch release in a minor line |
 | `sha-<short>` | Image built from a specific commit |
 
@@ -70,7 +70,7 @@ docker run -d --user 0:0 -e PUID=99 -e PGID=100 \
   -p 127.0.0.1:8787:8787 \
   -v /mnt/user/appdata/homeward:/config \
   -v /mnt/user/photos/homeward:/photos \
-  ghcr.io/sbolen/homeward:0.3.0
+  ghcr.io/sbolen/homeward:0.3.1
 ```
 
 Example bind-mount Compose file:
@@ -78,7 +78,7 @@ Example bind-mount Compose file:
 ```yaml
 services:
   homeward:
-    image: ghcr.io/sbolen/homeward:0.3.0
+    image: ghcr.io/sbolen/homeward:0.3.1
     container_name: homeward
     restart: unless-stopped
     ports:
@@ -116,7 +116,7 @@ The development-only overrides (`HOMEWARD_AMAZON_API_BASE`, `HOMEWARD_DOWNLOAD_B
 The image includes a `HEALTHCHECK` that requests `http://127.0.0.1:8787/api/health` every 30 seconds. Docker reports the container as `healthy` once the server is answering and `unhealthy` if it stops responding. The endpoint returns JSON such as:
 
 ```json
-{"name":"homeward","ok":true,"version":"0.3.0"}
+{"name":"homeward","ok":true,"version":"0.3.1"}
 ```
 
 ## Upgrading
@@ -130,7 +130,7 @@ The image includes a `HEALTHCHECK` that requests `http://127.0.0.1:8787/api/heal
    docker compose up -d
    ```
 
-4. Confirm the healthcheck, then check **Settings** in the UI. The version badge should match the image tag without the leading `v` (image tag `0.3.0` shows as `v0.3.0`).
+4. Confirm the healthcheck, then check **Settings** in the UI. The version badge should match the image tag without the leading `v` (image tag `0.3.1` shows as `v0.3.1`).
 5. Existing catalog, saved Amazon session, settings, and photos are preserved because they live in `/config` and `/photos`. Browser login sessions are held in memory, so sign in again after the container is replaced.
 
 Database migrations run automatically at startup. To roll back, stop the container, restore the `/config/homeward.db` copy from before the upgrade if needed, set the previous image tag, and run `docker compose up -d`. Do not delete `/photos` during an upgrade or rollback.
@@ -144,7 +144,7 @@ Database migrations run automatically at startup. To roll back, stop the contain
 ## Building locally
 
 ```bash
-docker build --build-arg VERSION=0.3.0 -t ghcr.io/sbolen/homeward:local .
+docker build --build-arg VERSION=0.3.1 -t ghcr.io/sbolen/homeward:local .
 HOMEWARD_IMAGE=ghcr.io/sbolen/homeward:local docker compose up -d
 ```
 
@@ -153,7 +153,7 @@ To build both supported architectures with Buildx:
 ```bash
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION=0.3.0 \
+  --build-arg VERSION=0.3.1 \
   -t ghcr.io/sbolen/homeward:local \
   .
 ```
@@ -163,8 +163,8 @@ docker buildx build \
 Pushing a version tag triggers `.github/workflows/publish-image.yml`:
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.3.1
+git push origin v0.3.1
 ```
 
 The workflow builds `linux/amd64` and `linux/arm64`, injects the version without the leading `v` into the binary and OCI labels, and pushes the version, minor, and commit tags to GitHub Container Registry.

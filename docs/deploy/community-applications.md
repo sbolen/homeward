@@ -10,7 +10,7 @@ Homeward's Unraid template is validated on a real Unraid host and was **auto-app
 | Template | `unraid/homeward.xml` |
 | Template raw URL | `https://raw.githubusercontent.com/sbolen/homeward/main/unraid/homeward.xml` |
 | Name | `Homeward` |
-| Image | `ghcr.io/sbolen/homeward:latest` (currently stable `0.3.0`) |
+| Image | `ghcr.io/sbolen/homeward:latest` (currently stable `0.3.1`) |
 | Platform | `linux/amd64`, `linux/arm64` |
 | Category | `MediaApp:Photos Tools:Utilities` |
 | WebUI | `http://[IP]:[PORT:8787]` — container port `8787` |
@@ -48,7 +48,7 @@ Community Applications reviewers generally expect an Unraid forum support thread
 - Project and source: https://github.com/sbolen/homeward
 - Website and install guide: https://homeward.photos
 - Docker and Unraid guide: https://github.com/sbolen/homeward/blob/main/docs/deploy/unraid.md
-- Current stable release: `ghcr.io/sbolen/homeward:latest` (`0.3.0`), multi-architecture for `linux/amd64` and `linux/arm64`
+- Current stable release: `ghcr.io/sbolen/homeward:latest` (`0.3.1`), multi-architecture for `linux/amd64` and `linux/arm64`
 - License: MIT
 
 ## What it does
@@ -58,6 +58,7 @@ Community Applications reviewers generally expect an Unraid forum support thread
 - Pauses, resumes, stops, and recovers cleanly after a crash or session expiry.
 - Never overwrites local files; collisions use numbered siblings.
 - Keeps albums, folders, descriptions, and favorites as catalog metadata and manifest metadata; files are stored under `YYYY/MM/` and not duplicated per album.
+- Copy as cURL connection onboarding with per-browser guides, plus raw Cookie header and JSON export support.
 - Read-only toward Amazon: no upload, delete, move, rename, or trash calls.
 - Password authentication on by default in the container; optional trusted reverse-proxy mode. No telemetry or third-party network calls in the app.
 
@@ -71,14 +72,14 @@ The template is installed from `unraid/homeward.xml` (download it from the repos
 - Auth Mode `password`; create the password on the first web visit or set an optional initial Auth Password (at least 10 characters).
 - The template uses `<ExtraParams>--user 0:0</ExtraParams>` so the entrypoint can set ownership and then drop privileges to `PUID:PGID`. Homeward itself never runs as root.
 
-Open `http://YOUR-UNRAID-IP:8787`, create the password, connect your Amazon Photos account by pasting browser cookies into the UI, count the library, then start with a small test download before archiving a whole library.
+Open `http://YOUR-UNRAID-IP:8787`, create the password, connect your Amazon Photos account by pasting a Copy as cURL request (or browser cookies) into the UI, count the library, then start with a small test download before archiving a whole library.
 
 ## Important notes and current limits
 
 - Unofficial API using private Amazon Photos web endpoints; Amazon can change, throttle, or block them. Amazon Photos is the only provider in this release.
 - Owned active library only; Family Vault, shared-with-you items, trash, and other Drive documents are excluded.
 - The Amazon archive path was live-validated on `amazon.com` (43,660 items counted; 6,216 originals verified; continuous scale run of 5,110 files / 15.16 GB). It was not a complete full-library run, and non-US marketplaces remain unvalidated.
-- Browser sessions expire. Reconnect in Homeward with fresh cookies for the same account; catalog and saved files remain intact.
+- Browser sessions expire. Reconnect in Homeward with a fresh Copy as cURL request or fresh cookies for the same account; catalog and saved files remain intact.
 - **Never post your Amazon cookies, session headers, signed URLs, or personal library details in this thread.** For account-specific bugs, post aggregate details only (Homeward version, Unraid version, container logs with secrets removed, steps to reproduce), or open an issue at https://github.com/sbolen/homeward/issues.
 
 ## Getting help
@@ -105,7 +106,7 @@ curl -fsSI https://raw.githubusercontent.com/sbolen/homeward/main/docs/screensho
 
 ```bash
 docker buildx imagetools inspect ghcr.io/sbolen/homeward:latest | head -5
-docker buildx imagetools inspect ghcr.io/sbolen/homeward:0.3.0 | head -5
+docker buildx imagetools inspect ghcr.io/sbolen/homeward:0.3.1 | head -5
 ```
 
 ## Step 3: Submit in the Community Applications portal

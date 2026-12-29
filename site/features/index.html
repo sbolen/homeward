@@ -63,10 +63,10 @@
           <h1>Feature <em>list</em></h1>
           <p class="page-hero__lede">What is shipped and validated, what is in progress, and what is planned next. This page tracks the project README and pinned roadmap issue, including validation limits.</p>
           <p class="page-hero__meta">
-            <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Stable v0.3.0</span>
-            <span>Last updated December 28, 2026</span>
+            <span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Stable v0.3.1</span>
+            <span>Last updated December 29, 2026</span>
             <span class="sep" aria-hidden="true"></span>
-            <span>Latest image: v0.3.0</span>
+            <span>Latest image: v0.3.1</span>
           </p>
 
           <div class="roadmap-strip" aria-label="Milestones in order">
@@ -78,7 +78,7 @@
             <div class="roadmap-stop">
               <div class="roadmap-stop__ver"><span>v0.3</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
               <h2>Docker &amp; Unraid</h2>
-              <p>Complete. Stable v0.3.0 released, real Unraid-host validation passed, and the v0.3 gate is signed off.</p>
+              <p>Complete. Stable v0.3 line released (currently v0.3.1), real Unraid-host validation passed, and the v0.3 gate is signed off.</p>
             </div>
             <div class="roadmap-stop">
               <div class="roadmap-stop__ver"><span>v0.4</span><span class="roadmap-stop__mark" aria-hidden="true"></span></div>
@@ -97,8 +97,8 @@
       <div class="wrap features-layout">
         <div class="feature-toolbar">
           <div class="filter-group" role="group" aria-label="Filter features by status">
-            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All <span class="count">26</span></button>
-            <button class="filter-btn" type="button" data-filter="shipped" aria-pressed="false">Shipped <span class="count">19</span></button>
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All <span class="count">28</span></button>
+            <button class="filter-btn" type="button" data-filter="shipped" aria-pressed="false">Shipped <span class="count">21</span></button>
             <button class="filter-btn" type="button" data-filter="progress" aria-pressed="false">In progress <span class="count">0</span></button>
             <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">Planned <span class="count">7</span></button>
           </div>
@@ -114,7 +114,7 @@
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
               <h3>Browser-session connection</h3>
-              <p>Paste the <code>Cookie</code> request header from a signed-in Photos tab, or a JSON cookie export. Only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> are stored in an owner-only <code>session.json</code>. Nothing is saved unless a one-item access check passes.</p>
+              <p>Paste a <strong>Copy as cURL</strong> request from a signed-in Photos tab, or the raw <code>Cookie</code> request header or a JSON cookie export. Only <code>session-id</code>, <code>ubid-*</code>, and <code>at-*</code> are stored in an owner-only <code>session.json</code>. Nothing is saved unless a one-item access check passes.</p>
             </div>
             <div class="feature-item__ref">v0.2 · #1</div>
           </article>
@@ -249,6 +249,22 @@
           <article class="feature-item" data-status="shipped">
             <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
             <div class="feature-item__body">
+              <h3>Copy as cURL connection onboarding</h3>
+              <p>Paste a browser's <strong>Copy as cURL</strong> request to connect without hunting for the cookie header. Chrome, Edge, Brave, Arc, Firefox, Safari, and Windows <code>cmd</code> cURL output are accepted, with per-browser steps in the connect dialog and docs. Raw Cookie headers and JSON exports still work.</p>
+            </div>
+            <div class="feature-item__ref">v0.3.1 · connection</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
+              <h3>Balanced settings and full transfer list</h3>
+              <p>The Settings page pairs Archive destination with stacked Download behavior and Verification cards so column heights align. Overview lists every active transfer instead of truncating the list at three files.</p>
+            </div>
+            <div class="feature-item__ref">v0.3.1 · polish</div>
+          </article>
+          <article class="feature-item" data-status="shipped">
+            <div class="feature-item__status"><span class="pill pill--shipped"><span class="pill__dot" aria-hidden="true"></span>Shipped</span></div>
+            <div class="feature-item__body">
               <h3>Stable v0.3.0 release and <code>latest</code> tag</h3>
               <p>Annotated <code>v0.3.0</code> tag published through the image workflow with multi-architecture <code>0.3.0</code>, <code>0.3</code>, <code>latest</code>, and commit tags. The Unraid template tracks <code>latest</code>.</p>
             </div>
@@ -338,7 +354,7 @@
 
         <div class="callout callout--note features-note">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
-          <p><strong>How to read this list.</strong> “Shipped” means the code and tests are in the public repository, and deployment features have been validated as noted. The Amazon archive path passed the live validation recorded on <code>amazon.com</code> in December 2026, which was not a complete full-library run; non-US marketplaces remain unvalidated. The Docker image and Unraid template were validated on a real Unraid host with stable <code>v0.3.0</code>. “Planned” items may change. The authoritative priority order is in <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>.</p>
+          <p><strong>How to read this list.</strong> “Shipped” means the code and tests are in the public repository, and deployment features have been validated as noted. The Amazon archive path passed the live validation recorded on <code>amazon.com</code> in December 2026, which was not a complete full-library run; non-US marketplaces remain unvalidated. The Docker image and Unraid template were validated on a real Unraid host with stable <code>v0.3.0</code>; the <code>v0.3.1</code> patch keeps the same deployment configuration. “Planned” items may change. The authoritative priority order is in <a href="https://github.com/sbolen/homeward/issues/31">roadmap issue #31</a>.</p>
         </div>
       </div>
     </main>

@@ -6,7 +6,7 @@ Homeward connects with a signed-in browser session instead of your Amazon passwo
 - `ubid-main` on `amazon.com`, or `ubid-acb*` on other marketplaces (for example `ubid-acbuk` on `amazon.co.uk`)
 - `at-main` on `amazon.com`, or `at-acb*` on other marketplaces (for example `at-acbuk` on `amazon.co.uk`)
 
-The quickest built-in way to copy them is the browser's **Copy as cURL** action in developer tools. Paste that command into Homeward's **Amazon session** box and Homeward extracts the cookies from it. You can also paste the raw `Cookie` request header or a JSON cookie export.
+The quickest built-in way to copy them is the browser's **Copy as cURL** action in developer tools. Paste that command into Homeward's **Amazon session** box and Homeward extracts the cookies from it. You can also paste the raw `Cookie` request header or a JSON cookie export. The same per-browser guide is available in the app's Connect dialog and on the website at [homeward.photos/docs/#connect](https://homeward.photos/docs/#connect).
 
 > **Treat the copied text like a password.** It grants access to the whole Amazon account. Use a private browser window, paste it only into your own Homeward instance, never paste it into a chat, issue, or screenshot, and click **Disconnect** (or sign out of Amazon) when finished.
 

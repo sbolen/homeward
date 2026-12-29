@@ -32,7 +32,7 @@ site/
   robots.txt, sitemap.xml
 ```
 
-Content must stay truthful to `README.md`, `HANDOFF.md`, and the repository docs: the current stable image is `ghcr.io/sbolen/homeward:0.3.0` (`latest` resolves to it), Unraid real-host validation passed for fresh install, ownership, restart, and image-update persistence, and live validation is not a complete full-library run. Update the "Last updated" dates on the feature list and docs when status changes.
+Content must stay truthful to `README.md`, `HANDOFF.md`, and the repository docs: the current stable image is `ghcr.io/sbolen/homeward:0.3.1` (`latest` resolves to it), Unraid real-host validation passed for fresh install, ownership, restart, and image-update persistence, and live validation is not a complete full-library run. Update the "Last updated" dates on the feature list and docs when status changes.
 
 ## Deploy to Cloudflare
 

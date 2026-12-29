@@ -18,12 +18,12 @@
   <ExtraParams>--user 0:0</ExtraParams>
   <PostArgs/>
   <CPUset/>
-  <Date>2026-12-28</Date>
+  <Date>2026-12-29</Date>
   <DonateText/>
   <DonateLink/>
   <Requires/>
   <License>MIT</License>
-  <Changelog>Homeward v0.3.0: first stable release. Bundled fonts on the auth/setup screen with corrected type weights, stable download status line wrapping, multi-architecture GHCR image, password and trusted-proxy authentication, PUID/PGID ownership handling, /config and /photos mappings, reverse-proxy guides, and built-in healthcheck.</Changelog>
+  <Changelog>Homeward v0.3.1: Copy as cURL connection onboarding with per-browser guides for Chrome, Firefox, and Safari, accepted Chrome/Firefox/Safari and Windows cmd cURL commands, a balanced Settings layout, and all active downloads shown on Overview.</Changelog>
   <Config Name="WebUI Port" Target="8787" Default="8787" Mode="tcp" Description="Host port for the Homeward web interface." Type="Port" Display="always" Required="true" Mask="false"/>
   <Config Name="Config" Target="/config" Default="/mnt/user/appdata/homeward" Mode="rw" Description="SQLite catalog, settings, and saved Amazon session. Contains session cookies; back it up privately." Type="Path" Display="always" Required="true" Mask="false"/>
   <Config Name="Photos" Target="/photos" Default="/mnt/user/photos/homeward" Mode="rw" Description="Archive destination for downloaded originals under YYYY/MM/." Type="Path" Display="always" Required="true" Mask="false"/>

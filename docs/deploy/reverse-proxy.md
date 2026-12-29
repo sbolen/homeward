@@ -93,7 +93,7 @@ Compose example with Caddy and Homeward on a private network (no published Homew
 ```yaml
 services:
   homeward:
-    image: ghcr.io/sbolen/homeward:0.3.0
+    image: ghcr.io/sbolen/homeward:0.3.1
     restart: unless-stopped
     environment:
       HOMEWARD_AUTH_MODE: password
@@ -223,7 +223,7 @@ Traefik sets `X-Forwarded-For` and `X-Forwarded-Proto` automatically. Attach lab
 ```yaml
 services:
   homeward:
-    image: ghcr.io/sbolen/homeward:0.3.0
+    image: ghcr.io/sbolen/homeward:0.3.1
     networks: [proxy]
     environment:
       HOMEWARD_AUTH_MODE: password

@@ -113,7 +113,7 @@ func (a *App) handleConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(req.Cookies) == "" {
-		a.writeAppError(w, errBadRequest("Paste the Cookie request header from a signed-in Amazon Photos request."))
+		a.writeAppError(w, errBadRequest("Paste a Copy as cURL request or Cookie request header from a signed-in Amazon Photos request."))
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 75*time.Second)

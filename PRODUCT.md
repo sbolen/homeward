@@ -46,7 +46,7 @@ Shipped and validated on `amazon.com` as of December 2026:
 - Single Go binary with embedded React/TypeScript UI; no Node.js runtime in production; no telemetry or third-party network calls; fonts and icons bundled locally.
 - Docker image (`linux/amd64`, `linux/arm64`), `/api/health` healthcheck, Compose example, password and trusted-proxy authentication, CSRF/CSP protections, reverse-proxy/TLS guides.
 - Unraid template with PUID/PGID ownership handling is committed and validated on a real Unraid host (fresh install, ownership, restart, and image-update persistence).
-- Current published image is stable `ghcr.io/sbolen/homeward:0.3.0`; `latest` resolves to `0.3.0` and is multi-architecture (`linux/amd64`, `linux/arm64`).
+- Current published image is stable `ghcr.io/sbolen/homeward:0.3.1`; `latest` resolves to `0.3.1` and is multi-architecture (`linux/amd64`, `linux/arm64`).
 
 Known limits:
 

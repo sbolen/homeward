@@ -10,7 +10,7 @@ Project website: <https://homeward.photos>. The landing page, install guide, doc
 
 ![Homeward Overview page showing library totals, free space, and archive controls for the synthetic demo library](docs/screenshots/overview.png)
 
-> **Current release (v0.3.0) and unofficial.** Homeward is not affiliated with Amazon. It uses the private web endpoints the browser client uses as of December 2026. Amazon can change, throttle, or block those endpoints without notice. On `amazon.com`, live tests have covered browser-session connection, full-library inventory, pause, resume, stop, Range resume, a `401` reconnect, post-reconnect video recovery, metadata capture, and a continuous scale run. The test archive holds 6,216 originals (17.71 GB, including 117 videos), all recorded as `size+md5`, and full archive verification found all 6,216 healthy. The scale run added 5,110 files (15.16 GB) with zero failures. Metadata capture found 986 folders, 22 albums, and 17 favorites; the test library had no descriptions set. A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before relying on it for a whole library. The Amazon stability gate is signed off in [`docs/stability.md`](docs/stability.md); recorded figures and caveats are in [the live validation notes](docs/research/amazon-live.md).
+> **Current release (v0.3.1) and unofficial.** Homeward is not affiliated with Amazon. It uses the private web endpoints the browser client uses as of December 2026. Amazon can change, throttle, or block those endpoints without notice. On `amazon.com`, live tests have covered browser-session connection, full-library inventory, pause, resume, stop, Range resume, a `401` reconnect, post-reconnect video recovery, metadata capture, and a continuous scale run. The test archive holds 6,216 originals (17.71 GB, including 117 videos), all recorded as `size+md5`, and full archive verification found all 6,216 healthy. The scale run added 5,110 files (15.16 GB) with zero failures. Metadata capture found 986 folders, 22 albums, and 17 favorites; the test library had no descriptions set. A complete full-library run and non-US marketplaces remain unvalidated. Test on a small set before relying on it for a whole library. The Amazon stability gate is signed off in [`docs/stability.md`](docs/stability.md); recorded figures and caveats are in [the live validation notes](docs/research/amazon-live.md).
 
 ## What it does
 
@@ -37,7 +37,7 @@ All screenshots use the synthetic 164-file demo library.
 
 | Connect dialog | Download progress |
 | --- | --- |
-| ![Connect dialog for choosing a marketplace and pasting a Cookie header](docs/screenshots/connect.png) | ![Download progress with active transfers, speed, and completed file counts](docs/screenshots/downloading.png) |
+| ![Connect dialog for choosing a marketplace and pasting a Copy as cURL request or Cookie header](docs/screenshots/connect.png) | ![Download progress with active transfers, speed, and completed file counts](docs/screenshots/downloading.png) |
 
 | Counted library | Library table |
 | --- | --- |
@@ -103,7 +103,7 @@ Demo state lands in `.demo/` and is gitignored.
 
 ## Docker
 
-A multi-architecture image (`linux/amd64`, `linux/arm64`) is published to GitHub Container Registry. The current stable release is `0.3.0`, and `latest` tracks the latest stable release:
+A multi-architecture image (`linux/amd64`, `linux/arm64`) is published to GitHub Container Registry. The current stable release is `0.3.1`, and `latest` tracks the latest stable release:
 
 ```bash
 docker pull ghcr.io/sbolen/homeward:latest
@@ -118,15 +118,15 @@ docker compose up -d
 Pin an exact version for always-on installs if you want to control upgrades:
 
 ```bash
-HOMEWARD_IMAGE=ghcr.io/sbolen/homeward:0.3.0 docker compose up -d
+HOMEWARD_IMAGE=ghcr.io/sbolen/homeward:0.3.1 docker compose up -d
 ```
 
 Open <http://127.0.0.1:8787> and create the web interface password on the first visit. The Compose file binds to loopback only, uses named volumes, and enables password authentication by default.
 
 | Image tag | Meaning |
 | --- | --- |
-| `latest` | Latest stable release; currently `0.3.0` |
-| `X.Y.Z` | Exact release, such as `0.3.0` for always-on installs |
+| `latest` | Latest stable release; currently `0.3.1` |
+| `X.Y.Z` | Exact release, such as `0.3.1` for always-on installs |
 | `X.Y` | Latest patch in a minor line |
 | `sha-<short>` | Commit-specific build |
 
