@@ -15,7 +15,8 @@ This document is the operating manual for continuing the build from another codi
 
 **v0.3 (Docker & Unraid) is signed off** on 2026-12-28 (UTC), with a `v0.3.1` patch release on 2026-12-29:
 
-- `v0.3.1` patch release adds Copy as cURL connection onboarding (per-browser guides, Chrome/Firefox/Safari/Windows `cmd` parsing), a balanced Settings layout, and all active downloads shown on Overview. `latest` tracks `0.3.1`.
+- `v0.3.1` patch release adds Copy as cURL connection onboarding (per-browser guides, Chrome/Firefox/Safari/Windows `cmd` parsing), a balanced Settings layout, and all active downloads shown on Overview. `latest` tracks `0.3.1`; publish run `52628913116` produced `0.3.1`, `0.3`, `latest`, and `sha-952f29b` (digest `sha256:bca7109137f5f0c1d87a1e90a53d7cbcfab6a6dbdad4cff791c6afb222ccfd5f`).
+- Website source updated and deployed to `homeward.photos` for `v0.3.1` (Version ID `1caf229e-fc6f-4a40-977e-95e983ab8608`); Cloudflare cache purged for the zone after deploy.
 - Stable `v0.3.0` tag was published on 2026-12-28; GHCR has multi-arch `0.3.0`, `0.3`, `latest` (now `0.3.1`), and `sha-34dcae1` tags (publish run `52322264644`).
 - `unraid/homeward.xml` tracks `ghcr.io/sbolen/homeward:latest` (currently `0.3.1`).
 - **#13 (Unraid template)** and **#33 (auth typography)** are closed; milestone 2 is closed. Real Unraid-host validation passed for fresh install, ownership, restart, image-update persistence, health, and Safari/Firefox auth typography.
@@ -119,6 +120,7 @@ All published tags are public multi-architecture (`linux/amd64`, `linux/arm64`) 
 | `v0.3.0-alpha.4` | Unraid template + PUID/PGID entrypoint |
 | `v0.3.0-alpha.5` | Cool Ledger palette across app, site, auth, and icons; WCAG 2.2 AA updates |
 
+- **Stable `v0.3.1` published** via run `52628913116`; it produced `0.3.1`, `0.3`, `latest`, and `sha-952f29b` (digest `sha256:bca7109137f5f0c1d87a1e90a53d7cbcfab6a6dbdad4cff791c6afb222ccfd5f`). Anonymous registry manifest check returned a 4-manifest OCI index (`linux/amd64`, `linux/arm64`, and attestations).
 - **Stable `v0.3.0` published** via run `52322264644`; it produced `0.3.0`, `0.3`, `latest`, and `sha-34dcae1` (digest `sha256:edf98125162226b31ed0d095f2d1a9e8a5320cdd677be22b334f73071803447f`).
 - Images were built by `.github/workflows/publish-image.yml` on `push` of `v*` tags. Successful publish runs:
   - `v0.3.0-alpha.1`: run `52209495765`
@@ -127,6 +129,7 @@ All published tags are public multi-architecture (`linux/amd64`, `linux/arm64`) 
   - `v0.3.0-alpha.4`: run `52212084730`
   - `v0.3.0-alpha.5`: run `52220506592`
   - `v0.3.0`: run `52322264644`
+  - `v0.3.1`: run `52628913116`
 - `gh` CLI is authenticated as `sbolen`; token scopes: `delete_repo`, `gist`, `read:org`, `repo`, `workflow`. It lacks `read:packages`, but public GHCR pull was verified anonymously via registry token. Do not assume package admin API access from `gh`.
 - Live smoke workflow `.github/workflows/live-smoke.yml` exists; `AMAZON_SMOKE_COOKIE` secret is **not configured** on the repo. The skip path was verified on Actions run `52203303039`. Repository variables `AMAZON_SMOKE_SITE` and `AMAZON_SMOKE_MIN_ITEMS` are optional.
 
@@ -300,7 +303,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 
 - Working directory: `/Users/stephenbolen/Projects/amazon-photos`
 - macOS arm64; Go 1.27.5; Node 26.14.0; Docker Desktop 29.10.2 with buildx v0.39.0; `gh` authenticated as `sbolen`.
-- `git status` is clean on `main` after the v0.3 closeout; everything is pushed to `origin/main`. Stable tag `v0.3.0` is published.
+- `git status` is clean on `main` after the `v0.3.1` release; everything is pushed to `origin/main`. Stable tag `v0.3.1` is published.
 - Gitignored local files:
   - `data/homeward.db` + WAL/SHM (~22 MB, old live catalog, no session file, photos deleted)
   - `.demo/data/homeward.db` (~128 KB)
@@ -308,7 +311,7 @@ Core implementation: `internal/app/auth.go`, `internal/app/auth_page.go`, `web/p
 - No server listening on 8787/8788; no Docker containers/volumes from tests remain (only local Docker images may still be cached: `ghcr.io/sbolen/homeward:local`, `caddy:2-alpine`, `nginx:alpine`, published alpha images, etc.).
 - Temp scratch used during validation: `/private/var/folders/kk/wjbnw3ys2klbd2w1v7w4fgwm0000gn/T/opencode/homeward-dev` (contains Playwright `pw/` setup with Chrome path `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`, demo artifacts, proxy test files, auth-run screenshots). Not part of repo; safe to ignore/clean.
 - Docker Desktop exposes `host.docker.internal` on this Mac for fake-Amazon container tests.
-- Branch policy used so far: direct commits to `main`, push after checks; tags annotated `v0.3.0-alpha.N`.
+- Branch policy used so far: direct commits to `main`, push after checks; tags annotated `v0.3.0-alpha.N` and `v0.3.1`.
 
 ---
 
@@ -373,13 +376,13 @@ docker run --rm --user 0:0 -e PUID=99 -e PGID=100 \
 ### Publishing a release
 
 ```bash
-git tag -a v0.3.0 -m "Homeward v0.3.0"
-git push origin v0.3.0
+git tag -a v0.3.1 -m "Homeward v0.3.1"
+git push origin v0.3.1
 gh run list -R sbolen/homeward --limit 1
 gh run watch <run-id> -R sbolen/homeward --exit-status
 ```
 
-- Workflow outputs `ghcr.io/sbolen/homeward:0.3.0`, `0.3`, `latest` (expected for stable semver), and `sha-<short>`.
+- Workflow outputs `ghcr.io/sbolen/homeward:0.3.1`, `0.3`, `latest` (expected for stable semver), and `sha-<short>`.
 - Verify anonymous pull and multiarch manifest; verify `/api/health` version and Settings `vX.Y.Z`.
 - For prereleases `v0.3.0-alpha.N`, no `latest` tag is produced (expected).
 
@@ -450,6 +453,10 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
    - #13 Unraid template/icon/PUID/PGID entrypoint/docs prepared; published alpha.4; local named-volume tests passed; real Unraid validation deferred by user while focusing on another photo download.
    - Real Unraid host validation completed: fresh install, WebUI/auth, 43,660-item count and small download sample, share/config ownership `99:100`, `session.json` 0600, restart persistence, settings persistence, healthcheck healthy, `docker diff` empty.
    - #33 auth screen typography fixed (bundled `/auth-fonts/*`, normalized single weight declarations); stable `v0.3.0` tagged and published with multi-arch `0.3.0`/`0.3`/`latest`/`sha-34dcae1`; Unraid template updated to `latest`; image-update persistence rechecked on the real host; docs/site/PRODUCT/roadmap/stability updated; #13, #33, and milestone 2 closed; v0.3 gate signed off. Website source updated to stable status and deployed to `homeward.photos` (version `c9b3d669-4c78-404d-8cda-1dd7bb149b62`). Added `ca_profile.xml` and `docs/deploy/community-applications.md`; Community Applications submission auto-approved on 2026-12-28 (listing appears after next catalog build).
+6. **v0.3.1 patch release:**
+   - Copy as cURL connection onboarding: `internal/amazon/cookies.go` accepts Chrome/Firefox/Safari and Windows `cmd` cURL commands; Connect dialog adds per-browser guide tabs; `docs/connect.md` and `site/docs/#connect` document the flow; README/PRODUCT/HANDOFF and site FAQ/features updated.
+   - Settings layout balances Archive destination against stacked Download behavior and Verification cards (equal column heights); Overview shows all active transfers instead of capping at three.
+   - Release prep commit `952f29b`; annotated tag `v0.3.1`; publish run `52628913116` produced `0.3.1`/`0.3`/`latest`/`sha-952f29b`; `unraid/homeward.xml` date/changelog updated to `2026-12-29` / `v0.3.1`; website deployed to `homeward.photos` (Version ID `1caf229e-fc6f-4a40-977e-95e983ab8608`) and Cloudflare cache purged.
 
 ---
 
