@@ -14,7 +14,7 @@ Project website: <https://homeward.photos>. The landing page, install guide, doc
 
 ## What it does
 
-Homeward connects with a browser session instead of an Amazon password. Paste the `Cookie` request header from a signed-in Photos tab, or a JSON cookie export. Homeward keeps only `session-id`, `ubid-*`, and `at-*` for the chosen marketplace, stores them in a `0600` file on the server, and never returns them to the browser.
+Homeward connects with a browser session instead of an Amazon password. Copy a signed-in Photos request with **Copy as cURL** in your browser's developer tools and paste it into Homeward; the raw `Cookie` request header and JSON cookie exports are also accepted. Homeward keeps only `session-id`, `ubid-*`, and `at-*` for the chosen marketplace, stores them in a `0600` file on the server, and never returns them to the browser. Per-browser steps are in [`docs/connect.md`](docs/connect.md).
 
 The count runs before any download. Homeward queries upload dates in adaptive windows, splits windows above 4,000 items down to one-minute ranges, paginates dense ranges, deduplicates by node id, and compares its total with Amazon's own count. Folder nodes, albums, descriptions, and favorites are captured when Amazon exposes them. If metadata lookup fails, the scan records a warning and keeps the inventory.
 
@@ -56,7 +56,7 @@ Open <http://127.0.0.1:8787>.
 
 1. Click **Connect Amazon Photos**.
 2. Choose the marketplace where the library lives, such as `amazon.com`, `amazon.co.uk`, or `amazon.de`.
-3. Sign in to the account that owns the library in your normal browser, copy the `Cookie` request header from a Photos page request, and paste it into Homeward.
+3. Sign in to the account that owns the library in a private browser window, open Developer Tools → Network, reload Photos, right-click a request to the Amazon host, and choose **Copy** → **Copy as cURL**. Paste it into Homeward. The [per-browser connection guide](docs/connect.md) covers Chrome, Edge, Brave, Arc, Firefox, and Safari.
 4. Click **Count the library**, review the count and size, then click **Start download**.
 
 ### Pause, stop, reconnect, and recovery
@@ -172,7 +172,7 @@ flowchart LR
   C --> G
 ```
 
-1. **Connect.** Homeward reduces the pasted header (or JSON cookie export) to `session-id`, `ubid-*`, and `at-*` for the chosen marketplace. It resolves the Photos web app id, the account owner id, and the regional download host, then checks access with a one-item search. It saves nothing unless that check passes.
+1. **Connect.** Homeward extracts cookies from a pasted **Copy as cURL** command, raw `Cookie` header, or JSON cookie export, and reduces them to `session-id`, `ubid-*`, and `at-*` for the chosen marketplace. It resolves the Photos web app id, the account owner id, and the regional download host, then checks access with a one-item search. It saves nothing unless that check passes.
 2. **Count.** Homeward queries `/drive/v1/search` with `type:(PHOTOS OR VIDEOS)`, sorted by upload date. A multi-year library starts as wide date windows. Any window reporting more than 4,000 items splits in half recursively down to one-minute windows, and dense windows paginate. Results are deduplicated by node id, and the total is checked against Amazon's own count. Where Amazon exposes them, the scan reads folder nodes, album collections, descriptions, and favorite flags. Metadata errors become scan warnings and do not stop the media inventory.
 3. **Plan.** Paths are assigned deterministically as `YYYY/MM/<sanitized original name>`. Capture date takes priority over upload date, and undated files go to `unknown/`. Duplicate names on the same day both receive a short node-id suffix instead of overwriting each other.
 4. **Download.** A worker pool of three by default (configurable from 1 to 8) requests signed originals. Files stream into `<photos>/.homeward/parts/`. Interrupted transfers resume with `Range: bytes=N-`; servers that ignore Range restart cleanly. Retryable network, throttling, and server errors back off with jitter. Amazon `401` responses pause the run as `auth_required` instead of retrying in a loop.
@@ -215,7 +215,7 @@ Homeward targets a single user on a private machine. Password or trusted-proxy a
 - State-changing API calls reject cross-origin `Origin` headers and `Sec-Fetch-Site: cross-site`.
 - The embedded app is served with a strict Content Security Policy, `X-Frame-Options: DENY`, and `nosniff`.
 - Homeward has no telemetry and makes no third-party network calls. Fonts and icons are bundled locally.
-- Treat a pasted cookie header like a password for the whole Amazon account. Archive only an account you own or are authorized to access, copy cookies in a private browser window, and click **Disconnect** (or sign out of Amazon) when finished.
+- Treat a pasted cURL command, cookie header, or cookie export like a password for the whole Amazon account. Archive only an account you own or are authorized to access, copy it in a private browser window, and click **Disconnect** (or sign out of Amazon) when finished.
 
 ## Scope and known limitations
 
@@ -277,6 +277,7 @@ The authoritative priority order and issue-level backlog are in pinned [Roadmap 
 3. **v0.4, Multi-source foundation:** planned, not started. Provider interface, source-scoped storage and UI, and an OAuth framework.
 4. **v0.5, Flickr:** planned. OAuth 1.0a connection, catalog enumeration, originals, metadata, and contract tests.
 5. **Later, more providers:** Google Photos Takeout import, iCloud import, Dropbox, OneDrive, Google Drive, SmugMug, and pCloud.
+6. **Later, integrations and connection helpers:** a background Immich upload target (#32) and a first-party Chrome and Firefox extension for one-click Amazon session copy (#34).
 
 Still planned:
 

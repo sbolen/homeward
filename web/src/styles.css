@@ -3862,6 +3862,44 @@ code {
   color: var(--accent-deep);
 }
 
+.browser-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 0 14px 15px;
+}
+
+.browser-guide-tabs {
+  align-self: flex-start;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.browser-guide-tabs button {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.browser-guide .help-steps {
+  padding: 0 2px 0 22px;
+}
+
+.help-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.help-note code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
 .modal-actions {
   display: flex;
   flex-wrap: wrap;

@@ -47,6 +47,45 @@ func TestParseAndPrepareCookies(t *testing.T) {
 			want:  map[string]string{"session-id": "abc", "ubid-main": "u1", "at-main": "a1"},
 		},
 		{
+			name: "Copy as cURL with -b",
+			site: us,
+			input: "curl 'https://www.amazon.com/photos' \\\n" +
+				"  -H 'accept: */*' \\\n" +
+				"  -b 'session-id=abc; ubid-main=u1; at-main=a1; sp-cdn=cloud' \\\n" +
+				"  --compressed",
+			want: map[string]string{"session-id": "abc", "ubid-main": "u1", "at-main": "a1"},
+		},
+		{
+			name:  "Copy as cURL with Cookie header",
+			site:  us,
+			input: `curl 'https://www.amazon.com/drive/v1/search' -H 'Cookie: session-id=abc; ubid-main=u1; at-main=a1'`,
+			want:  map[string]string{"session-id": "abc", "ubid-main": "u1", "at-main": "a1"},
+		},
+		{
+			name:  "Copy as cURL double-quoted header with equals",
+			site:  uk,
+			input: `curl "https://www.amazon.co.uk/photos" --header="cookie: session-id=abc; ubid-acbuk=u1; at-acbuk=a1"`,
+			want:  map[string]string{"session-id": "abc", "ubid-acbuk": "u1", "at-acbuk": "a1"},
+		},
+		{
+			name:  "Copy as cURL Windows cmd",
+			site:  us,
+			input: "curl ^\"https://www.amazon.com/photos^\" ^\r\n  -H ^\"accept: */*^\" ^\r\n  -H ^\"cookie: session-id=abc; ubid-main=u1; at-main=a1^\"",
+			want:  map[string]string{"session-id": "abc", "ubid-main": "u1", "at-main": "a1"},
+		},
+		{
+			name:    "cURL without cookie header",
+			site:    us,
+			input:   `curl 'https://www.amazon.com/photos' -H 'accept: */*'`,
+			wantErr: "no Cookie header",
+		},
+		{
+			name:    "malformed cURL quote",
+			site:    us,
+			input:   `curl 'https://www.amazon.com/photos`,
+			wantErr: "could not be parsed",
+		},
+		{
 			name:    "missing regional cookie",
 			site:    uk,
 			input:   "session-id=abc; ubid-main=u1; at-main=a1",

@@ -23,6 +23,22 @@ function detectSite(cookies: string, sites: SiteOption[]): string | null {
   return null;
 }
 
+type BrowserGuide = "chromium" | "firefox" | "safari";
+
+function detectBrowser(): BrowserGuide {
+  if (typeof navigator === "undefined") return "chromium";
+  const userAgent = navigator.userAgent;
+  if (/firefox\//i.test(userAgent)) return "firefox";
+  if (/safari\//i.test(userAgent) && !/chrome|chromium|crios|edg|opr/i.test(userAgent)) return "safari";
+  return "chromium";
+}
+
+const browserGuideLabels: { key: BrowserGuide; label: string }[] = [
+  { key: "chromium", label: "Chrome, Edge & Brave" },
+  { key: "firefox", label: "Firefox" },
+  { key: "safari", label: "Safari" },
+];
+
 export interface ConnectDialogProps {
   open: boolean;
   sites: SiteOption[];
@@ -35,6 +51,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
   const [site, setSite] = useState("com");
   const [cookies, setCookies] = useState("");
   const [showHelp, setShowHelp] = useState(false);
+  const [guideBrowser, setGuideBrowser] = useState<BrowserGuide>("chromium");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -45,6 +62,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
     setSite(existing?.site ?? sites[0]?.key ?? "com");
     setCookies("");
     setShowHelp(false);
+    setGuideBrowser(detectBrowser());
     setError(null);
     setSubmitting(false);
     const prevOverflow = document.body.style.overflow;
@@ -92,7 +110,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
     event.preventDefault();
     if (submitting) return;
     if (!cookies.trim()) {
-      setError("Paste the Cookie request header from a signed-in Amazon Photos request.");
+      setError("Paste the Copy as cURL request or Cookie header from a signed-in Amazon Photos request.");
       textareaRef.current?.focus();
       return;
     }
@@ -155,7 +173,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
           <div className="field">
             <div className="field-label-row">
               <label htmlFor="connect-cookies" className="field-label">
-                Cookie request header
+                Amazon session
               </label>
               <span className="sensitive-tag">
                 <LockKeyhole size={11} aria-hidden="true" /> Sensitive · stays on this server
@@ -167,7 +185,7 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
               className="field-input cookie-input"
               value={cookies}
               onChange={(event) => handleCookiesChange(event.target.value)}
-              placeholder="session-id=…; ubid-main=…; at-main=…"
+              placeholder="Paste Copy as cURL or Cookie header"
               rows={4}
               spellCheck={false}
               autoCapitalize="off"
@@ -177,7 +195,8 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
               aria-describedby="cookie-help"
             />
             <p className="field-hint" id="cookie-help">
-              Paste the full <code>Cookie</code> header from a request to <strong>{selectedSite?.host ?? "amazon.com"}</strong> while signed in to the account that owns the library.
+              Paste the <strong>Copy as cURL</strong> request or <code>Cookie</code> header from a signed-in request to{" "}
+              <strong>{selectedSite?.host ?? "amazon.com"}</strong>. A JSON cookie export works too.
             </p>
           </div>
 
@@ -187,20 +206,78 @@ export function ConnectDialog({ open, sites, existing, onClose, onConnect }: Con
               <ChevronDown size={16} aria-hidden="true" className={showHelp ? "rotated" : ""} />
             </button>
             {showHelp && (
-              <ol className="help-steps">
-                <li>
-                  In a private window on your own computer, sign in at{" "}
-                  <a href={`https://www.${selectedSite?.host ?? "amazon.com"}/photos`} target="_blank" rel="noreferrer" className="text-link">
-                    {selectedSite?.host ?? "amazon.com"}/photos <ExternalLink size={12} aria-hidden="true" />
-                  </a>{" "}
-                  using the account that owns the library.
-                </li>
-                <li>Open Developer Tools → Network, then reload the Photos page.</li>
-                <li>
-                  Select any request to <strong>{selectedSite?.host ?? "amazon.com"}</strong>, find the <strong>Cookie</strong> line under Request Headers, and copy its full value.
-                </li>
-                <li>Paste it above and connect. A copied browser cookie export (JSON) works too.</li>
-              </ol>
+              <div className="browser-guide">
+                <div className="segmented browser-guide-tabs" role="group" aria-label="Choose your browser">
+                  {browserGuideLabels.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={guideBrowser === item.key ? "is-active" : undefined}
+                      aria-pressed={guideBrowser === item.key}
+                      aria-controls="browser-guide-steps"
+                      onClick={() => setGuideBrowser(item.key)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {guideBrowser === "chromium" && (
+                  <ol className="help-steps" id="browser-guide-steps">
+                    <li>
+                      In a private window, sign in at{" "}
+                      <a href={`https://www.${selectedSite?.host ?? "amazon.com"}/photos`} target="_blank" rel="noreferrer" className="text-link">
+                        {selectedSite?.host ?? "amazon.com"}/photos <ExternalLink size={12} aria-hidden="true" />
+                      </a>{" "}
+                      with the account that owns the library, and stay on the Photos page.
+                    </li>
+                    <li>Press <strong>Option+Command+I</strong> on Mac or <strong>Ctrl+Shift+I</strong> on Windows/Linux to open Developer Tools, choose the <strong>Network</strong> tab, and reload the page.</li>
+                    <li>Click any request to <strong>{selectedSite?.host ?? "amazon.com"}</strong> in the list.</li>
+                    <li>
+                      Right-click that request and choose <strong>Copy</strong> → <strong>Copy as cURL (bash)</strong>. (Or open <strong>Headers</strong> → <strong>Request Headers</strong> and copy the <strong>Cookie</strong> value.)
+                    </li>
+                    <li>Paste it above. Homeward finds the cookies inside the copied request.</li>
+                  </ol>
+                )}
+                {guideBrowser === "firefox" && (
+                  <ol className="help-steps" id="browser-guide-steps">
+                    <li>
+                      In a private window, sign in at{" "}
+                      <a href={`https://www.${selectedSite?.host ?? "amazon.com"}/photos`} target="_blank" rel="noreferrer" className="text-link">
+                        {selectedSite?.host ?? "amazon.com"}/photos <ExternalLink size={12} aria-hidden="true" />
+                      </a>{" "}
+                      with the account that owns the library, and stay on the Photos page.
+                    </li>
+                    <li>Press <strong>Option+Command+E</strong> on Mac or <strong>Ctrl+Shift+E</strong> on Windows/Linux to open the Network panel, and reload the page.</li>
+                    <li>Click any request to <strong>{selectedSite?.host ?? "amazon.com"}</strong> in the list.</li>
+                    <li>
+                      Right-click that request and choose <strong>Copy</strong> → <strong>Copy as cURL</strong>. (Or copy the <strong>Cookie</strong> value from <strong>Headers</strong> → <strong>Request Headers</strong>.)
+                    </li>
+                    <li>Paste it above. Homeward finds the cookies inside the copied request.</li>
+                  </ol>
+                )}
+                {guideBrowser === "safari" && (
+                  <ol className="help-steps" id="browser-guide-steps">
+                    <li>
+                      Turn on developer tools once: <strong>Safari</strong> → <strong>Settings</strong> → <strong>Advanced</strong>, then select <strong>Show features for web developer tools</strong> (older versions: <strong>Show Develop menu in menu bar</strong>).
+                    </li>
+                    <li>
+                      In a private window, sign in at{" "}
+                      <a href={`https://www.${selectedSite?.host ?? "amazon.com"}/photos`} target="_blank" rel="noreferrer" className="text-link">
+                        {selectedSite?.host ?? "amazon.com"}/photos <ExternalLink size={12} aria-hidden="true" />
+                      </a>{" "}
+                      with the account that owns the library, and stay on the Photos page.
+                    </li>
+                    <li>Choose <strong>Develop</strong> → <strong>Show Web Inspector</strong> (<strong>Option+Command+I</strong>), open the <strong>Network</strong> tab, and reload the page.</li>
+                    <li>
+                      Select any request to <strong>{selectedSite?.host ?? "amazon.com"}</strong>, then right-click it and choose <strong>Copy as cURL</strong> (or copy the <strong>Cookie</strong> value from the Headers pane).
+                    </li>
+                    <li>Paste it above. Homeward finds the cookies inside the copied request.</li>
+                  </ol>
+                )}
+                <p className="help-note">
+                  Amazon marks its sign-in cookie as <code>HttpOnly</code>, so bookmarklets and browser scripts cannot read it. Copy as cURL captures the request header instead.
+                </p>
+              </div>
             )}
           </div>
 

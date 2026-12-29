@@ -77,6 +77,7 @@ If the user wants a separate data/archive location for the new library, set `--d
 | `v0.5 · Flickr` | Open | #20–#24 open |
 | `Later · More providers` | Open | #25–#30 open |
 | `Later · Destinations & integrations` | Open | #32 open |
+| `Later · Connection helpers` | Open | #34 open |
 
 **Pinned Roadmap issue:** [#31](https://github.com/sbolen/homeward/issues/31). It contains the priority order, the stability-gate checklist, and issue-level backlog. Both the v0.2 and v0.3 gates are signed off and reflected there.
 
@@ -100,7 +101,7 @@ If the user wants a separate data/archive location for the new library, set `--d
 | #13 | Unraid Community Applications template, icon, PUID/PGID entrypoint, docs; validated on a real Unraid host including image-update persistence |
 | #33 | Fix doubled CSS font-weight declarations on auth/setup screen; bundled auth fonts and normalized weights, verified Safari/Firefox macOS |
 
-**#32 (backlog):** Add a background Immich upload target using the official CLI. Browser cookie connector for other sources was discussed but not turned into an issue.
+**#32 (backlog):** Add a background Immich upload target using the official CLI. **#34 (backlog):** Add a first-party Chrome and Firefox extension for one-click Amazon session copy, in the `Later · Connection helpers` milestone. Browser cookie connector for other sources was discussed but not turned into an issue.
 
 ### Published tags / GHCR images
 
@@ -188,7 +189,7 @@ Main routes are registered in `internal/app/server.go`:
 
 ### Endpoints and behavior
 
-- Connection: pasted browser `Cookie` header or JSON cookie export reduced to `session-id`, `ubid-*`, `at-*`. Saves `data/session.json` mode `0600`. Resolves Photos app id, owner id, regional download host; verifies with a one-item search. Nothing saved unless check passes.
+- Connection: pasted **Copy as cURL** command, browser `Cookie` header, or JSON cookie export (including extension `{name, value}` arrays) reduced to `session-id`, `ubid-*`, `at-*`. Saves `data/session.json` mode `0600`. Resolves Photos app id, owner id, regional download host; verifies with a one-item search. Nothing saved unless check passes.
 - Inventory: `/drive/v1/search` with `type:(PHOTOS OR VIDEOS)`, sorted by upload date, adaptive date-window splitting above 4,000 items, dedupe by node id, final total compared with Amazon's reported count. Request delay 120ms default.
 - Metadata: folders via `/drive/v1/nodes?filters=kind:FOLDER AND status:AVAILABLE`; albums via `kind:VISUAL_COLLECTION AND status:AVAILABLE` with legacy `/nodes/{ownerID}/listAlbums` fallback; album members via `/nodes/{albumID}/children`; node fields `parents`, `description`, `settings.favorite`.
 - Download: signed originals via Amazon download endpoint, worker pool, `.part` files, HTTP Range resume (`Range: bytes=N-`), retry/backoff, 401 → `auth_required` stop. Final rename only after size and MD5 (when available) verification. No archive overwrite.
@@ -398,7 +399,8 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 12. **Local `bin/homeward` version** — Makefile default `VERSION ?= 0.1.0` and `main.go` default `0.1.0`; only tagged Docker workflow injects tag version. Don't assume local binary shows `v0.3.x`; if needed pass `VERSION=... make build` or test container image.
 13. **Docker Desktop macOS bind mount / Rosetta** — when cross-building, `TARGETARCH` default previously caused amd64-in-arm64 image; fixed. Docker Desktop bind mount stat ownership may show root; named volumes exhibit correct UID mapping. Real Unraid/Linux host validation passed on 2026-12-28.
 14. **Historical live validation data** — old 1,106-file and 6,216-file local archive no longer exists; only aggregate evidence in docs. Do not re-run destructive commands against Amazon; read-only only.
-15. **Future backlog** — v0.4 #15–#19 (provider interface, source-scoped persistence/UI, OAuth framework, capability docs), v0.5 #20–#24 (Flickr research/OAuth/enumeration/downloads/contract tests), later providers #25–#30, Immich #32. See roadmap #31.
+15. **Future backlog** — v0.4 #15–#19 (provider interface, source-scoped persistence/UI, OAuth framework, capability docs), v0.5 #20–#24 (Flickr research/OAuth/enumeration/downloads/contract tests), later providers #25–#30, Immich #32, first-party Chrome/Firefox extension #34. See roadmap #31.
+16. **Connection onboarding** — per-browser **Copy as cURL** guide lives in `docs/connect.md`, the in-app Connect dialog, and `site/docs/#connect`; `internal/amazon/cookies.go` extracts cookies from Chrome/Firefox/Safari and Windows `cmd` cURL output. Amazon's `at-*` cookie is `HttpOnly`, so bookmarklets/`document.cookie` cannot read the full session. No first-party browser extension is shipped yet; issue #34 in `Later · Connection helpers` tracks a Chrome/Firefox extension using the `cookies` permission (publishing needs store accounts/review).
 
 ---
 
@@ -419,7 +421,7 @@ gh run watch <run-id> -R sbolen/homeward --exit-status
 | CI | `.github/workflows/{publish-image,live-smoke}.yml` |
 | Unraid | `unraid/homeward.xml`, `unraid/icon.png`, `docs/deploy/unraid.md` |
 | Website | `site/index.html`, `site/docs/index.html`, `site/features/index.html`, `site/faq/index.html`, `site/README.md` |
-| Docs | `README.md`, `CONTRIBUTING.md`, `docs/deploy/{docker,authentication,reverse-proxy,unraid,community-applications}.md`, `docs/manifest.md`, `docs/stability.md`, `docs/research/amazon-live.md` |
+| Docs | `README.md`, `CONTRIBUTING.md`, `docs/connect.md`, `docs/deploy/{docker,authentication,reverse-proxy,unraid,community-applications}.md`, `docs/manifest.md`, `docs/stability.md`, `docs/research/amazon-live.md` |
 | CA metadata | `ca_profile.xml` |
 | Build | `Makefile`, `go.mod`, `go.sum`, `web/package.json`, `web/package-lock.json`, `web/vite.config.ts`, `web/embed.go` |
 

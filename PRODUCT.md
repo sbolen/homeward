@@ -24,7 +24,7 @@ It owns the whole archive path in one portable Go binary with an embedded React 
 
 - Self-hosted on a personal computer, NAS, Docker host, or Unraid server; the default local binary binds `127.0.0.1:8787` and uses `./data` and `./photos`.
 - Docker deployments use `/config` and `/photos` volumes with password authentication on by default; reverse proxies (Caddy, Nginx Proxy Manager, Traefik) provide HTTPS.
-- The user connects with the `Cookie` request header copied from a signed-in Amazon Photos tab; only the three cookies the web client needs are kept.
+- The user connects with a copied **Copy as cURL** request, `Cookie` request header, or JSON cookie export from a signed-in Amazon Photos tab; only the three cookies the web client needs are kept.
 - Users may evaluate the project through the website's install guide, documentation, FAQ, and running feature list before committing to an install.
 - A demo mode with a synthetic 164-file library and fake Amazon API lets people try the interface without an Amazon account.
 - Milestones are sequential and governed by stability gates: v0.2 Amazon stable (complete), v0.3 Docker & Unraid (complete), v0.4 Multi-source foundation (planned, not started), v0.5 Flickr (planned), then later providers.
@@ -33,7 +33,7 @@ It owns the whole archive path in one portable Go binary with an embedded React 
 
 Shipped and validated on `amazon.com` as of December 2026:
 
-- Browser-session connection (pasted cookie header or JSON cookie export), with session cookies stored only in an owner-only `session.json`.
+- Browser-session connection (pasted Copy as cURL request, cookie header, or JSON cookie export), with session cookies stored only in an owner-only `session.json`.
 - Adaptive full-library inventory: date windows split above 4,000 items, pagination, deduplication by node id, total compared with Amazon's reported count.
 - Original-byte downloads with `.part` workspace, HTTP Range resume, retry with backoff, and `401` → `auth_required` stop.
 - Verification before final naming: size always, MD5 when Amazon reports it; every saved item records `size+md5` or `size-only`.

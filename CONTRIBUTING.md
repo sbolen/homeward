@@ -47,7 +47,7 @@ Use a **dedicated test Amazon account with a small, synthetic photo library** if
 ### Setup and rotation
 
 1. In a private browser window, sign in to the smoke account at Amazon Photos for the chosen marketplace.
-2. Copy the full `Cookie` request header from a request to that Amazon host, exactly as for the in-app connection.
+2. Copy the full `Cookie` request header (or a `Cookie` value from **Copy as cURL**) from a request to that Amazon host, exactly as for the in-app connection. See [`docs/connect.md`](docs/connect.md) for per-browser steps.
 3. Add or update the `AMAZON_SMOKE_COOKIE` Actions secret. Never commit it, paste it into an issue, or include it in a screenshot.
 4. Trigger **Actions → Live Amazon smoke → Run workflow** on `main`.
 5. When the session expires (the smoke tool reports a connect/401 error), repeat steps 1–3 with fresh cookies.
