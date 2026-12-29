@@ -466,7 +466,7 @@ function ArchiveCard({ state, busy, run, openConnect }: PageProps) {
           {download.active.length === 0 ? (
             <p className="active-empty">{paused ? "No active transfers. Resume to continue." : "Preparing the next file…"}</p>
           ) : (
-            download.active.slice(0, 3).map((file) => {
+            download.active.map((file) => {
               const fpct = file.size > 0 ? percent(file.bytesDone, file.size) : 0;
               return (
                 <div className="active-file" key={file.id}>
